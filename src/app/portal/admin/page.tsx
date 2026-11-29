@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { db } from '@/lib/firebase';
 import { collection, writeBatch, doc, getDoc, serverTimestamp, getDocs, updateDoc, query, orderBy } from 'firebase/firestore';
+import { persistListingImagesToStorage } from '@/lib/crawlerImageUtils';
 import { useTenant } from '@/components/TenantContext';
 import { indianStates, districtsByState, blocksByDistrict } from '@/lib/locations';
 import { platformCategories, subCategoriesByCategory } from '@/lib/categories';
@@ -242,6 +243,7 @@ export default function AdminDashboard() {
       const toInject = stagedListings.filter(l => selectedListingIds.includes(l.id));
 
       for (const listing of toInject) {
+        const persistedImages = await persistListingImagesToStorage(listing);
         const newDocRef = doc(directoryRef, listing.id);
         
         batch.set(newDocRef, {
@@ -252,7 +254,7 @@ export default function AdminDashboard() {
           rating: listing.rating || 0,
           reviews: listing.reviews || 0,
           website: listing.website || "",
-          image: listing.image || "",
+          image: persistedImages.image,
           category: crawlerCategory,
           subCategory: crawlerSubCategory === "Other" ? customSubCategory : crawlerSubCategory,
           
@@ -276,8 +278,8 @@ export default function AdminDashboard() {
           pin: crawlerAddress.pincode,
           verified: false,
           source: "google_crawler",
-          rawImages: listing.rawImages || [],
-          galleryImages: listing.galleryImages || [],
+          rawImages: persistedImages.rawImages,
+          galleryImages: persistedImages.galleryImages,
           // Dynamic Fields from Crawler
           ...(listing.hours && { hours: listing.hours }),
           ...(listing.about && { about: listing.about }),
