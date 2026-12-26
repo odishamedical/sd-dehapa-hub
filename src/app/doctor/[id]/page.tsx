@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import V2UnifiedProfileLayout from '@/components/v2/V2UnifiedProfileLayout';
 import V2Header from '@/components/v2/V2Header';
+import seedDoctors from '@/data/seed_doctors.json';
 
 export default function V2DoctorProfile({ params }: { params: Promise<{ id: string }> }) {
   const unwrappedParams = React.use(params);
@@ -22,18 +23,25 @@ export default function V2DoctorProfile({ params }: { params: Promise<{ id: stri
           fetchedProfile = { id: unwrappedParams.id, ...docSnap.data() };
           setProfile(fetchedProfile);
         } else {
-          // Fallback mock if not in DB for UI testing
-          fetchedProfile = {
-            id: unwrappedParams.id,
-            name: "Dr. John Doe (Mock)",
-            category: "Cardiologist",
-            experience: "15 Years",
-            qualification: "MBBS, MD",
-            rating: "4.9",
-            reviews: "342",
-            about: "This is a fallback mock profile because the ID was not found in the database.",
-          };
-          setProfile(fetchedProfile);
+          const seedMatch = (seedDoctors as any[]).find(
+            (d) => d.id === unwrappedParams.id || d.customSlug === unwrappedParams.id
+          );
+          if (seedMatch) {
+            fetchedProfile = seedMatch;
+            setProfile(fetchedProfile);
+          } else {
+            fetchedProfile = {
+              id: unwrappedParams.id,
+              name: "Doctor Profile Pending",
+              category: "Specialist",
+              experience: "Verified on DehaPa",
+              qualification: "MBBS / MD / MS",
+              rating: "4.8",
+              reviews: "0",
+              about: "This doctor's profile is being updated on DehaPa.com. You can send an inquiry via DehaPa Helpdesk.",
+            };
+            setProfile(fetchedProfile);
+          }
         }
 
         // Fetch Related Providers

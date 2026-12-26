@@ -1,0 +1,189 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { db } from "@/lib/firebase";
+import { collection, query, where, getDocs, doc, setDoc } from "firebase/firestore";
+import { Video, FileText, Power, IndianRupee, CheckCircle2 } from "lucide-react";
+
+interface QueueItem {
+  id: string;
+  patientName: string;
+  patientCity?: string;
+  message: string;
+  inquiryType: string;
+  status: string;
+}
+
+export default function DoctorExpressDashboardPage() {
+  const [doctorSlug, setDoctorSlug] = useState("dr-pyarilal-tripathy");
+  const [doctorName, setDoctorName] = useState("Dr. Pyarilal Tripathy");
+  const [isOnline, setIsOnline] = useState(true);
+  const [videoFee, setVideoFee] = useState("499");
+  const [chatFee, setChatFee] = useState("199");
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [savingStatus, setSavingStatus] = useState(false);
+
+  useEffect(() => {
+    const savedSlug = localStorage.getItem("sd_doctor_slug");
+    const savedName = localStorage.getItem("sd_doctor_name");
+    if (savedSlug) setDoctorSlug(savedSlug);
+    if (savedName) setDoctorName(savedName);
+
+    const loadQueue = async () => {
+      try {
+        const q = query(collection(db, "dehapa_inquiries"), where("inquiryType", "==", "paid_video"));
+        const snap = await getDocs(q);
+        setQueue(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<QueueItem, "id">) })));
+      } catch (e) {
+        console.error("Queue fetch error:", e);
+      }
+    };
+    loadQueue();
+  }, []);
+
+  const toggleOnline = async () => {
+    const next = !isOnline;
+    setIsOnline(next);
+    setSavingStatus(true);
+    try {
+      await setDoc(
+        doc(db, "directory", doctorSlug),
+        {
+          onlineForVideo: next,
+          videoFee,
+          chatFee,
+        },
+        { merge: true }
+      );
+    } catch (e) {
+      console.error("Failed to sync online status:", e);
+    } finally {
+      setSavingStatus(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-slate-50 text-slate-900 p-4 md:p-8 max-w-7xl mx-auto">
+      {/* Top Express Bar */}
+      <div className="bg-[#0a2540] text-white border-2 border-[#d4af37] rounded-2xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 shadow-md">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-wider text-[#f6df8d]">
+            DEHAPA.COM &bull; 30-SECOND DOCTOR EXPRESS MODE
+          </div>
+          <h1 className="text-xl md:text-2xl font-black text-white mt-0.5">{doctorName}</h1>
+          <p className="text-xs text-slate-200">
+            Instant availability toggle &bull; Admin-screened paid consultations only
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 bg-slate-900/70 border border-[#d4af37]/60 rounded-xl px-3 py-2 text-xs">
+            <IndianRupee className="w-3.5 h-3.5 text-[#f6df8d]" />
+            <span>Video:</span>
+            <input
+              type="text"
+              value={videoFee}
+              onChange={(e) => setVideoFee(e.target.value)}
+              className="w-12 bg-white text-slate-900 font-bold rounded px-1.5 py-0.5 text-center"
+            />
+            <span>Chat:</span>
+            <input
+              type="text"
+              value={chatFee}
+              onChange={(e) => setChatFee(e.target.value)}
+              className="w-12 bg-white text-slate-900 font-bold rounded px-1.5 py-0.5 text-center"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleOnline}
+            disabled={savingStatus}
+            className={`inline-flex items-center gap-2 font-black text-sm px-5 py-2.5 rounded-full transition ${
+              isOnline
+                ? "bg-emerald-400 text-slate-950 hover:bg-emerald-300"
+                : "bg-slate-200 text-slate-900 hover:bg-slate-300"
+            }`}
+          >
+            <Power className="w-4 h-4" />
+            {isOnline ? "● ONLINE FOR VIDEO: ON" : "OFFLINE (TAP TO GO LIVE)"}
+          </button>
+        </div>
+      </div>
+
+      {/* Main 2-Column Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-black text-[#0a2540]">
+              Today&rsquo;s Paid Patient Queue ({queue.length})
+            </h2>
+            <span className="text-xs font-bold text-[#0f766e] bg-teal-50 px-3 py-1 rounded-full">
+              Pre-Screened by DehaPa
+            </span>
+          </div>
+
+          {queue.length === 0 ? (
+            <div className="border border-dashed border-slate-300 rounded-xl p-8 text-center text-slate-600 text-sm">
+              No paid video requests in queue yet. Keep <strong>ONLINE FOR VIDEO: ON</strong> to receive instant patient bookings.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {queue.map((q) => (
+                <div
+                  key={q.id}
+                  className="border border-slate-200 border-l-4 border-l-[#0f766e] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3"
+                >
+                  <div>
+                    <div className="font-bold text-slate-900">
+                      {q.patientName} &bull; {q.patientCity || "Odisha"}
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1">{q.message}</p>
+                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold px-2 py-0.5 rounded-full mt-2">
+                      <CheckCircle2 className="w-3 h-3" /> {q.status.toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="flex gap-2 flex-shrink-0">
+                    <Link
+                      href={`/consultation/${q.id}`}
+                      className="inline-flex items-center gap-1.5 bg-[#0f766e] hover:bg-teal-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl"
+                    >
+                      <Video className="w-3.5 h-3.5" /> Join Video Call
+                    </Link>
+                    <Link
+                      href="/doctor/prescription-pad"
+                      className="inline-flex items-center gap-1.5 bg-[#0a2540] text-[#f6df8d] text-xs font-bold px-4 py-2.5 rounded-xl"
+                    >
+                      <FileText className="w-3.5 h-3.5" /> Write Rx
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Right Summary & AdSense Slot */}
+        <div className="space-y-5">
+          <div className="bg-[#0a2540] text-white rounded-2xl p-5 shadow-sm">
+            <div className="text-xs font-bold uppercase text-[#f6df8d]">CONSULTATION RATES</div>
+            <div className="text-2xl font-black mt-1">₹{videoFee} Video / ₹{chatFee} Chat</div>
+            <p className="text-xs text-slate-300 mt-2">
+              Payments collected via Razorpay / UPI before consultation starts.
+            </p>
+          </div>
+
+          <div className="bg-amber-50 border-2 border-dashed border-amber-400 rounded-2xl p-6 text-center text-amber-900">
+            <div className="text-xs font-black uppercase tracking-wider">
+              GOOGLE ADSENSE / PARTNER SLOT (300&times;250)
+            </div>
+            <p className="text-xs mt-1 text-amber-800">
+              Reserved for Diagnostic Labs, Pharma Partners, or AdSense
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

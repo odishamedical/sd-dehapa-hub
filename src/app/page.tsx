@@ -7,6 +7,7 @@ import SquareTicket from "@/components/v2/SquareTicket";
 import WideTicket from "@/components/v2/WideTicket";
 import PortraitTicket from "@/components/v2/PortraitTicket";
 import V2Hero from "@/components/v2/V2Hero";
+import VillageHomeSections from "@/components/v2/VillageHomeSections";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, collection, query, where, limit as fLimit, getDocs, documentId } from "firebase/firestore";
 
@@ -338,6 +339,8 @@ export default function V2GlassHomepage() {
         desktopBgImage={layout?.hero?.desktopBgImage || "/v2/pc-hero.png"}
         mobileBgImage={layout?.hero?.mobileBgImage || "/v2/phone-hero.png"}
       />
+
+      <VillageHomeSections />
 
       {loading ? (
         <div className="flex justify-center items-center py-32">

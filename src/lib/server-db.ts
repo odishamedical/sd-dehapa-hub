@@ -43,8 +43,18 @@ export async function getAllApprovedDirectoryItems(): Promise<any[]> {
       const services = getArray("services").join(' ');
       const about = getString("about") || getString("description") || "";
       const category = getString("category");
+      const institution = getString("institution") || getNestedString("institutionInfo", "name");
+      const institutionSlug = getString("institutionSlug") || getNestedString("institutionInfo", "slug");
+      const memberRole = getString("memberRole") || getString("vimsarRole");
+      const batchYear = getString("batchYear");
+      const department = getString("department") || subtitle;
+      const qualification = getString("qualification");
+      const whatsappBookingNumber = getString("whatsappBookingNumber") || getString("phone") || getString("nationalPhoneNumber");
+      const opdTimings = getString("opdTimings");
+      const currentHospital = getString("currentHospital") || getString("hospitalName");
+      const teleconsultEnabled = getBoolean("teleconsultEnabled");
 
-      const searchableString = `${name} ${subtitle} ${city} ${state} ${country} ${tags} ${services} ${about} ${category}`.toLowerCase();
+      const searchableString = `${name} ${subtitle} ${department} ${qualification} ${institution} ${batchYear} ${city} ${state} ${country} ${tags} ${services} ${about} ${category}`.toLowerCase();
 
       return {
         id,
@@ -60,7 +70,17 @@ export async function getAllApprovedDirectoryItems(): Promise<any[]> {
         searchableString,
         profileImage: getString("profileImage") || getString("logoUrl") || "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=800",
         experience: getString("experience"),
-        category // needed for sitemap filtering
+        category, // needed for sitemap filtering
+        institution,
+        institutionSlug,
+        memberRole,
+        batchYear,
+        department,
+        qualification,
+        whatsappBookingNumber,
+        opdTimings,
+        currentHospital,
+        teleconsultEnabled,
       };
     }).filter(Boolean);
 

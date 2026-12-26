@@ -1,0 +1,581 @@
+{
+  "hospital": {
+    "name": "Kishori Global Hospital",
+    "legacyName": "Kishori Hospital & Kishori IVF (Est. 1994)",
+    "tagline": "NABH-Certified 24×7 Multispeciality Hospital & IVF Centre",
+    "address": "Bhatli Chowk, Milan Vihar, Dang, Bargarh, Odisha – 768028",
+    "phones": [
+      "+91-9040-246-332",
+      "+91-9437-487-332"
+    ],
+    "email": "kishorihospital@gmail.com",
+    "googleRating": "4.5 / 5 (671+ Google Reviews)",
+    "buildingPhoto": "New Buliding Kishori Global.PNG",
+    "legacyPhoto": "kishori-1.PNG"
+  },
+  "leadership": [
+    {
+      "role": "Chairman",
+      "name": "Dr. Pyarilal Tripathy",
+      "creds": "Chief Fertility Expert • MBBS, MD (O&G), VIMSAR Burla",
+      "photo": "Dr. Pyarilal Tripathy.png",
+      "message": "For me, the legacy of Kishori lies in the trust families have placed in us over the years. When a family turns to us again, this time for a parent, a spouse or a child, they are counting on us to care for someone they love. At Kishori Global Hospital, my vision is to honour that trust by bringing dependable specialist care closer to home, so more people across western Odisha can receive the care they need with their families by their side. As we grow, I want us to keep one question in mind: is this the care we would want for our own family?"
+    },
+    {
+      "role": "Medical Director",
+      "name": "Dr. Nishant Debta",
+      "creds": "Medicine Specialist • MBBS, MD (Medicine), IDF Diabetes",
+      "photo": "Dr. Nishant Debta.png",
+      "message": "Every patient deserves to understand what we know, what we are still looking into, and what comes next. When several specialists are involved, our responsibility is to bring their expertise together and explain the next step in words the patient and family can understand. Our commitment is to an uncompromising standard of care for every patient. That is the kind of medical service we want Kishori Global Hospital to be known for in western Odisha. We want every patient to feel heard and to know that the people caring for them understand what matters to them."
+    },
+    {
+      "role": "Managing Director",
+      "name": "Mr. Sai Sumiran Tripathy",
+      "creds": "Managing Director, Kishori Global Hospital",
+      "photo": "Mr. Sai Sumiran Tripathy.png",
+      "message": "Our ambition for Kishori Global Hospital is to set a gold standard of care in western Odisha that feels like home to the people who walk through our doors. Knowing where to go, finding a comfortable place to wait, and getting an update when expected can make a difficult day a little easier. We pay close attention to the details a family remembers: a nurse who calls you by name, a doctor who gives you time to ask one more question, or a timely update while you wait for someone you love. Our responsibility is to build those everyday courtesies into the way Kishori Global Hospital works, so patients and families can count on them."
+    }
+  ],
+  "facilities": [
+    {
+      "title": "Grand Reception & Patient Concierge",
+      "tag": "24×7 WELCOME DESK",
+      "image": "01_reception_lounge.jpg",
+      "summary": "A warm, stress-free arrival experience at Bhatli Chowk, Bargarh—with clear navigation, comfortable family waiting lounges, and dedicated patient coordinators.",
+      "highlights": [
+        "24×7 Registration & Helpdesk",
+        "Comfortable Family Lounges",
+        "Digital OPD Token & DehaPa Support",
+        "Wheelchair & Senior Citizen Assistance"
+      ]
+    },
+    {
+      "title": "24×7 Emergency, Trauma & ICU Care",
+      "tag": "CRITICAL CARE",
+      "image": "02_icu_emergency.jpg",
+      "summary": "Round-the-clock emergency resuscitation, trauma stabilization, and multi-parameter Intensive Care Units staffed by dedicated critical care physicians.",
+      "highlights": [
+        "24×7 Casualty & Trauma Doctors",
+        "Ventilator & Multiparameter ICU",
+        "Cardiac & Stroke Stabilization",
+        "Rapid Ambulance Coordination"
+      ]
+    },
+    {
+      "title": "Modular Operation Theatres & Laparoscopy",
+      "tag": "SURGICAL EXCELLENCE",
+      "image": "03_modular_ot.jpg",
+      "summary": "Modern modular Operation Theatres equipped for advanced laparoscopic gynaecological, general, orthopaedic, urological, and neurosurgical procedures.",
+      "highlights": [
+        "Minimally Invasive Laparoscopy",
+        "Total Hip & Joint Replacement",
+        "Dedicated Anaesthesia Team",
+        "Strict Sterile OT Protocols"
+      ]
+    },
+    {
+      "title": "Kishori IVF, Maternity & SNCU",
+      "tag": "SINCE 1994 • IVF SINCE 2013",
+      "image": "04_ivf_sncu_maternity.jpg",
+      "summary": "Western Odisha’s trusted centre for fertility (IVF/ICSI), high-risk pregnancy care, painless delivery support, and Special Newborn Care Unit (SNCU).",
+      "highlights": [
+        "Kishori IVF & ICSI Lab",
+        "High-Risk Pregnancy & Labour Room",
+        "Special Newborn Care Unit (SNCU)",
+        "PCOS & Fertility Counselling"
+      ]
+    },
+    {
+      "title": "MRI, CT Scan, Digital X-Ray & Pathology",
+      "tag": "PRECISION DIAGNOSTICS",
+      "image": "05_mri_ct_diagnostics.jpg",
+      "summary": "High-resolution diagnostic imaging and automated pathology services under one roof so families receive fast, accurate reports without travelling far.",
+      "highlights": [
+        "CT Scan & MRI Support",
+        "Digital X-Ray & Ultrasound",
+        "24×7 Automated Pathology Lab",
+        "Same-Day Digital Reports"
+      ]
+    },
+    {
+      "title": "24×7 Blood Bank & Renal Dialysis Centre",
+      "tag": "LIFE-SAVING SUPPORT",
+      "image": "06_blood_bank_dialysis.jpg",
+      "summary": "In-house 24×7 Blood Bank and modern Renal Dialysis Centre ensuring safe, timely blood components and comfortable dialysis care for Western Odisha.",
+      "highlights": [
+        "24×7 Blood Component Support",
+        "Modern Dialysis Machines",
+        "Dedicated Nursing Supervision",
+        "Infection-Controlled Clinical Bays"
+      ]
+    },
+    {
+      "title": "Specialist OPD & Preventive Health Packages",
+      "tag": "PACKAGES FROM ₹499",
+      "image": "07_health_checkup_opd.jpg",
+      "summary": "Daily and visiting super-specialty OPDs paired with affordable preventive health checkups and DehaPa.com online video follow-up consultations.",
+      "highlights": [
+        "Basic Checkup Package: ₹499",
+        "Premium Health Package: ₹1,999",
+        "Senior Citizen Healthscan: ₹1,999",
+        "DehaPa Online Video Follow-Ups"
+      ]
+    },
+    {
+      "title": "Cashless Insurance & TPA Desk",
+      "tag": "HASSLE-FREE BILLING",
+      "image": "08_cashless_tpa_helpdesk.jpg",
+      "summary": "Dedicated cashless insurance and TPA coordination desk helping families navigate pre-authorizations smoothly with transparent billing.",
+      "highlights": [
+        "Paramount, FHPL & Medi Assist",
+        "Health India, Vidal & VoloMD India",
+        "Card & UPI/NFC Digital Payments",
+        "Dedicated Billing Assistance"
+      ]
+    }
+  ],
+  "doctors": [
+    {
+      "id": "dr-pyarilal-tripathy",
+      "name": "Dr. Pyarilal Tripathy",
+      "role": "Chief Fertility Expert",
+      "department": "Obstetrics, Gynaecology & IVF",
+      "qualification": "MBBS, MD (O&G)",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, MD (O&G)",
+        "MBBS, MD (O&G) from VIMSAR, Burla",
+        "Trained in Maternal & Child Health (Liverpool, UK)",
+        "Trained in IVF and ICSI (Ahemdabad, Gujarat)",
+        "Trained in Gynaecological Laparoscopy Surgery (Germany)"
+      ],
+      "photo": "Dr. Pyarilal Tripathy.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-pyarilal-tripathy",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-tapas-kumar-baikar",
+      "name": "Dr. Tapas Kumar Baikar",
+      "role": "Consultant Paediatrician",
+      "department": "Paediatrics & SNCU",
+      "qualification": "MD Paediatrics",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MD Paediatrics",
+        "MBBS from Sambalpur University",
+        "MD Paediatrics from Guru Govind Singh Indraprastha University",
+        "MD Paediatrics (DR RML Hospital, New Delhi)"
+      ],
+      "photo": "Dr. Tapas Kumar Baikar.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-tapas-kumar-baikar",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-sheetal-agrawal",
+      "name": "Dr. Sheetal Agrawal",
+      "role": "Consultant Gynaecologist",
+      "department": "Obstetrics, Gynaecology & IVF",
+      "qualification": "MBBS, Guru Ghasidas Univ. Bilaspur",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, Guru Ghasidas Univ. Bilaspur",
+        "Diploma in Obst. & Gyn.",
+        "(The Tamilnadu Dr. MGR Medical University,Chennai)"
+      ],
+      "photo": "Dr. Sheetal Agrawal.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-sheetal-agrawal",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-ashish-panda",
+      "name": "Dr. Ashish Panda",
+      "role": "Consultant Oral & Maxillofacial Surgeon",
+      "department": "ENT, Eye, Skin & Dental / Maxillofacial",
+      "qualification": "MDS from Himachal Pradesh University, Shimla",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MDS from Himachal Pradesh University, Shimla",
+        "BDS from Ayush Health Sciences University, Raipur, Chhattisgarh",
+        "Trained in cleft lip and Palate Surgery",
+        "Fellowship in cleft and craniofacial surgery",
+        "Surgical trainee in head and neck onco surgery Tmc mumbai and mpmmcc varanasi"
+      ],
+      "photo": "Dr. Ashish Panda.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-ashish-panda",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-priyadarshini-nanda",
+      "name": "Dr. Priyadarshini Nanda",
+      "role": "Consultant Gynaecologist",
+      "department": "Obstetrics, Gynaecology & IVF",
+      "qualification": "MBBS",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS",
+        "MD Obstetrics and Gynecology"
+      ],
+      "photo": "Dr. Priyadarshini Nanda.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-priyadarshini-nanda",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-hiranmaya-mohapatra",
+      "name": "Dr. Hiranmaya Mohapatra",
+      "role": "Consultant Neuro-psychiatrist",
+      "department": "Super-Specialty (Cardiac, Neuro, Onco, Urology)",
+      "qualification": "(MBBS, MD Psychiatry)",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "(MBBS, MD Psychiatry)",
+        "MBBS, MD Psychiatry",
+        "Assistant Professor (IMS & SUM Hospital, Bhubaneswar)"
+      ],
+      "photo": "Dr. Hiranmaya Mohapatra.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-hiranmaya-mohapatra",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-deepak-parida",
+      "name": "Dr. Deepak Parida",
+      "role": "Consultant Neurosurgeon",
+      "department": "Super-Specialty (Cardiac, Neuro, Onco, Urology)",
+      "qualification": "MBBS, MD, MCh (NeuroSurgery)",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, MD, MCh (NeuroSurgery)",
+        "Mch NEUROSURGERY,Utkal University",
+        "MS (Surgery) Sambalpur University",
+        "PDF in Cerebrovascular Surgery (Kerala)"
+      ],
+      "photo": "Dr Deepak Parida.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-deepak-parida",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-dilip-kar",
+      "name": "Dr. Dilip Kar",
+      "role": "Consultant Surgical Oncologist",
+      "department": "Super-Specialty (Cardiac, Neuro, Onco, Urology)",
+      "qualification": "M.S. (General Surgery)",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "M.S. (General Surgery)",
+        "MBBS, MS(Surgery) from Sambalpur University",
+        "PDCC in Endocrine Surgery from Lucknow"
+      ],
+      "photo": "Dr. Dilip Kar.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-dilip-kar",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-prashanta-kishore-dash",
+      "name": "Dr. Prashanta Kishore Dash",
+      "role": "Consultant Medicine Specialist",
+      "department": "General Medicine & Diabetology",
+      "qualification": "MBBS, MD Medicine",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, MD Medicine",
+        "Consultant Physician"
+      ],
+      "photo": "Dr. Prashanta Kishore Dash.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-prashanta-kishore-dash",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-ganeshram-bhoi",
+      "name": "Dr. Ganeshram Bhoi",
+      "role": "Consultant Gynaecologist and Laparoscopic Surgeon",
+      "department": "Obstetrics, Gynaecology & IVF",
+      "qualification": "MBBS, MS, from Sambalpur University",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "Obstetrics & Gynaecology",
+        "MBBS, MS, from Sambalpur University",
+        "M.S. Obs. & Gyn. (VSS Medical College)"
+      ],
+      "photo": "Dr. Ganeshram Bhoi.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-ganeshram-bhoi",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-nishant-debta",
+      "name": "Dr. Nishant Debta",
+      "role": "Medicine Specialist",
+      "department": "General Medicine & Diabetology",
+      "qualification": "MBBS, MD Medicine",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, MD Medicine",
+        "MBBS, Utkal University",
+        "MD Medicine, Utkal University",
+        "Specialist in Diabetes (IDF)"
+      ],
+      "photo": "Dr. Nishant Debta.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-nishant-debta",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-rashmi-ranjan-sarangi",
+      "name": "Dr. Rashmi Ranjan Sarangi",
+      "role": "Consultant Dermatologist",
+      "department": "ENT, Eye, Skin & Dental / Maxillofacial",
+      "qualification": "MBBS, MS Skin & VD",
+      "opdSchedule": "Every Sunday",
+      "details": [
+        "MBBS, MS Skin & VD",
+        "EMBBS, Sambalpur University",
+        "MS Skin & VD, Sambalpur University"
+      ],
+      "photo": "Dr. Rashmi Ranjan Sarangi.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-rashmi-ranjan-sarangi",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-sourav-kuamar-panigrahi",
+      "name": "Dr. Sourav Kuamar Panigrahi",
+      "role": "Anesthesist",
+      "department": "Anaesthesiology & Critical Care",
+      "qualification": "MBBS, MD Anesthesiology & Critical Care",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, MD Anesthesiology & Critical Care",
+        "Ex- Senior Residence AIIMS Bhubaneswar",
+        "Fellowship in Critical Care  Medicine"
+      ],
+      "photo": "Dr. Sourav Kuamar Panigrahi.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-sourav-kuamar-panigrahi",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-chittaranjan-acharya",
+      "name": "Dr. Chittaranjan Acharya",
+      "role": "Consultant ENT Specialist",
+      "department": "ENT, Eye, Skin & Dental / Maxillofacial",
+      "qualification": "MBBS, MS ENT",
+      "opdSchedule": "Every Friday",
+      "details": [
+        "MBBS, MS ENT",
+        "MBBS, Sambalpur University",
+        "MS ENT, Sambalpur University"
+      ],
+      "photo": "Dr. Chittaranjan Acharya.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-chittaranjan-acharya",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-sangram-keshari-behera",
+      "name": "Dr. Sangram Keshari Behera",
+      "role": "Senior Consultant Cardiac Surgeon",
+      "department": "Super-Specialty (Cardiac, Neuro, Onco, Urology)",
+      "qualification": "(MBBS, MS, MCH in Cardiothoracic and Vasculaa Surgery)",
+      "opdSchedule": "Every 2nd Saturday",
+      "details": [
+        "(MBBS, MS, MCH in Cardiothoracic and Vasculaa Surgery)",
+        "Mch CTVs from Sri Jayadeva Institute,  Bangalore.",
+        "Associate Consultant in Pediatric Cardiac Surgery, Max Superspeciality Delhi.",
+        "Assistant professor, UN Mehta Institute of Cardiac Science, Ahmedabad (Gujarat)",
+        "Consultant cardiac surgeon in Shalby Hospital, Ahmedabad."
+      ],
+      "photo": "Dr. Sangram Keshari Behera.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-sangram-keshari-behera",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-ranjan-kumar-meher",
+      "name": "Dr. Ranjan Kumar Meher",
+      "role": "Critical Care",
+      "department": "Anaesthesiology & Critical Care",
+      "qualification": "MBBS, FICM",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, FICM",
+        "CTCCM, IDF (Diabetologist)",
+        "FCIM Critical Care Medicine"
+      ],
+      "photo": "Dr. Ranjan Kumar Meher.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-ranjan-kumar-meher",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-pranitayani-khamari",
+      "name": "Dr. Pranitayani Khamari",
+      "role": "Physiotherapist",
+      "department": "Physiotherapy & Clinical Nutrition",
+      "qualification": "physiotherapist (BPT from utkal University)",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "Physiotherapist",
+        "physiotherapist (BPT from utkal University)"
+      ],
+      "photo": "Dr. Pranitayani Khamari.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-pranitayani-khamari",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-khusubu-agrawal",
+      "name": "Dr. Khusubu Agrawal",
+      "role": "Dietician",
+      "department": "Physiotherapy & Clinical Nutrition",
+      "qualification": "Dietician",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "Diatician",
+        "Dietitian",
+        "M. Phill in Home Science Specialization in (Food and Nutrition)"
+      ],
+      "photo": "Dr. Khusubu Agrawal.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-khusubu-agrawal",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-varsha-debta",
+      "name": "Dr. Varsha Debta",
+      "role": "Consultant Gynaecologist",
+      "department": "Obstetrics, Gynaecology & IVF",
+      "qualification": "MS ( O&G )",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MS ( O&G )"
+      ],
+      "photo": "Dr. Varsha Debta.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-varsha-debta",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-ranjan-kumar-bhoi",
+      "name": "Dr. Ranjan Kumar Bhoi",
+      "role": "Ophthalmologist",
+      "department": "ENT, Eye, Skin & Dental / Maxillofacial",
+      "qualification": "Ophthalmologist",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "Ophthalmologist",
+        "Trained on small incision cataract surgery(SICS) from Rotary eye hosoital Cuttack Trained VSS medical college Burla",
+        "Trained on iol microsurgery from Arvind eye hospital Madurai"
+      ],
+      "photo": "Dr. Ranjan Kumar Bhoi.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-ranjan-kumar-bhoi",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-pravash-kumar-nayak",
+      "name": "Dr. Pravash Kumar Nayak",
+      "role": "Consultant Surgeon",
+      "department": "General Surgery & Trauma",
+      "qualification": "MBBS, MS",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, MS",
+        "MBBS, MS, FMAS, FIGAS, FALS",
+        "MS Surgeon",
+        "FORMER Senior resident AIIMS, Bhubaneswar\nConsultant Emergency and Trauma Care"
+      ],
+      "photo": "Dr. Pravash Kumar Nayak.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-pravash-kumar-nayak",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-rajib-lochan-acharya",
+      "name": "Dr. Rajib Lochan Acharya",
+      "role": "Urologist",
+      "department": "Super-Specialty (Cardiac, Neuro, Onco, Urology)",
+      "qualification": "MBBS, MS, MCh Urology",
+      "opdSchedule": "Every Wednesday",
+      "details": [
+        "Urology",
+        "MBBS, MS, MCh Urology"
+      ],
+      "photo": "Dr. Rajib Lochan Acharya.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-rajib-lochan-acharya",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-saroj-kumar-meher",
+      "name": "Dr. Saroj Kumar Meher",
+      "role": "Anesthesia",
+      "department": "Anaesthesiology & Critical Care",
+      "qualification": "MBBS, MD (Anesthesiology) from Sambalpur University",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MBBS, MD (Anesthesiology) from Sambalpur University"
+      ],
+      "photo": "",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-saroj-kumar-meher",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-ramesh-naik",
+      "name": "Dr. Ramesh Naik",
+      "role": "Skin Specialist",
+      "department": "ENT, Eye, Skin & Dental / Maxillofacial",
+      "qualification": "Skin Specialist",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [],
+      "photo": "",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-ramesh-naik",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-satyam-dash",
+      "name": "Dr. Satyam Dash",
+      "role": "MS ( O&G )",
+      "department": "Obstetrics, Gynaecology & IVF",
+      "qualification": "MS ( O&G )",
+      "opdSchedule": "Daily / On-Call OPD",
+      "details": [
+        "MS ( O&G )",
+        "MBBS(GMC MUMBAI)\nMS(GYNEC SPECIALIST)"
+      ],
+      "photo": "",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-satyam-dash",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-ashwini-kumar-bhoi",
+      "name": "Dr. Ashwini Kumar Bhoi",
+      "role": "Consultant Physician",
+      "department": "General Medicine & Critical Care",
+      "qualification": "Profile credentials awaiting final verification",
+      "opdSchedule": "OPD Schedule To Be Confirmed",
+      "details": [
+        "Consultant Physician",
+        "Kishori Global Hospital, Bargarh"
+      ],
+      "photo": "Dr. Ashwini Kumar Bhoi.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-ashwini-kumar-bhoi",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-snigdha-tripathy",
+      "name": "Dr. Snigdha Tripathy",
+      "role": "Consultant Obstetrician & Gynaecologist",
+      "department": "Obstetrics, Gynaecology & IVF",
+      "qualification": "Profile credentials awaiting final verification",
+      "opdSchedule": "OPD Schedule To Be Confirmed",
+      "details": [
+        "Consultant Obstetrician & Gynaecologist",
+        "Kishori Global Hospital, Bargarh"
+      ],
+      "photo": "Dr. Snigdha Tripathy.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-snigdha-tripathy",
+      "videoConsult": true
+    },
+    {
+      "id": "dr-sreshta-goyal",
+      "name": "Dr. Sreshta Goyal",
+      "role": "Consultant Gynaecologist",
+      "department": "Obstetrics, Gynaecology & IVF",
+      "qualification": "Profile credentials awaiting final verification",
+      "opdSchedule": "OPD Schedule To Be Confirmed",
+      "details": [
+        "Consultant Gynaecologist",
+        "Kishori Global Hospital, Bargarh"
+      ],
+      "photo": "Dr. Sreshta Goyal.png",
+      "dehapaUrl": "https://dehapa.com/doctor/dr-sreshta-goyal",
+      "videoConsult": true
+    }
+  ]
+}
