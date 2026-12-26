@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { db } from "@/lib/firebase";
+import { db, auth } from "@/lib/firebase";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { collection, query, orderBy, getDocs, getDoc, setDoc, doc, updateDoc } from "firebase/firestore";
 import { MessageSquare, CheckCircle2, Clock, Video, UploadCloud } from "lucide-react";
 import seedDoctors from "@/data/seed_doctors.json";
@@ -27,11 +28,17 @@ export default function AdminInquiriesPage() {
 
   const syncSeedDoctors = async () => {
     setSyncing(true);
-    setSyncMsg("Syncing 227 doctors to Firestore...");
+    setSyncMsg("Checking Firebase authorization...");
     let created = 0;
     let merged = 0;
     let preserved = 0;
     try {
+      if (!auth.currentUser) {
+        setSyncMsg("Please sign in with Google in the popup to authorize Firestore sync...");
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      }
+      setSyncMsg("Syncing 227 doctors to Firestore...");
       for (const d of seedDoctors as any[]) {
         const ref = doc(db, "directory", d.id);
         const snap = await getDoc(ref);
