@@ -83,4 +83,4 @@
 
 ### Phase 6: Medical Books SEO Library & Android App
 - [x] **6.1** Build `/guides`, `/guides/[book]`, and `/guides/[book]/[chapter]` (`71` chapters imported into `src/data/guides_catalog.json`) with `generateMetadata`, Author Doctor consult links, AdSense slot, and `MRP ₹700/-` book CTA.
-- [x] **6.2** Prepare **Android App (PWA + TWA Foundation)**: `src/app/manifest.ts`, `public/icons/icon-192.png` & `icon-512.png`, and `scripts/build_android_twa.ps1` (run `build_android_twa.ps1` to generate APK/AAB).
+- [ ] **6.2** *(Postponed until website is perfected)* Package `DehaPa.com` into an **Android App** (TWA foundation `manifest.ts` + icons ready).

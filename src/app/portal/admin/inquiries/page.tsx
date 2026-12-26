@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, orderBy, getDocs, doc, updateDoc } from "firebase/firestore";
-import { MessageSquare, CheckCircle2, Clock, Video } from "lucide-react";
+import { collection, query, orderBy, getDocs, getDoc, setDoc, doc, updateDoc } from "firebase/firestore";
+import { MessageSquare, CheckCircle2, Clock, Video, UploadCloud } from "lucide-react";
+import seedDoctors from "@/data/seed_doctors.json";
 
 interface Inquiry {
   id: string;
@@ -21,6 +22,42 @@ interface Inquiry {
 export default function AdminInquiriesPage() {
   const [items, setItems] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState("");
+
+  const syncSeedDoctors = async () => {
+    setSyncing(true);
+    setSyncMsg("Syncing 227 doctors to Firestore...");
+    let created = 0;
+    let merged = 0;
+    let preserved = 0;
+    try {
+      for (const d of seedDoctors as any[]) {
+        const ref = doc(db, "directory", d.id);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          await setDoc(ref, d);
+          created++;
+        } else {
+          const ex = snap.data() || {};
+          const slugs = Array.from(new Set([...(ex.hospitalSlugs || []), ...(d.hospitalSlugs || [])]));
+          if (ex.verifiedByDoctor === true) {
+            await setDoc(ref, { hospitalSlugs: slugs }, { merge: true });
+            preserved++;
+          } else {
+            await setDoc(ref, { ...d, hospitalSlugs: slugs }, { merge: true });
+            merged++;
+          }
+        }
+      }
+      setSyncMsg(`Done! Created: ${created}, Updated: ${merged}, Preserved Verified: ${preserved}`);
+    } catch (e: any) {
+      console.error("Sync failed:", e);
+      setSyncMsg(`Sync error: ${e?.message || "Check Firestore permissions / Admin login"}`);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const load = async () => {
     setLoading(true);
@@ -51,10 +88,26 @@ export default function AdminInquiriesPage() {
           <h1 className="text-2xl font-black text-[#0a2540]">DehaPa Admin-First Inquiry Inbox</h1>
           <p className="text-sm text-slate-600">All patient inquiries &amp; paid consult requests arrive here first.</p>
         </div>
-        <button onClick={load} className="bg-[#0a2540] text-[#f6df8d] font-bold text-sm px-4 py-2 rounded-xl">
-          Refresh
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={syncSeedDoctors}
+            disabled={syncing}
+            className="inline-flex items-center gap-1.5 bg-[#0f766e] hover:bg-teal-700 text-white font-bold text-sm px-4 py-2 rounded-xl disabled:opacity-60"
+          >
+            <UploadCloud className="w-4 h-4" />
+            {syncing ? "Syncing..." : "Sync 227 Doctors to Firebase"}
+          </button>
+          <button onClick={load} className="bg-[#0a2540] text-[#f6df8d] font-bold text-sm px-4 py-2 rounded-xl">
+            Refresh
+          </button>
+        </div>
       </div>
+
+      {syncMsg && (
+        <div className="bg-teal-50 border border-[#0f766e] text-[#0a2540] text-sm font-bold rounded-xl px-4 py-3 mb-4">
+          {syncMsg}
+        </div>
+      )}
 
       {loading ? (
         <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-600">Loading inquiries...</div>
