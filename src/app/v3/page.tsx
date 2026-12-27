@@ -132,6 +132,17 @@ const SEARCH_TABS = [
   { key: "labs", label: "Diagnostics", icon: FlaskConical, placeholder: "Search MRI, CT Scan, Blood Test, Pathology..." },
 ] as const;
 
+function SectionViewAllButton({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] bg-white border border-[#D5E6F5] text-[#0878D1] text-sm font-semibold whitespace-nowrap shadow-[0_2px_6px_rgba(9,43,76,0.04)] hover:bg-[#eef7ff] hover:border-[#0878D1] transition"
+    >
+      {label} &rarr;
+    </Link>
+  );
+}
+
 export default function V3HomepagePreview() {
   const router = useRouter();
   const [searchTab, setSearchTab] = useState<"doctors" | "hospitals" | "departments" | "labs">("doctors");
@@ -381,17 +392,15 @@ export default function V3HomepagePreview() {
               Consult with experienced doctors from medical colleges, hospitals and specialty healthcare centres.
             </p>
           </div>
-          <Link href="/search/doctors" className="text-sm font-bold text-[#0878D1] hover:underline">
-            View All Doctors &rarr;
-          </Link>
+          <SectionViewAllButton href="/search/doctors" label="View All Doctors" />
         </div>
 
-        <div className="relative">
+        <div className="relative md:px-12">
           <button
             type="button"
             onClick={() => scrollCarousel(carouselRef, "left")}
             aria-label="Previous doctors"
-            className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
+            className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#092B4C] hover:bg-[#0878D1] text-white ring-4 ring-white shadow-lg items-center justify-center transition cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -405,7 +414,7 @@ export default function V3HomepagePreview() {
               return (
                 <div
                   key={docItem.id}
-                  className="min-w-[310px] sm:min-w-[340px] lg:min-w-[calc(25%-12px)] snap-start bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex gap-4 items-stretch shrink-0"
+                  className="min-w-[300px] sm:min-w-[340px] lg:min-w-[calc(33.333%-11px)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 items-stretch shrink-0"
                 >
                   {/* A: Larger Full Passport-Ratio Portrait */}
                   <div className="w-28 h-40 rounded-xl overflow-hidden border border-slate-200 bg-[#092B4C] shrink-0 flex items-center justify-center">
@@ -464,7 +473,7 @@ export default function V3HomepagePreview() {
             type="button"
             onClick={() => scrollCarousel(carouselRef, "right")}
             aria-label="Next doctors"
-            className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
+            className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#092B4C] hover:bg-[#0878D1] text-white ring-4 ring-white shadow-lg items-center justify-center transition cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -483,16 +492,14 @@ export default function V3HomepagePreview() {
                 Leading hospitals in your region with multi-specialty care and experienced medical teams.
               </p>
             </div>
-            <Link href="/search/hospitals" className="text-sm font-bold text-[#0878D1] hover:underline">
-              All Hospitals &rarr;
-            </Link>
+            <SectionViewAllButton href="/search/hospitals" label="All Hospitals" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Equal Card 1: VIMSAR */}
             <Link
               href="/vimsar"
-              className="bg-[#092B4C] text-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition flex flex-col justify-between group"
+              className="bg-[#092B4C] text-white rounded-[14px] overflow-hidden shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.14)] hover:-translate-y-[3px] transition duration-200 flex flex-col justify-between group"
             >
               <img
                 src="/vimsar/vimsar_hero_building.jpg"
@@ -522,7 +529,7 @@ export default function V3HomepagePreview() {
             {/* Equal Card 2: Kishori Global Hospital */}
             <Link
               href="/kishori-global"
-              className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group"
+              className="bg-white border border-[#DCE7F0] rounded-[14px] overflow-hidden shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex flex-col justify-between group"
             >
               <img
                 src="/kishori/New_Buliding_Kishori_Global_1200.jpg"
@@ -552,7 +559,7 @@ export default function V3HomepagePreview() {
             {/* Equal Card 3: Regional Partner Hospitals */}
             <Link
               href="/search/hospitals"
-              className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group"
+              className="bg-white border border-[#DCE7F0] rounded-[14px] overflow-hidden shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex flex-col justify-between group"
             >
               <img
                 src="/vimsar/unit_sickle_cell.jpg"
@@ -591,9 +598,7 @@ export default function V3HomepagePreview() {
             </h2>
             <p className="text-sm text-slate-600 mt-1">Find specialists in leading medical specialties.</p>
           </div>
-          <Link href="/vimsar#doctors" className="text-sm font-bold text-[#0878D1] hover:underline">
-            All 27+ Departments &rarr;
-          </Link>
+          <SectionViewAllButton href="/vimsar#doctors" label="All 27+ Departments" />
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -601,14 +606,16 @@ export default function V3HomepagePreview() {
             <Link
               key={dept.name}
               href={`/search/doctors?q=${encodeURIComponent(dept.name)}`}
-              className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-[#0878D1] transition group text-center"
+              className="bg-white border border-[#DCE7F0] rounded-[14px] overflow-hidden shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] hover:border-[#0878D1] transition duration-200 group text-center flex flex-col"
             >
-              <img src={dept.image} alt={dept.name} className="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300" />
-              <div className="p-3.5">
-                <div className="font-bold text-[#092B4C] text-sm line-clamp-1">{dept.name}</div>
-                <div className="text-xs text-[#0878D1] font-semibold mt-1">
-                  ({deptCounts[dept.name] || 4} Doctors)
+              <img src={dept.image} alt={dept.name} className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div className="p-4 flex-1 flex flex-col items-center justify-center gap-2">
+                <div className="font-semibold text-[#092B4C] group-hover:text-[#0878D1] text-[15px] leading-snug line-clamp-1 transition-colors">
+                  {dept.name}
                 </div>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#eaf5ff] text-[#0878D1] text-xs font-semibold">
+                  {deptCounts[dept.name] || 4} Doctors
+                </span>
               </div>
             </Link>
           ))}
@@ -810,17 +817,15 @@ export default function V3HomepagePreview() {
               71+ free online chapters &amp; official print editions published by Shyam Dash Creation.
             </p>
           </div>
-          <Link href="/guides" className="text-sm font-bold text-[#0878D1] hover:underline">
-            Read All Free Guides &rarr;
-          </Link>
+          <SectionViewAllButton href="/guides" label="Read All Free Guides" />
         </div>
 
-        <div className="relative">
+        <div className="relative md:px-12">
           <button
             type="button"
             onClick={() => scrollCarousel(booksCarouselRef, "left")}
             aria-label="Previous books"
-            className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
+            className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#092B4C] hover:bg-[#0878D1] text-white ring-4 ring-white shadow-lg items-center justify-center transition cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -832,50 +837,50 @@ export default function V3HomepagePreview() {
             {ISBN_BOOKS.map((book) => (
               <div
                 key={book.slug}
-                className="min-w-[330px] sm:min-w-[400px] lg:min-w-[calc(33.333%-14px)] snap-start bg-white border border-slate-200 border-t-4 border-t-[#092B4C] rounded-2xl p-4 shadow-sm hover:shadow-md transition flex gap-4 items-stretch shrink-0"
+                className="min-w-[330px] sm:min-w-[420px] lg:min-w-[calc(50%-10px)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 items-stretch shrink-0"
               >
                 {/* Front + Spine + Back Cover Showcase */}
-                <div className="flex items-center gap-0.5 shrink-0 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                <div className="flex items-center gap-0.5 shrink-0 bg-slate-100 p-1.5 rounded-xl border border-[#DCE7F0]">
                   <img
                     src={book.front}
                     alt={`${book.title} Front Cover`}
-                    className="w-20 h-28 object-cover rounded-l-md shadow-xs"
+                    className="w-20 h-32 object-cover rounded-l-md shadow-xs"
                   />
-                  <div className="w-1.5 h-28 bg-gradient-to-b from-[#092B4C] via-[#d4af37] to-[#092B4C] rounded-xs" title="Book Spine" />
+                  <div className="w-1.5 h-32 bg-gradient-to-b from-[#092B4C] via-[#d4af37] to-[#092B4C] rounded-xs" title="Book Spine" />
                   <img
                     src={book.back}
                     alt={`${book.title} Back Cover`}
-                    className="w-20 h-28 object-cover rounded-r-md shadow-xs"
+                    className="w-20 h-32 object-cover rounded-r-md shadow-xs"
                   />
                 </div>
 
                 {/* Book Metadata & Actions */}
                 <div className="min-w-0 flex-1 flex flex-col justify-between">
                   <div>
-                    <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2 py-0.5 rounded-full">
+                    <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
                       {book.tag}
                     </span>
-                    <h3 className="font-black text-[#092B4C] text-base mt-1 line-clamp-2 leading-snug">
+                    <h3 className="font-black text-[#092B4C] text-base md:text-lg mt-1.5 line-clamp-2 leading-snug">
                       {book.title}
                     </h3>
-                    <div className="text-xs font-semibold text-slate-600 mt-0.5 truncate">{book.author}</div>
-                    <div className="text-[11px] text-slate-500 mt-1">
+                    <div className="text-xs font-semibold text-slate-600 mt-1 truncate">{book.author}</div>
+                    <div className="text-xs text-slate-500 mt-1">
                       ISBN: {book.isbn} &bull; <strong className="text-[#092B4C]">{book.mrp}</strong>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 flex gap-2.5">
                     <Link
                       href={book.href}
-                      className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs font-bold py-2 px-2.5 rounded-lg transition"
+                      className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs font-bold py-2.5 px-3 rounded-[9px] transition"
                     >
                       Read Free &rarr;
                     </Link>
                     <Link
                       href="/contact"
-                      className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold py-2 px-2.5 rounded-lg transition"
+                      className="bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-xs font-bold py-2.5 px-3.5 rounded-[9px] transition whitespace-nowrap"
                     >
-                      Order
+                      Order Book
                     </Link>
                   </div>
                 </div>
@@ -887,7 +892,7 @@ export default function V3HomepagePreview() {
             type="button"
             onClick={() => scrollCarousel(booksCarouselRef, "right")}
             aria-label="Next books"
-            className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
+            className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#092B4C] hover:bg-[#0878D1] text-white ring-4 ring-white shadow-lg items-center justify-center transition cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
