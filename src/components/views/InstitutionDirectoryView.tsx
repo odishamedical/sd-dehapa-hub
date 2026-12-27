@@ -69,19 +69,89 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+const DEPT_TIER_MAP: Record<string, { tier: "super" | "clinical" | "academic"; rank: number; image: string }> = {
+  // Tier 1: Super-Specialists
+  "cardiology": { tier: "super", rank: 1, image: "/vimsar/depts/dept_cardiology.jpg" },
+  "neurology": { tier: "super", rank: 2, image: "/vimsar/depts/dept_neurology.jpg" },
+  "neurosurgery": { tier: "super", rank: 3, image: "/vimsar/depts/dept_neurosurgery.jpg" },
+  "urology": { tier: "super", rank: 4, image: "/vimsar/depts/dept_urology.jpg" },
+  "nephrology": { tier: "super", rank: 5, image: "/vimsar/depts/dept_nephrology_plastic.jpg" },
+  "plastic surgery": { tier: "super", rank: 6, image: "/vimsar/depts/dept_nephrology_plastic.jpg" },
+  "nephrology & plastic surgery": { tier: "super", rank: 6, image: "/vimsar/depts/dept_nephrology_plastic.jpg" },
+  "surgical oncology": { tier: "super", rank: 7, image: "/vimsar/depts/dept_general_surgery.jpg" },
+  "endocrinology": { tier: "super", rank: 8, image: "/vimsar/depts/dept_general_medicine.jpg" },
+  // Tier 2: Core Clinical Specialists
+  "general medicine": { tier: "clinical", rank: 10, image: "/vimsar/depts/dept_general_medicine.jpg" },
+  "general surgery": { tier: "clinical", rank: 11, image: "/vimsar/depts/dept_general_surgery.jpg" },
+  "obstetrics & gynaecology": { tier: "clinical", rank: 12, image: "/vimsar/depts/dept_obs_gynae.jpg" },
+  "obs & gynaecology": { tier: "clinical", rank: 12, image: "/vimsar/depts/dept_obs_gynae.jpg" },
+  "paediatrics": { tier: "clinical", rank: 13, image: "/vimsar/depts/dept_paediatrics.jpg" },
+  "pediatrics": { tier: "clinical", rank: 13, image: "/vimsar/depts/dept_paediatrics.jpg" },
+  "orthopaedics": { tier: "clinical", rank: 14, image: "/vimsar/depts/dept_orthopaedics.jpg" },
+  "ophthalmology": { tier: "clinical", rank: 15, image: "/vimsar/depts/dept_ophthalmology.jpg" },
+  "ent": { tier: "clinical", rank: 16, image: "/vimsar/depts/dept_ent.jpg" },
+  "dermatology": { tier: "clinical", rank: 17, image: "/vimsar/depts/dept_dermatology.jpg" },
+  "psychiatry": { tier: "clinical", rank: 18, image: "/vimsar/depts/dept_psychiatry.jpg" },
+  "pulmonary medicine": { tier: "clinical", rank: 19, image: "/vimsar/depts/dept_pulmonary_medicine.jpg" },
+  "dentistry": { tier: "clinical", rank: 20, image: "/vimsar/depts/dept_dentistry.jpg" },
+  "radiodiagnosis": { tier: "clinical", rank: 21, image: "/vimsar/depts/dept_radiodiagnosis.jpg" },
+  "radio-diagnosis": { tier: "clinical", rank: 21, image: "/vimsar/depts/dept_radiodiagnosis.jpg" },
+  "anaesthesiology": { tier: "clinical", rank: 22, image: "/vimsar/depts/dept_anaesthesiology.jpg" },
+  // Tier 3: Academic & Diagnostics
+  "pathology": { tier: "academic", rank: 30, image: "/vimsar/depts/dept_pathology.jpg" },
+  "microbiology": { tier: "academic", rank: 31, image: "/vimsar/depts/dept_microbiology.jpg" },
+  "pharmacology": { tier: "academic", rank: 32, image: "/vimsar/depts/dept_pharmacology.jpg" },
+  "community medicine": { tier: "academic", rank: 33, image: "/vimsar/depts/dept_community_medicine.jpg" },
+  "forensic medicine": { tier: "academic", rank: 34, image: "/vimsar/depts/dept_fmt.jpg" },
+  "forensic medicine & toxicology": { tier: "academic", rank: 34, image: "/vimsar/depts/dept_fmt.jpg" },
+  "transfusion medicine": { tier: "academic", rank: 35, image: "/vimsar/depts/dept_transfusion_medicine.jpg" },
+  "anatomy": { tier: "academic", rank: 36, image: "/vimsar/depts/dept_anatomy.jpg" },
+  "physiology": { tier: "academic", rank: 37, image: "/vimsar/depts/dept_physiology.jpg" },
+  "biochemistry": { tier: "academic", rank: 38, image: "/vimsar/depts/dept_biochemistry.jpg" },
+};
+
+function getDeptMeta(dept: string) {
+  const key = dept.trim().toLowerCase();
+  return (
+    DEPT_TIER_MAP[key] || {
+      tier: "clinical" as const,
+      rank: 25,
+      image: "/vimsar/unit_opd.jpg",
+    }
+  );
+}
+
 export default function InstitutionDirectoryView({ institution, members }: Props) {
   const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [tierFilter, setTierFilter] = useState<"all" | "super" | "clinical" | "academic">("all");
   const [deptFilter, setDeptFilter] = useState<string>("all");
   const [query, setQuery] = useState<string>("");
   const [photoOnly, setPhotoOnly] = useState<boolean>(false);
   const [expandedDepts, setExpandedDepts] = useState<Record<string, boolean>>({});
+
+  const popularDoctors = useMemo(() => {
+    return members
+      .filter((m) => Boolean(getMemberPhoto(m)))
+      .sort((a, b) => {
+        const va = a.verified ? 1 : 0;
+        const vb = b.verified ? 1 : 0;
+        if (va !== vb) return vb - va;
+        return a.name.localeCompare(b.name);
+      })
+      .slice(0, 9);
+  }, [members]);
 
   const availableDepts = useMemo(() => {
     const set = new Set<string>(institution.departments);
     members.forEach((m) => {
       if (m.department) set.add(m.department);
     });
-    return Array.from(set).sort();
+    return Array.from(set).sort((a, b) => {
+      const ra = getDeptMeta(a).rank;
+      const rb = getDeptMeta(b).rank;
+      if (ra !== rb) return ra - rb;
+      return a.localeCompare(b);
+    });
   }, [institution.departments, members]);
 
   const filteredMembers = useMemo(() => {
@@ -90,8 +160,9 @@ export default function InstitutionDirectoryView({ institution, members }: Props
       if (photoOnly && !getMemberPhoto(m)) return false;
       const role = (m.memberRole || "faculty").toLowerCase();
       if (roleFilter !== "all" && role !== roleFilter) return false;
-      const dept = (m.department || m.subtitle || "").toLowerCase();
-      if (deptFilter !== "all" && dept !== deptFilter.toLowerCase()) return false;
+      const dept = (m.department || m.subtitle || "General & Specialty").trim();
+      if (tierFilter !== "all" && getDeptMeta(dept).tier !== tierFilter) return false;
+      if (deptFilter !== "all" && dept.toLowerCase() !== deptFilter.toLowerCase()) return false;
       if (q) {
         const hay = (
           m.searchableString ||
@@ -101,7 +172,7 @@ export default function InstitutionDirectoryView({ institution, members }: Props
       }
       return true;
     });
-  }, [members, roleFilter, deptFilter, query, photoOnly]);
+  }, [members, roleFilter, tierFilter, deptFilter, query, photoOnly]);
 
   const groupedDepartments = useMemo(() => {
     const map = new Map<string, DirectoryMember[]>();
@@ -120,12 +191,11 @@ export default function InstitutionDirectoryView({ institution, members }: Props
         if (va !== vb) return vb - va;
         return a.name.localeCompare(b.name);
       });
-      const photoCount = sorted.filter((m) => Boolean(getMemberPhoto(m))).length;
-      return { dept, members: sorted, photoCount };
+      const meta = getDeptMeta(dept);
+      return { dept, members: sorted, meta };
     });
     return groups.sort((a, b) => {
-      if (a.photoCount > 0 && b.photoCount === 0) return -1;
-      if (a.photoCount === 0 && b.photoCount > 0) return 1;
+      if (a.meta.rank !== b.meta.rank) return a.meta.rank - b.meta.rank;
       return a.dept.localeCompare(b.dept);
     });
   }, [filteredMembers]);
@@ -230,17 +300,98 @@ export default function InstitutionDirectoryView({ institution, members }: Props
           </section>
         )}
 
+        {/* Popular & Featured Doctors (Real Portraits & Complete Profiles Only) */}
+        {popularDoctors.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4 md:px-8 pt-6 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-2xl font-black text-[#0a2540] flex items-center gap-2">
+                  <ShieldCheck className="w-6 h-6 text-[#d4af37]" /> Popular &amp; Featured Doctors
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  Verified &amp; profiled {institution.shortName} specialists with portraits. Are you a faculty member? Claim your profile below to appear here.
+                </p>
+              </div>
+              <Link
+                href="/claim"
+                className="text-xs font-bold text-[#0f766e] hover:text-[#0a2540] underline underline-offset-4"
+              >
+                Submit Photo &amp; Bio &rarr;
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {popularDoctors.map((member) => {
+                const photoUrl = getMemberPhoto(member)!;
+                return (
+                  <div
+                    key={`pop-${member.id}`}
+                    className="bg-white border border-slate-200 border-t-4 border-t-[#d4af37] rounded-2xl p-4 shadow-sm flex gap-3 items-start"
+                  >
+                    <img
+                      src={photoUrl}
+                      alt={member.name}
+                      className="w-16 h-20 rounded-xl object-cover object-top border border-slate-200 bg-slate-100 flex-shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full mb-1">
+                        ★ Featured &bull; {member.department || member.subtitle || "Specialist"}
+                      </div>
+                      <div className="font-bold text-slate-900 text-sm truncate">{member.name}</div>
+                      <div className="text-xs font-semibold text-[#0f766e] truncate">
+                        {member.role || member.department || "Medical Specialist"}
+                      </div>
+                      {member.qualification && (
+                        <div className="text-xs text-slate-600 line-clamp-1 mt-0.5">{member.qualification}</div>
+                      )}
+                      <div className="mt-2.5">
+                        <Link
+                          href={`/doctor/${member.id}`}
+                          className="inline-block bg-[#0a2540] hover:bg-[#0f766e] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition"
+                        >
+                          Consult / Profile &rarr;
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Specialist Doctors & Faculty Roster */}
         <section id="doctors" className="max-w-7xl mx-auto px-4 md:px-8 py-10">
           <h2 className="text-2xl font-black text-[#0a2540] mb-2 flex items-center gap-2">
             <Stethoscope className="w-6 h-6 text-[#0f766e]" /> Specialist Doctors &amp; Faculty ({filteredMembers.length})
           </h2>
           <p className="text-sm text-slate-700 mb-6">
-            Browse verified faculty, alumni specialists, and residents. Book online consultations or inquire via DehaPa Helpdesk. Personal doctor phone numbers are kept private.
+            Ordered by public clinical priority: Super-Specialists first, then Clinical Specialists, then Academic &amp; Diagnostics. Personal doctor phone numbers are kept private.
           </p>
 
           {/* Interactive Filter Bar */}
           <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 mb-6">
+            {/* Clinical Tier Pills */}
+            <div className="flex flex-wrap gap-2 pb-2 border-b border-slate-100">
+              {[
+                { key: "all" as const, label: "All Departments" },
+                { key: "super" as const, label: "Super-Specialists" },
+                { key: "clinical" as const, label: "Clinical Specialists" },
+                { key: "academic" as const, label: "Academic & Diagnostics" },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setTierFilter(t.key)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    tierFilter === t.key
+                      ? "bg-[#0f766e] text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-2">
                 {ROLE_TABS.map((tab) => (
@@ -308,20 +459,46 @@ export default function InstitutionDirectoryView({ institution, members }: Props
             </div>
           ) : (
             <div className="space-y-8">
-              {groupedDepartments.map(({ dept, members: deptMembers }) => {
+              {groupedDepartments.map(({ dept, members: deptMembers, meta }) => {
                 const isAutoExpanded = query.trim().length > 0 || deptFilter !== "all";
                 const isExpanded = isAutoExpanded || Boolean(expandedDepts[dept]);
                 const visibleMembers = isExpanded ? deptMembers : deptMembers.slice(0, 3);
                 const remaining = deptMembers.length - visibleMembers.length;
+                const tierLabel =
+                  meta.tier === "super"
+                    ? "Super-Specialist"
+                    : meta.tier === "clinical"
+                    ? "Clinical Specialist"
+                    : "Academic & Lab";
 
                 return (
                   <div key={dept} className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-                      <div className="flex items-center gap-2.5">
-                        <h3 className="text-lg font-black text-[#0a2540]">{dept}</h3>
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-[#0f766e] border border-teal-200">
-                          {deptMembers.length} {deptMembers.length === 1 ? "Doctor" : "Doctors"}
-                        </span>
+                    <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5">
+                        <img
+                          src={meta.image}
+                          alt={dept}
+                          className="w-20 h-14 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0"
+                        />
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-base sm:text-lg font-black text-[#0a2540]">{dept}</h3>
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                meta.tier === "super"
+                                  ? "bg-amber-50 text-amber-800 border border-amber-200"
+                                  : meta.tier === "clinical"
+                                  ? "bg-teal-50 text-[#0f766e] border border-teal-200"
+                                  : "bg-slate-100 text-slate-600 border border-slate-200"
+                              }`}
+                            >
+                              {tierLabel}
+                            </span>
+                          </div>
+                          <div className="text-xs font-semibold text-slate-600 mt-0.5">
+                            {deptMembers.length} {deptMembers.length === 1 ? "Doctor" : "Doctors"} listed
+                          </div>
+                        </div>
                       </div>
                       {!isAutoExpanded && deptMembers.length > 3 && (
                         <button

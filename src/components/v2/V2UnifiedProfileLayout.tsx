@@ -4,11 +4,12 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getRealPhotoUrl, getInitials } from '@/lib/avatar';
+import AdminInquiryModal from '@/components/AdminInquiryModal';
 import { 
   Award, MapPin, Phone, Star, Shield, 
   Clock, Activity, HeartPulse, 
   Navigation, GraduationCap, Briefcase, Building2, Truck, Droplets, Pill,
-  Home, ChevronRight
+  Home, ChevronRight, MessageSquare
 } from 'lucide-react';
 import V2SmartConnectModal from './V2SmartConnectModal';
 import SquareTicket from './SquareTicket';
@@ -35,6 +36,7 @@ export default function V2UnifiedProfileLayout({ profile, type }: V2UnifiedProfi
   const [showPhone, setShowPhone] = useState(false);
   const [mainImageIndex, setMainImageIndex] = useState(0);
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
+  const [isInquiryModalOpen, setIsInquiryModalOpen] = useState(false);
   const [showClaimModal, setShowClaimModal] = useState(false);
 
   // Parse actual images only (never pad with blank/placeholder boxes)
@@ -139,22 +141,35 @@ export default function V2UnifiedProfileLayout({ profile, type }: V2UnifiedProfi
                <div className="absolute top-0 right-0 w-64 h-full bg-gradient-to-l from-white/60 to-transparent pointer-events-none"></div>
 
                {!verified && (
-                 <div className="mb-8 w-full bg-orange-50 border border-orange-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm relative z-10">
-                   <div className="flex items-start sm:items-center gap-3">
-                     <div className="bg-orange-100 p-2 rounded-full shrink-0">
-                       <Shield className="w-5 h-5 text-orange-500" />
+                 <div className="mb-8 w-full bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm relative z-10">
+                   <div className="flex items-start gap-3">
+                     <div className="bg-amber-100 p-2 rounded-full shrink-0 mt-0.5">
+                       <Shield className="w-5 h-5 text-amber-600" />
                      </div>
                      <div>
-                       <h4 className="text-orange-800 font-bold text-sm">Unverified Profile</h4>
-                       <p className="text-orange-600/80 text-xs font-medium mt-0.5">This data was collected from reliable sources, but the profile has not been verified by the owner.</p>
+                       <h4 className="text-[#0a2540] font-bold text-sm">Public Directory Record &bull; Awaiting Doctor Verification</h4>
+                       <p className="text-slate-700 text-xs font-medium mt-1 leading-relaxed">
+                         This information has been compiled from publicly available institutional records for patient guidance.{" "}
+                         <strong>Are you {profile.name}?</strong> Claim this page to verify your profile, upload your portrait, and connect with patients.
+                       </p>
                      </div>
                    </div>
-                   <button 
-                     onClick={() => setShowClaimModal(true)}
-                     className="shrink-0 bg-white border border-orange-200 hover:border-orange-300 text-orange-600 font-bold px-5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all text-sm w-full sm:w-auto"
-                   >
-                     Claim this Listing
-                   </button>
+                   <div className="flex flex-col sm:flex-row gap-2 shrink-0 w-full sm:w-auto">
+                     <button 
+                       onClick={() => setShowClaimModal(true)}
+                       className="bg-[#0a2540] hover:bg-[#0f766e] text-white font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all text-xs whitespace-nowrap cursor-pointer"
+                     >
+                       Claim &amp; Update Profile
+                     </button>
+                     <a
+                       href={`https://wa.me/917683811120?text=${encodeURIComponent(`Hello DehaPa Desk, I am ${profile.name} and would like to submit my photo & profile details.`)}`}
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       className="bg-white border border-amber-300 hover:bg-amber-100 text-[#0a2540] font-bold px-3.5 py-2.5 rounded-xl text-xs text-center whitespace-nowrap transition-all"
+                     >
+                       Send via WhatsApp
+                     </a>
+                   </div>
                  </div>
                )}
 
@@ -431,29 +446,25 @@ export default function V2UnifiedProfileLayout({ profile, type }: V2UnifiedProfi
               </p>
 
               <div className="flex flex-col gap-3">
-                <button 
-                  onClick={() => setShowPhone(!showPhone)}
-                  className="w-full bg-white/80 hover:bg-white border border-white text-[#0a2540] font-black py-4 rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2"
-                >
-                  <Phone className="w-5 h-5 text-blue-600" />
-                  {showPhone ? (profile.phone || "+91 9876543210") : "Show Phone Number"}
-                </button>
-                {profile.whatsapp && (
-                   <a href={`https://wa.me/${profile.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noopener noreferrer" className="w-full bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#075E54] font-black py-4 rounded-2xl transition-all flex items-center justify-center gap-2 shadow-sm">
-                     <span className="w-5 h-5 flex items-center justify-center font-bold text-lg">💬</span>
-                     WhatsApp Clinic
-                   </a>
+                {!verified && (
+                  <div className="p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-xs text-slate-700 leading-relaxed">
+                    <strong className="text-[#0a2540]">Need to reach {profile.name}?</strong> Direct online consultation is not yet activated for this listing. Send a free inquiry to the{" "}
+                    <strong>DehaPa Patient Helpdesk</strong> for OPD guidance and appointment assistance.
+                  </div>
                 )}
-                {profile.mapUrl ? (
-                  <a href={profile.mapUrl} target="_blank" rel="noopener noreferrer" className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-black py-4 rounded-2xl shadow-[0_10px_20px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsInquiryModalOpen(true)}
+                  className="w-full bg-[#0f766e] hover:bg-teal-700 text-white font-black py-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <MessageSquare className="w-5 h-5" />
+                  Ask DehaPa Helpdesk / Inquire
+                </button>
+                {profile.mapUrl && (
+                  <a href={profile.mapUrl} target="_blank" rel="noopener noreferrer" className="w-full bg-[#0a2540] hover:bg-slate-800 text-white font-black py-3.5 rounded-2xl transition flex items-center justify-center gap-2">
                     <Navigation className="w-5 h-5" />
                     Get Directions
                   </a>
-                ) : (
-                  <button className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 text-white font-black py-4 rounded-2xl shadow-[0_10px_20px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-1 flex items-center justify-center gap-2">
-                    <Navigation className="w-5 h-5" />
-                    Get Directions
-                  </button>
                 )}
               </div>
             </div>
@@ -609,6 +620,14 @@ export default function V2UnifiedProfileLayout({ profile, type }: V2UnifiedProfi
           onClose={() => setShowClaimModal(false)}
         />
       )}
+
+      <AdminInquiryModal
+        isOpen={isInquiryModalOpen}
+        onClose={() => setIsInquiryModalOpen(false)}
+        providerId={profile.id}
+        providerName={profile.name}
+        providerType={type}
+      />
     </div>
   );
 }
