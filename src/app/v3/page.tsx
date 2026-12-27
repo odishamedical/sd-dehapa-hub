@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { db } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { getRealPhotoUrl, getInitials } from "@/lib/avatar";
 import {
   Search,
   MapPin,
@@ -24,9 +27,9 @@ import {
 } from "lucide-react";
 import seedDoctors from "@/data/seed_doctors.json";
 
-const FEATURED_DOCTORS = (seedDoctors as any[])
+const DEFAULT_FEATURED_DOCTORS = (seedDoctors as any[])
   .filter((d) => d.image && d.image !== "/images/doctor.png")
-  .slice(0, 12);
+  .slice(0, 6);
 
 const DEPARTMENTS = [
   { name: "General Medicine", image: "/vimsar/depts/dept_general_medicine.jpg", tag: "Fever, BP & Diabetes" },
@@ -61,6 +64,28 @@ export default function V3HomepagePreview() {
   const [searchTab, setSearchTab] = useState<"doctors" | "hospitals" | "labs">("doctors");
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
+  const [featuredDoctors, setFeaturedDoctors] = useState<any[]>(DEFAULT_FEATURED_DOCTORS);
+
+  useEffect(() => {
+    const loadFeatured = async () => {
+      try {
+        const snap = await getDoc(doc(db, "page_layouts", "v3_home"));
+        if (snap.exists()) {
+          const ids: string[] = snap.data()?.featuredDoctorIds || [];
+          if (Array.isArray(ids) && ids.length > 0) {
+            const byId = new Map((seedDoctors as any[]).map((d) => [d.id, d]));
+            const picked = ids.map((id) => byId.get(id)).filter(Boolean).slice(0, 6);
+            if (picked.length > 0) {
+              setFeaturedDoctors(picked);
+            }
+          }
+        }
+      } catch {
+        // Keep default featured doctors
+      }
+    };
+    loadFeatured();
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -284,7 +309,7 @@ export default function V3HomepagePreview() {
         </div>
       </section>
 
-      {/* 4. Meet Our Doctors (12 Completed Profiles with Cleaner Portrait-Top Cards) */}
+      {/* 4. Meet Our Doctors (2 Rows = 6 A|B/C Passport-Ticket Cards) */}
       <section id="featured-doctors" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
           <div>
@@ -300,39 +325,67 @@ export default function V3HomepagePreview() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {FEATURED_DOCTORS.map((doc) => (
-            <div
-              key={doc.id}
-              className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group"
-            >
-              <div>
-                <div className="h-44 w-full bg-slate-100 overflow-hidden relative">
-                  <img
-                    src={doc.image}
-                    alt={doc.name}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute bottom-2 left-2 bg-[#0a2540]/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-                    {doc.hospitalSlugs?.includes("vimsar") ? "VIMSAR, Burla" : "Kishori Global"}
-                  </span>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {featuredDoctors.slice(0, 6).map((docItem) => {
+            const photo = getRealPhotoUrl(docItem.image || docItem.profileImage);
+            return (
+              <div
+                key={docItem.id}
+                className="bg-white border border-slate-200 border-t-4 border-t-[#0f766e] rounded-2xl p-4 shadow-sm hover:shadow-md transition flex gap-4 items-stretch"
+              >
+                {/* A: Full Passport-Ratio Portrait */}
+                <div className="w-24 h-32 rounded-xl overflow-hidden border border-slate-200 bg-[#0a2540] shrink-0 flex items-center justify-center">
+                  {photo ? (
+                    <img
+                      src={photo}
+                      alt={docItem.name}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <span className="text-xl font-black text-white tracking-wider">
+                      {getInitials(docItem.name)}
+                    </span>
+                  )}
                 </div>
-                <div className="p-4">
-                  <div className="font-bold text-[#0a2540] text-sm line-clamp-1">{doc.name}</div>
-                  <div className="text-xs font-semibold text-[#0f766e] mt-0.5 line-clamp-1">{doc.subCategory}</div>
-                  <div className="text-[11px] text-slate-500 mt-1 line-clamp-1">{doc.qualification || "MBBS / MD"}</div>
+
+                {/* B + C: Details on Top, Link Button at Bottom */}
+                <div className="min-w-0 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="inline-block bg-slate-100 text-[#0a2540] text-[10px] font-bold px-2 py-0.5 rounded-full mb-1.5">
+                      {docItem.hospitalSlugs?.includes("vimsar") ? "VIMSAR, Burla" : "Kishori Global Hospital"}
+                    </span>
+                    <h3 className="font-bold text-[#0a2540] text-sm leading-snug line-clamp-2">
+                      {docItem.name}
+                    </h3>
+                    <div className="text-xs font-semibold text-[#0f766e] mt-1 truncate">
+                      {docItem.subCategory || docItem.department || "Specialist"}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                      {docItem.qualification || "MBBS / MD"}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 pt-2 border-t border-slate-100">
+                    <Link
+                      href={`/doctor/${docItem.id}`}
+                      className="inline-flex items-center justify-center w-full bg-[#0a2540] hover:bg-[#0f766e] text-white text-xs font-bold py-2 px-3 rounded-lg transition"
+                    >
+                      View Profile &rarr;
+                    </Link>
+                  </div>
                 </div>
               </div>
-              <div className="px-4 pb-4">
-                <Link
-                  href={`/doctor/${doc.id}`}
-                  className="block w-full text-center bg-[#0a2540] hover:bg-[#0f766e] text-white text-xs font-bold py-2.5 rounded-xl transition"
-                >
-                  View Profile &rarr;
-                </Link>
-              </div>
-            </div>
-          ))}
+            );
+          })}
+        </div>
+
+        <div className="mt-6 flex justify-end">
+          <Link
+            href="/search/doctors"
+            className="inline-flex items-center gap-2 bg-[#0f766e] hover:bg-teal-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition"
+          >
+            Load More Doctors &rarr;
+          </Link>
         </div>
       </section>
 

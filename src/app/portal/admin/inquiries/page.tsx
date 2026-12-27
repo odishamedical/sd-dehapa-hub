@@ -25,6 +25,10 @@ export default function AdminInquiriesPage() {
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState("");
+  const [featuredIds, setFeaturedIds] = useState<string[]>([]);
+  const [docSearch, setDocSearch] = useState("");
+  const [savingFeatured, setSavingFeatured] = useState(false);
+  const [featuredMsg, setFeaturedMsg] = useState("");
 
   const syncSeedDoctors = async () => {
     setSyncing(true);
@@ -81,7 +85,44 @@ export default function AdminInquiriesPage() {
 
   useEffect(() => {
     load();
+    getDoc(doc(db, "page_layouts", "v3_home"))
+      .then((snap) => {
+        if (snap.exists() && Array.isArray(snap.data()?.featuredDoctorIds)) {
+          setFeaturedIds(snap.data().featuredDoctorIds);
+        } else {
+          const defaults = (seedDoctors as any[])
+            .filter((d) => d.image && d.image !== "/images/doctor.png")
+            .slice(0, 6)
+            .map((d) => d.id);
+          setFeaturedIds(defaults);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  const toggleFeatured = (id: string) => {
+    setFeaturedIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 6) return [...prev.slice(1), id];
+      return [...prev, id];
+    });
+  };
+
+  const saveFeaturedDoctors = async () => {
+    setSavingFeatured(true);
+    setFeaturedMsg("");
+    try {
+      if (!auth.currentUser) {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      }
+      await setDoc(doc(db, "page_layouts", "v3_home"), { featuredDoctorIds: featuredIds }, { merge: true });
+      setFeaturedMsg("Saved! /v3 Homepage now displays these 6 selected doctors.");
+    } catch (e: any) {
+      setFeaturedMsg(`Error: ${e?.message || "Sign in required"}`);
+    } finally {
+      setSavingFeatured(false);
+    }
+  };
 
   const markStatus = async (id: string, status: string) => {
     await updateDoc(doc(db, "dehapa_inquiries", id), { status });
@@ -165,6 +206,74 @@ export default function AdminInquiriesPage() {
           ))}
         </div>
       )}
+      {/* Homepage Featured Doctors Selector (6 Slots for /v3) */}
+      <section className="mt-10 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-lg font-black text-[#0a2540]">
+              Homepage Featured Doctors ({featuredIds.length}/6 Selected for /v3)
+            </h2>
+            <p className="text-xs text-slate-600">
+              Choose which 6 doctors appear in the 2-row Meet Our Doctors section on /v3.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={saveFeaturedDoctors}
+            disabled={savingFeatured}
+            className="bg-[#0f766e] hover:bg-teal-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer disabled:opacity-60"
+          >
+            {savingFeatured ? "Saving..." : "Save Featured Doctors"}
+          </button>
+        </div>
+
+        {featuredMsg && (
+          <div className="mb-3 p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-[#0f766e]">
+            {featuredMsg}
+          </div>
+        )}
+
+        <input
+          type="text"
+          value={docSearch}
+          onChange={(e) => setDocSearch(e.target.value)}
+          placeholder="Filter doctors by name or specialty..."
+          className="w-full max-w-md px-3.5 py-2 border border-slate-300 rounded-xl text-xs mb-4"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
+          {(seedDoctors as any[])
+            .filter((d) =>
+              `${d.name} ${d.subCategory || ""}`.toLowerCase().includes(docSearch.trim().toLowerCase())
+            )
+            .slice(0, 48)
+            .map((d) => {
+              const selected = featuredIds.includes(d.id);
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => toggleFeatured(d.id)}
+                  className={`p-2.5 rounded-xl border text-left text-xs transition flex items-center justify-between gap-2 cursor-pointer ${
+                    selected
+                      ? "bg-[#0a2540] text-white border-[#0a2540]"
+                      : "bg-slate-50 text-slate-800 border-slate-200 hover:border-[#0f766e]"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="font-bold truncate">{d.name}</div>
+                    <div className={`text-[11px] truncate ${selected ? "text-[#f6df8d]" : "text-slate-500"}`}>
+                      {d.subCategory}
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-black uppercase shrink-0">
+                    {selected ? "✓ Shown" : "+ Pick"}
+                  </span>
+                </button>
+              );
+            })}
+        </div>
+      </section>
     </main>
   );
 }
