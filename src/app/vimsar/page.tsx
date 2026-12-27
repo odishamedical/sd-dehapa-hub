@@ -17,7 +17,8 @@ export default async function VimsarDirectoryPage() {
   const members = allItems.filter((item) => {
     const itemSlug = (item.institutionSlug || "").toLowerCase();
     const itemInst = (item.institution || "").toLowerCase();
-    return itemSlug === "vimsar" || itemInst.includes("vimsar");
+    const slugs = Array.isArray(item.hospitalSlugs) ? item.hospitalSlugs : [];
+    return itemSlug === "vimsar" || itemInst.includes("vimsar") || slugs.includes("vimsar");
   });
 
   return <InstitutionDirectoryView institution={inst} members={members} />;

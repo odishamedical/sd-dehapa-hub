@@ -4,16 +4,15 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Building2,
-  GraduationCap,
   MapPin,
-  Phone,
   Search,
   Stethoscope,
-  Users,
   CalendarClock,
-  ExternalLink,
   ShieldCheck,
-  BedDouble,
+  Video,
+  MessageSquare,
+  Clock,
+  BookOpen,
 } from "lucide-react";
 import V2Header from "@/components/v2/V2Header";
 import GlobalFooter from "@/components/GlobalFooter";
@@ -29,9 +28,10 @@ interface DirectoryMember {
   batchYear?: string;
   location?: string;
   currentHospital?: string;
+  image?: string;
+  opdSchedule?: string;
   opdTimings?: string;
-  whatsappBookingNumber?: string;
-  profileImage?: string;
+  role?: string;
   verified?: boolean;
   experience?: string;
   searchableString?: string;
@@ -81,266 +81,232 @@ export default function InstitutionDirectoryView({ institution, members }: Props
     });
   }, [members, roleFilter, deptFilter, query]);
 
-  const buildWhatsAppBookingUrl = (member: DirectoryMember) => {
-    const raw = (member.whatsappBookingNumber || "+917683811120").replace(/[^\d]/g, "");
-    const phone = raw.length === 10 ? `91${raw}` : raw;
-    const msg = encodeURIComponent(
-      `Hello, I found ${member.name} (${member.department || member.subtitle || institution.shortName}) on DehaPa.com and would like to inquire about OPD / consultation availability.`
-    );
-    return `https://wa.me/${phone}?text=${msg}`;
-  };
-
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-900">
       <V2Header />
 
-      {/* Dark Hero Banner — light text only */}
-      <section className="pt-24 md:pt-32 pb-12 px-4 md:px-8 bg-gradient-to-br from-slate-900 via-[#0a2540] to-slate-900 text-white">
-        <div className="max-w-6xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 text-xs font-bold uppercase tracking-wider mb-4">
-            <Building2 className="w-3.5 h-3.5" />
-            Institutional Medical Directory &bull; Powered by DehaPa.com
-          </div>
-          <h1 className="text-3xl md:text-5xl font-black tracking-tight text-white leading-tight">
-            {institution.fullName}
-          </h1>
-          <p className="mt-3 text-base md:text-lg text-slate-300 max-w-3xl">
-            {institution.tagline}
-          </p>
-
-          <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">Established</div>
-              <div className="text-lg font-bold text-white mt-0.5">{institution.established}</div>
-            </div>
-            <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">Hospital Capacity</div>
-              <div className="text-lg font-bold text-white mt-0.5">{institution.bedCapacity}</div>
-            </div>
-            <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">MBBS Intake</div>
-              <div className="text-lg font-bold text-white mt-0.5">{institution.mbbsSeats}</div>
-            </div>
-            <div className="bg-slate-800/80 border border-slate-700 rounded-xl p-3.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">PG Training</div>
-              <div className="text-lg font-bold text-white mt-0.5">{institution.pgSeats}</div>
+      {/* Hospital Hero — Unified Kishori Global Style */}
+      <section className="pt-20 md:pt-24 bg-[#0a2540] text-white border-b-4 border-[#d4af37]">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7">
+            <span className="inline-block bg-[#0f766e] text-white text-xs font-bold tracking-wider uppercase px-3 py-1 rounded-full mb-3">
+              {institution.badgeText || `${institution.established} • ${institution.bedCapacity}`}
+            </span>
+            <h1 className="text-3xl md:text-4xl font-black text-white leading-tight">
+              {institution.fullName}
+            </h1>
+            <p className="text-slate-200 mt-2 text-base">
+              {institution.location} &bull;{" "}
+              <span className="text-[#f6df8d] font-semibold">{institution.affiliation}</span>
+            </p>
+            <div className="flex flex-wrap gap-3 mt-6">
+              <a
+                href="#doctors"
+                className="inline-flex items-center gap-2 bg-[#0f766e] hover:bg-teal-600 text-white font-bold px-5 py-3 rounded-xl transition"
+              >
+                <Video className="w-4 h-4" /> See Faculty &amp; Specialists ({members.length})
+              </a>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 bg-[#f6df8d] hover:bg-amber-300 text-[#0a2540] font-bold px-5 py-3 rounded-xl transition"
+              >
+                <MessageSquare className="w-4 h-4" /> Free Inquiry to DehaPa Desk
+              </Link>
             </div>
           </div>
-
-          <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-slate-300">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-cyan-300" />
-              {institution.location}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <GraduationCap className="w-4 h-4 text-cyan-300" />
-              {institution.affiliation}
-            </span>
-            <a
-              href={institution.officialWebsite}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-cyan-300 hover:text-white underline underline-offset-4"
-            >
-              Official Website <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl overflow-hidden border-2 border-[#d4af37] shadow-xl bg-slate-900">
+              <img
+                src={institution.heroImage || "/vimsar/vimsar_hero_building.jpg"}
+                alt={institution.fullName}
+                className="w-full h-60 object-cover"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 md:px-8 py-10 space-y-10">
-        {/* Heritage & Services Grid */}
-        <section className="grid md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-[#0a2540] flex items-center gap-2 mb-3">
-              <BedDouble className="w-5 h-5 text-cyan-600" />
-              Heritage &amp; Infrastructure
+      <main className="flex-1 pb-16">
+        {/* Institutional Leadership — Unified 3-Card Row */}
+        {institution.leadership && institution.leadership.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4 md:px-8 py-10">
+            <h2 className="text-2xl font-black text-[#0a2540] mb-5 flex items-center gap-2">
+              <ShieldCheck className="w-6 h-6 text-[#0f766e]" /> Hospital Leadership
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed mb-4">
-              {institution.historySummary}
-            </p>
-            <ul className="space-y-2 text-sm text-slate-700">
-              {institution.infrastructureHighlights.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="text-cyan-600 font-bold">&bull;</span>
-                  <span>{item}</span>
-                </li>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {institution.leadership.map((l) => (
+                <div
+                  key={l.name}
+                  className="bg-white border border-slate-200 border-t-4 border-t-[#0f766e] rounded-2xl p-5 shadow-sm"
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <img
+                      src={l.photo}
+                      alt={l.name}
+                      className="w-16 h-16 rounded-xl object-cover object-top border border-slate-300 bg-slate-100 shrink-0"
+                    />
+                    <div>
+                      <div className="text-xs font-bold uppercase text-[#0f766e]">{l.role}</div>
+                      <div className="font-bold text-slate-900">{l.name}</div>
+                      <div className="text-xs text-slate-600">{l.creds}</div>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-700 italic line-clamp-4">&ldquo;{l.message}&rdquo;</p>
+                </div>
               ))}
-            </ul>
-          </div>
+            </div>
+          </section>
+        )}
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-[#0a2540] flex items-center gap-2 mb-3">
-              <Stethoscope className="w-5 h-5 text-emerald-600" />
-              Clinical &amp; Tertiary Care Services
+        {/* Facilities & Clinical Units — Unified 4-Column Grid */}
+        {institution.facilities && institution.facilities.length > 0 && (
+          <section className="max-w-7xl mx-auto px-4 md:px-8 py-6">
+            <h2 className="text-2xl font-black text-[#0a2540] mb-5 flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-[#0f766e]" /> Facilities &amp; Clinical Units
             </h2>
-            <ul className="space-y-2.5 text-sm text-slate-700 mb-5">
-              {institution.clinicalServices.map((svc) => (
-                <li key={svc} className="flex items-start gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>{svc}</span>
-                </li>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {institution.facilities.map((f) => (
+                <div key={f.title} className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                  <img src={f.image} alt={f.title} className="w-full h-36 object-cover" />
+                  <div className="p-4">
+                    <span className="inline-block bg-teal-50 text-[#0f766e] text-[11px] font-bold px-2 py-0.5 rounded-full mb-1">
+                      {f.tag}
+                    </span>
+                    <h3 className="font-bold text-slate-900 text-sm mb-1">{f.title}</h3>
+                    <p className="text-xs text-slate-700 line-clamp-3">{f.summary}</p>
+                  </div>
+                </div>
               ))}
-            </ul>
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Are you a VIMSAR Faculty, Alumnus, PG Resident or MBBS Student?
+            </div>
+          </section>
+        )}
+
+        {/* Specialist Doctors & Faculty Roster */}
+        <section id="doctors" className="max-w-7xl mx-auto px-4 md:px-8 py-10">
+          <h2 className="text-2xl font-black text-[#0a2540] mb-2 flex items-center gap-2">
+            <Stethoscope className="w-6 h-6 text-[#0f766e]" /> Specialist Doctors &amp; Faculty ({filteredMembers.length})
+          </h2>
+          <p className="text-sm text-slate-700 mb-6">
+            Browse verified faculty, alumni specialists, and residents. Book online consultations or inquire via DehaPa Helpdesk. Personal doctor phone numbers are kept private.
+          </p>
+
+          {/* Interactive Filter Bar */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 mb-6">
+            <div className="flex flex-wrap gap-2">
+              {ROLE_TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setRoleFilter(tab.key)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    roleFilter === tab.key
+                      ? "bg-[#0a2540] text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-3">
+              <div className="md:col-span-2 relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search doctor name, specialty, batch year, or city..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0f766e]"
+                />
               </div>
-              <p className="text-xs text-slate-600">
-                Submit your verified profile and portrait to appear in both the{" "}
-                <strong>{institution.shortName} Directory PDF</strong> and{" "}
-                <strong>DehaPa.com</strong>.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Interactive Filter Bar */}
-        <section className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {ROLE_TABS.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setRoleFilter(tab.key)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  roleFilter === tab.key
-                    ? "bg-[#0a2540] text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
+              <select
+                value={deptFilter}
+                onChange={(e) => setDeptFilter(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]"
               >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-3">
-            <div className="md:col-span-2 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search doctor name, specialty, batch year, or city..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-              />
+                <option value="all">All Departments</option>
+                {availableDepts.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+              </select>
             </div>
-            <select
-              value={deptFilter}
-              onChange={(e) => setDeptFilter(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
-            >
-              <option value="all">All Departments</option>
-              {availableDepts.map((dept) => (
-                <option key={dept} value={dept}>
-                  {dept}
-                </option>
-              ))}
-            </select>
-          </div>
-        </section>
-
-        {/* Directory Members Grid */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-[#0a2540] flex items-center gap-2">
-              <Users className="w-5 h-5 text-cyan-600" />
-              Verified Faculty, Alumni &amp; Scholars ({filteredMembers.length})
-            </h2>
           </div>
 
           {filteredMembers.length === 0 ? (
             <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
               <p className="text-base font-semibold text-slate-700">
-                No matching profiles loaded for {institution.shortName} yet.
+                No matching profiles found for {institution.shortName}.
               </p>
               <p className="text-sm text-slate-500 mt-1">
-                Once faculty, alumni, and scholars are synced from the {institution.shortName} Google Form into Firestore, their live cards will appear here automatically.
+                Try clearing your search filter or switching tabs above.
               </p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredMembers.map((member) => (
                 <div
                   key={member.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+                  className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex gap-3 items-start"
                 >
-                  <div>
-                    <div className="flex items-start gap-3.5">
-                      <img
-                        src={
-                          member.profileImage ||
-                          "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=300"
-                        }
-                        alt={member.name}
-                        className="w-16 h-16 rounded-xl object-cover object-top border border-slate-200 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="font-bold text-slate-900 text-base truncate">
-                            {member.name}
-                          </h3>
-                          {member.verified && (
-                            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                          )}
-                        </div>
-                        <p className="text-xs font-semibold text-cyan-700 mt-0.5">
-                          {member.department || member.subtitle || "Medical Specialist"}
-                        </p>
-                        {member.qualification && (
-                          <p className="text-xs text-slate-600 mt-0.5">{member.qualification}</p>
-                        )}
-                      </div>
+                  <img
+                    src={member.profileImage || member.image || "/images/doctor.png"}
+                    alt={member.name}
+                    className="w-16 h-20 rounded-xl object-cover object-top border border-slate-200 bg-slate-100 flex-shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full mb-1">
+                      <Clock className="w-3 h-3" /> {member.opdTimings || member.opdSchedule || member.department || "OPD Schedule"}
                     </div>
-
-                    <div className="mt-4 space-y-1.5 text-xs text-slate-600">
-                      {member.currentHospital && (
-                        <div className="flex items-center gap-1.5">
-                          <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span className="truncate">{member.currentHospital}</span>
-                        </div>
-                      )}
-                      {member.location && (
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span>{member.location}</span>
-                        </div>
-                      )}
-                      {member.opdTimings && (
-                        <div className="flex items-center gap-1.5">
-                          <CalendarClock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span>{member.opdTimings}</span>
-                        </div>
-                      )}
-                      {member.batchYear && (
-                        <div className="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold mt-1">
-                          Batch: {member.batchYear}
-                        </div>
-                      )}
+                    <div className="font-bold text-slate-900 text-sm truncate flex items-center gap-1">
+                      <span className="truncate">{member.name}</span>
+                      {member.verified && <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
                     </div>
-                  </div>
-
-                  <div className="mt-5 pt-3.5 border-t border-slate-100 flex items-center gap-2">
-                    <Link
-                      href={`/doctor/${member.id}`}
-                      className="flex-1 text-center px-3 py-2 rounded-xl bg-[#0a2540] hover:bg-slate-800 text-white text-xs font-bold transition-colors"
-                    >
-                      View Full Profile
-                    </Link>
-                    <a
-                      href={buildWhatsAppBookingUrl(member)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      WhatsApp
-                    </a>
+                    <div className="text-xs font-semibold text-[#0f766e] truncate">
+                      {member.role || member.department || member.subtitle || "Medical Specialist"}
+                    </div>
+                    {member.qualification && (
+                      <div className="text-xs text-slate-600 line-clamp-1 mt-0.5">{member.qualification}</div>
+                    )}
+                    <div className="mt-2.5 flex gap-2">
+                      <Link
+                        href={`/doctor/${member.id}`}
+                        className="bg-[#0f766e] hover:bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition"
+                      >
+                        Consult / Profile &rarr;
+                      </Link>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           )}
+        </section>
+
+        {/* Bottom Directory & Claim Banner — Unified Navy + Gold Card */}
+        <section className="max-w-7xl mx-auto px-4 md:px-8 py-6">
+          <div className="bg-[#0a2540] text-white border-2 border-[#d4af37] rounded-2xl p-6 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-[#f6df8d] flex items-center gap-1.5 mb-1">
+                <BookOpen className="w-4 h-4" /> Official {institution.shortName} Health Directory &bull; DehaPa.com
+              </div>
+              <h3 className="text-xl font-black text-white">
+                Are you a {institution.shortName} Faculty, Alumnus, PG Resident or Scholar?
+              </h3>
+              <p className="text-sm text-slate-200 mt-1">
+                Claim your verified profile or submit your updated portrait and OPD schedule for both the official{" "}
+                <strong>{institution.shortName} Directory PDF</strong> and <strong>DehaPa.com</strong>.
+              </p>
+            </div>
+            <Link
+              href="/claim"
+              className="bg-[#f6df8d] hover:bg-amber-300 text-[#0a2540] font-black text-sm px-5 py-3 rounded-xl whitespace-nowrap transition"
+            >
+              Claim / Submit Profile &rarr;
+            </Link>
+          </div>
         </section>
       </main>
 

@@ -15,6 +15,21 @@ export interface InstitutionProfile {
   clinicalServices: string[];
   departments: string[];
   googleFormUrl?: string;
+  badgeText?: string;
+  heroImage?: string;
+  leadership?: {
+    role: string;
+    name: string;
+    creds: string;
+    photo: string;
+    message: string;
+  }[];
+  facilities?: {
+    tag: string;
+    title: string;
+    summary: string;
+    image: string;
+  }[];
 }
 
 export const INSTITUTIONS: Record<string, InstitutionProfile> = {
@@ -29,6 +44,64 @@ export const INSTITUTIONS: Record<string, InstitutionProfile> = {
     mbbsSeats: "200–250 MBBS / Year",
     pgSeats: "120+ MD/MS Seats",
     officialWebsite: "https://www.vimsar.ac.in",
+    badgeText: "Est. July 1959 • 1,400+ Beds • OUHS Affiliated",
+    heroImage: "/vimsar/vimsar_hero_building.jpg",
+    leadership: [
+      {
+        role: "Dean & Principal",
+        name: "Prof. (Dr.) Pradeep Kumar Mohanty",
+        creds: "MBBS, MD (General Medicine) • VIMSAR, Burla",
+        photo: "/vimsar/faculty_hd/dr_pradeep_kumar_mohanty.jpg",
+        message:
+          "VIMSAR Burla stands as Western Odisha's beacon of medical education and tertiary patient care—shaping compassionate clinicians and serving millions across Odisha, Chhattisgarh, and Jharkhand.",
+      },
+      {
+        role: "Director",
+        name: "Prof. (Dr.) Lal Mohan Nayak",
+        creds: "MBBS, MD (Obs & Gynaecology) • VIMSAR, Burla",
+        photo: "/vimsar/faculty_hd/dr_lal_mohan_nayak.jpg",
+        message:
+          "Our mission is to unite clinical excellence, super-specialty research, and accessible healthcare so every patient arriving at Burla receives dignified, timely treatment.",
+      },
+      {
+        role: "Medical Superintendent",
+        name: "Prof. (Dr.) Dulal Kishun Soren",
+        creds: "MS, Hospital Administration • VIMSAR, Burla",
+        photo: "/vimsar/faculty_hd/dr_dulal_kishun_soren.jpg",
+        message:
+          "With 1,400+ indoor beds, 24×7 trauma care, and dedicated super-specialty ICUs, our hospital team works round the clock to deliver reliable public healthcare.",
+      },
+    ],
+    facilities: [
+      {
+        tag: "CENTRAL OPD",
+        title: "24+ Clinical & Super-Specialty OPDs",
+        summary:
+          "Daily outpatient consultations across General Medicine, Surgery, Obs & Gynae, Paediatrics, Cardiology, Neurology, and Orthopaedics.",
+        image: "/vimsar/unit_opd.jpg",
+      },
+      {
+        tag: "DIAGNOSTICS",
+        title: "Regional Diagnostic & Central Lab",
+        summary:
+          "24×7 automated pathology, digital imaging, CT/MRI diagnostics, and central laboratory services supporting inpatient and OPD care.",
+        image: "/vimsar/unit_rdc_diagnostic.jpg",
+      },
+      {
+        tag: "24×7 BLOOD CENTRE",
+        title: "Transfusion & Component Bank",
+        summary:
+          "Round-the-clock blood component separation, emergency cross-matching, and donor services for trauma, surgical, and maternity care.",
+        image: "/vimsar/unit_blood_bank.jpg",
+      },
+      {
+        tag: "TERTIARY CARE",
+        title: "Sickle Cell Institute & Trauma ICU",
+        summary:
+          "Specialized Western Odisha Sickle Cell Care, ART Centre, Modular OTs, and 1,400+ bed multi-specialty ICU & emergency services.",
+        image: "/vimsar/unit_sickle_cell.jpg",
+      },
+    ],
     tagline:
       "Western Odisha's premier tertiary referral medical institute & teaching hospital—uniting present faculty, illustrious alumni, PG residents, and MBBS scholars.",
     historySummary:
