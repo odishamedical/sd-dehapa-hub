@@ -4,7 +4,14 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { db } from "@/lib/firebase";
 import { doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp } from "firebase/firestore";
-import { Video, FileText, Power, IndianRupee, CheckCircle2, Save, ExternalLink } from "lucide-react";
+import { Video, FileText, Power, IndianRupee, CheckCircle2, Save, ExternalLink, Plus, Trash2 } from "lucide-react";
+
+interface HospitalAttachment {
+  entitySlug: string;
+  entityName: string;
+  role: string;
+  opdDays: string;
+}
 
 interface QueueItem {
   id: string;
@@ -32,6 +39,11 @@ export default function DoctorExpressDashboardPage() {
   const [specialServices, setSpecialServices] = useState("");
   const [about, setAbout] = useState("");
   const [publications, setPublications] = useState("");
+  const [attachments, setAttachments] = useState<HospitalAttachment[]>([]);
+  const [newHospitalSlug, setNewHospitalSlug] = useState("vimsar");
+  const [newCustomHospital, setNewCustomHospital] = useState("");
+  const [newAttachmentRole, setNewAttachmentRole] = useState("Consultant / Specialist");
+  const [newAttachmentOpd, setNewAttachmentOpd] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState("");
   const [queue, setQueue] = useState<QueueItem[]>([]);
@@ -64,6 +76,7 @@ export default function DoctorExpressDashboardPage() {
           if (Array.isArray(d.specialties)) setSpecialServices(d.specialties.join(", "));
           if (d.about) setAbout(d.about);
           if (d.publications) setPublications(d.publications);
+          if (Array.isArray(d.affiliations)) setAttachments(d.affiliations);
         }
       } catch (e) {
         console.error("Profile fetch error:", e);
@@ -80,6 +93,33 @@ export default function DoctorExpressDashboardPage() {
     loadProfileAndQueue();
   }, []);
 
+  const addAttachment = () => {
+    const nameMap: Record<string, string> = {
+      vimsar: "VIMSAR, Burla",
+      "kishori-global": "Kishori Global Hospital, Bargarh",
+    };
+    const entityName =
+      newHospitalSlug === "other"
+        ? newCustomHospital.trim() || "Private Clinic / Hospital"
+        : nameMap[newHospitalSlug] || newHospitalSlug;
+    const entitySlug = newHospitalSlug === "other" ? "" : newHospitalSlug;
+    setAttachments((prev) => [
+      ...prev,
+      {
+        entitySlug,
+        entityName,
+        role: newAttachmentRole,
+        opdDays: newAttachmentOpd.trim() || "As per OPD Schedule",
+      },
+    ]);
+    setNewCustomHospital("");
+    setNewAttachmentOpd("");
+  };
+
+  const removeAttachment = (idx: number) => {
+    setAttachments((prev) => prev.filter((_, i) => i !== idx));
+  };
+
   const saveFullProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingProfile(true);
@@ -89,6 +129,9 @@ export default function DoctorExpressDashboardPage() {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
+      const hospitalSlugs = Array.from(
+        new Set(attachments.map((a) => a.entitySlug).filter(Boolean))
+      );
       await setDoc(
         doc(db, "directory", doctorSlug),
         {
@@ -109,6 +152,8 @@ export default function DoctorExpressDashboardPage() {
           specialties: specialtiesArray,
           about,
           publications,
+          affiliations: attachments,
+          hospitalSlugs,
           verifiedByDoctor: true,
           updatedAt: serverTimestamp(),
         },
@@ -426,6 +471,84 @@ export default function DoctorExpressDashboardPage() {
                 placeholder="List research papers, journal articles, or authored books..."
                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
               />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-2">
+              Hospital / Medical College / Clinic Attachments
+            </label>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+              {attachments.length > 0 && (
+                <div className="space-y-2">
+                  {attachments.map((att, idx) => (
+                    <div
+                      key={`${att.entityName}-${idx}`}
+                      className="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <span className="font-bold text-[#0a2540]">{att.entityName}</span>
+                        <span className="text-slate-500"> &bull; {att.role} &bull; {att.opdDays}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeAttachment(idx)}
+                        className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
+                        aria-label="Remove attachment"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <select
+                  value={newHospitalSlug}
+                  onChange={(e) => setNewHospitalSlug(e.target.value)}
+                  className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium"
+                >
+                  <option value="vimsar">VIMSAR, Burla</option>
+                  <option value="kishori-global">Kishori Global Hospital</option>
+                  <option value="other">Other Hospital / Own Clinic</option>
+                </select>
+                {newHospitalSlug === "other" && (
+                  <input
+                    type="text"
+                    value={newCustomHospital}
+                    onChange={(e) => setNewCustomHospital(e.target.value)}
+                    placeholder="Hospital / Clinic Name"
+                    className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"
+                  />
+                )}
+                <select
+                  value={newAttachmentRole}
+                  onChange={(e) => setNewAttachmentRole(e.target.value)}
+                  className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium"
+                >
+                  <option value="Consultant / Specialist">Consultant / Specialist</option>
+                  <option value="Faculty (Prof / Assoc / Asst)">Faculty (Prof / Assoc / Asst)</option>
+                  <option value="Senior Resident (SR)">Senior Resident (SR)</option>
+                  <option value="PG Resident (1st/2nd/3rd Yr)">PG Resident (1st/2nd/3rd Yr)</option>
+                  <option value="Visiting Specialist">Visiting Specialist</option>
+                  <option value="Alumni Specialist">Alumni Specialist</option>
+                </select>
+                <input
+                  type="text"
+                  value={newAttachmentOpd}
+                  onChange={(e) => setNewAttachmentOpd(e.target.value)}
+                  placeholder="OPD Days (e.g. Mon, Wed 10–2)"
+                  className="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={addAttachment}
+                  className="inline-flex items-center justify-center gap-1 bg-[#0f766e] hover:bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Attachment
+                </button>
+              </div>
             </div>
           </div>
 

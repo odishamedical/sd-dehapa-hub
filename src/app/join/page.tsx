@@ -9,19 +9,12 @@ import { doc, setDoc, addDoc, collection, serverTimestamp } from "firebase/fires
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { INSTITUTIONS } from "@/data/institutions";
 
-const SPECIALTIES = [
+const SPECIALIST_DEPTS = [
   "General Medicine",
   "General Surgery",
   "Obstetrics & Gynaecology",
   "Paediatrics",
   "Orthopaedics",
-  "Cardiology",
-  "Neurology",
-  "Neurosurgery",
-  "Urology",
-  "Nephrology",
-  "Plastic Surgery",
-  "Surgical Oncology",
   "Ophthalmology",
   "ENT",
   "Dermatology",
@@ -35,10 +28,22 @@ const SPECIALTIES = [
   "Pharmacology",
   "Community Medicine",
   "Forensic Medicine",
-  "Anatomy",
-  "Physiology",
-  "Biochemistry",
   "Other Specialty",
+];
+
+const SUPER_SPECIALIST_DEPTS = [
+  "Cardiology",
+  "Neurology",
+  "Neurosurgery",
+  "Urology",
+  "Nephrology",
+  "Plastic Surgery",
+  "Surgical Oncology",
+  "Medical Oncology",
+  "Endocrinology",
+  "Gastroenterology",
+  "Cardiothoracic & Vascular Surgery (CTVS)",
+  "Neonatology",
 ];
 
 function slugify(str: string): string {
@@ -53,7 +58,7 @@ function JoinV2Content() {
   const searchParams = useSearchParams();
   const role = searchParams.get("role");
   const initialInst = searchParams.get("institution") || "";
-  const initialMemberRole = searchParams.get("memberRole") || "consultant";
+  const initialMemberRole = searchParams.get("memberRole") || "";
 
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
@@ -61,19 +66,14 @@ function JoinV2Content() {
   }, []);
 
   const categories = [
-    { id: "doctor", icon: Stethoscope, label: "Doctor / SR / PG Student", desc: "Faculty, Senior Residents, PG Scholars & Independent Practitioners", color: "text-teal-700", bg: "bg-teal-50", border: "hover:border-teal-400" },
+    { id: "doctor", icon: Stethoscope, label: "Doctor (Specialist / Super-Specialist)", desc: "Quick 30-second signup for doctors, residents & consultants", color: "text-teal-700", bg: "bg-teal-50", border: "hover:border-teal-400" },
     { id: "hospital", icon: Building2, label: "Hospital / Clinic", desc: "Register your healthcare facility & attach doctors", color: "text-rose-600", bg: "bg-rose-50", border: "hover:border-rose-400" },
     { id: "lab", icon: FlaskConical, label: "Diagnostic Lab", desc: "Partner your pathology or radiology lab", color: "text-purple-600", bg: "bg-purple-50", border: "hover:border-purple-400" },
     { id: "pharmacy", icon: Activity, label: "Pharmacy", desc: "Register your medical store", color: "text-amber-600", bg: "bg-amber-50", border: "hover:border-amber-400" },
     { id: "ambulance", icon: Truck, label: "Ambulance Service", desc: "Join our emergency response fleet", color: "text-blue-600", bg: "bg-blue-50", border: "hover:border-blue-400" },
   ];
 
-  const [affiliationType, setAffiliationType] = useState<"institute" | "independent">(
-    initialInst ? "institute" : "institute"
-  );
-  const [institutionSlug, setInstitutionSlug] = useState<string>(initialInst || "vimsar");
-  const [customInstitute, setCustomInstitute] = useState<string>("");
-  const [memberRole, setMemberRole] = useState<string>(initialMemberRole);
+  const [doctorTier, setDoctorTier] = useState<"specialist" | "super-specialist">("specialist");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -81,11 +81,17 @@ function JoinV2Content() {
   const [formState, setFormState] = useState({
     name: "",
     phone: "",
-    email: "",
     specialization: "General Medicine",
     city: initialInst === "vimsar" ? "Burla, Sambalpur" : "",
-    clinicName: "",
   });
+
+  const handleTierSwitch = (tier: "specialist" | "super-specialist") => {
+    setDoctorTier(tier);
+    setFormState((prev) => ({
+      ...prev,
+      specialization: tier === "super-specialist" ? SUPER_SPECIALIST_DEPTS[0] : SPECIALIST_DEPTS[0],
+    }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,38 +104,26 @@ function JoinV2Content() {
       }
 
       const isDoctor = role === "doctor";
-      const instName =
-        affiliationType === "institute"
-          ? institutionSlug === "other"
-            ? customInstitute || "Medical Institute"
-            : INSTITUTIONS[institutionSlug]?.shortName || institutionSlug
-          : formState.clinicName || "Independent Clinic";
-
       const baseSlug = slugify(formState.name);
       const docId =
-        isDoctor && affiliationType === "institute" && institutionSlug !== "other"
-          ? `${baseSlug}-${institutionSlug}`
+        isDoctor && initialInst
+          ? `${baseSlug}-${initialInst}`
           : baseSlug || `provider-${Date.now()}`;
 
-      const roleLabelMap: Record<string, string> = {
-        faculty: "Faculty",
-        sr: "Senior Resident",
-        pg: "PG Student",
-        "pg-1": "PG Student (1st Year)",
-        "pg-2": "PG Student (2nd Year)",
-        "pg-3": "PG Student (3rd Year)",
-        alumni: "Alumni Specialist",
-        consultant: "Consultant / Independent Doctor",
-      };
-
-      const mappedMemberRole =
-        memberRole.startsWith("pg") || memberRole === "sr"
-          ? "pg"
-          : memberRole === "alumni"
-          ? "alumni"
-          : "faculty";
-
       if (isDoctor) {
+        const instName = initialInst ? INSTITUTIONS[initialInst]?.shortName || initialInst : "";
+        const initialAffiliations = initialInst
+          ? [
+              {
+                entitySlug: initialInst,
+                entityName: instName,
+                entityType: "Hospital",
+                role: initialMemberRole === "pg" ? "Senior Resident / PG Scholar" : "Specialist Doctor",
+                opdDays: "As per OPD Schedule",
+              },
+            ]
+          : [];
+
         await setDoc(
           doc(db, "directory", docId),
           {
@@ -138,18 +132,17 @@ function JoinV2Content() {
             name: formState.name.trim(),
             type: "doctor",
             category: "Doctor",
+            doctorTier,
             subCategory: formState.specialization,
             department: formState.specialization,
-            designation: roleLabelMap[memberRole] || "Doctor",
-            memberRole: mappedMemberRole,
-            institution: instName,
-            institutionSlug: affiliationType === "institute" && institutionSlug !== "other" ? institutionSlug : "",
-            hospitalSlugs: affiliationType === "institute" && institutionSlug !== "other" ? [institutionSlug] : [],
-            currentHospital: instName,
-            city: formState.city.trim() || "Odisha",
+            designation: doctorTier === "super-specialist" ? `Super-Specialist (${formState.specialization})` : `Specialist (${formState.specialization})`,
+            ...(initialMemberRole ? { memberRole: initialMemberRole } : {}),
+            ...(initialInst ? { institution: instName, institutionSlug: initialInst, hospitalSlugs: [initialInst], currentHospital: instName } : { hospitalSlugs: [] }),
+            affiliations: initialAffiliations,
+            city: formState.city.trim() || "India",
             state: "Odisha",
             privatePhone: formState.phone.trim(),
-            email: formState.email.trim() || auth.currentUser?.email || "",
+            email: auth.currentUser?.email || "",
             ownerUid: auth.currentUser?.uid || "",
             verifiedByDoctor: true,
             verified: false,
@@ -167,7 +160,7 @@ function JoinV2Content() {
           patientName: formState.name.trim(),
           patientPhone: formState.phone.trim(),
           patientCity: formState.city.trim(),
-          message: `New ${roleLabelMap[memberRole] || "Doctor"} registration (${instName} • ${formState.specialization})`,
+          message: `New ${doctorTier} doctor registered: ${formState.name} (${formState.specialization}, ${formState.city})`,
           status: "new",
           createdAt: serverTimestamp(),
         });
@@ -200,6 +193,8 @@ function JoinV2Content() {
 
   if (!isClient) return null;
 
+  const activeDeptList = doctorTier === "super-specialist" ? SUPER_SPECIALIST_DEPTS : SPECIALIST_DEPTS;
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans pb-24">
       {!role ? (
@@ -213,7 +208,7 @@ function JoinV2Content() {
                 Join <span className="text-[#f6df8d]">DehaPa.com</span> in 30 Seconds
               </h1>
               <p className="text-slate-200 mt-3 text-base">
-                Register quickly to unlock your Doctor Dashboard—update consultation fees, OPD timings, education, services, and publications anytime.
+                Register as a Specialist or Super-Specialist to unlock your Doctor Dashboard—add hospitals, consultation fees, OPD timings, services, and publications anytime.
               </p>
             </div>
           </section>
@@ -244,17 +239,17 @@ function JoinV2Content() {
           </section>
         </>
       ) : (
-        <section className="max-w-3xl mx-auto px-4 md:px-8 pt-24 pb-12">
+        <section className="max-w-2xl mx-auto px-4 md:px-8 pt-24 pb-12">
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-[#0f766e] text-xs font-bold tracking-wider uppercase mb-4">
-              <ShieldCheck className="w-4 h-4" /> {role.toUpperCase()} QUICK REGISTRATION
+              <ShieldCheck className="w-4 h-4" /> {role === "doctor" ? "DOCTOR QUICK SIGNUP" : `${role.toUpperCase()} ONBOARDING`}
             </div>
             <h1 className="text-3xl md:text-4xl font-black text-[#0a2540]">
-              {role === "doctor" ? "Create Your Doctor Profile & Dashboard" : `Register Your ${role}`}
+              {role === "doctor" ? "Create Your Doctor Profile" : `Register Your ${role}`}
             </h1>
             <p className="text-slate-600 text-sm md:text-base mt-2">
               {role === "doctor"
-                ? "Enter these quick basics now—you'll go straight to your Dashboard to set consultation fees, OPD timings, education, services & publications."
+                ? "Just 4 quick fields to open your Doctor Dashboard. You can attach hospitals/medical colleges, OPD timings, fees & publications inside."
                 : "Submit your details and our verification team will activate your listing."}
             </p>
           </div>
@@ -269,117 +264,83 @@ function JoinV2Content() {
                 )}
 
                 {role === "doctor" && (
-                  <>
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-                        1. Practice Type
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setAffiliationType("institute")}
-                          className={`p-3.5 rounded-xl border text-left text-sm font-bold transition cursor-pointer ${
-                            affiliationType === "institute"
-                              ? "bg-[#0a2540] text-white border-[#0a2540]"
-                              : "bg-slate-50 text-slate-700 border-slate-200"
-                          }`}
-                        >
-                          Attached to Hospital / Medical College
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setAffiliationType("independent")}
-                          className={`p-3.5 rounded-xl border text-left text-sm font-bold transition cursor-pointer ${
-                            affiliationType === "independent"
-                              ? "bg-[#0a2540] text-white border-[#0a2540]"
-                              : "bg-slate-50 text-slate-700 border-slate-200"
-                          }`}
-                        >
-                          Independent Doctor / Own Clinic
-                        </button>
-                      </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                      1. Category
+                    </label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleTierSwitch("specialist")}
+                        className={`p-3.5 rounded-xl border text-center text-sm font-bold transition cursor-pointer ${
+                          doctorTier === "specialist"
+                            ? "bg-[#0a2540] text-white border-[#0a2540]"
+                            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                        }`}
+                      >
+                        Specialist
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleTierSwitch("super-specialist")}
+                        className={`p-3.5 rounded-xl border text-center text-sm font-bold transition cursor-pointer ${
+                          doctorTier === "super-specialist"
+                            ? "bg-[#0a2540] text-white border-[#0a2540]"
+                            : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                        }`}
+                      >
+                        Super-Specialist
+                      </button>
                     </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {affiliationType === "institute" ? (
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                            Institute / Hospital Name
-                          </label>
-                          <select
-                            value={institutionSlug}
-                            onChange={(e) => setInstitutionSlug(e.target.value)}
-                            className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800"
-                          >
-                            <option value="vimsar">VIMSAR, Burla</option>
-                            <option value="kishori-global">Kishori Global Hospital, Bargarh</option>
-                            <option value="other">Other Medical College / Hospital</option>
-                          </select>
-                          {institutionSlug === "other" && (
-                            <input
-                              type="text"
-                              required
-                              value={customInstitute}
-                              onChange={(e) => setCustomInstitute(e.target.value)}
-                              placeholder="Enter Hospital / College Name"
-                              className="w-full mt-2 px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm"
-                            />
-                          )}
-                        </div>
-                      ) : (
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                            Clinic / Chamber Name
-                          </label>
-                          <input
-                            type="text"
-                            value={formState.clinicName}
-                            onChange={(e) => setFormState({ ...formState, clinicName: e.target.value })}
-                            placeholder="e.g. Swasthya Care Clinic"
-                            className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm"
-                          />
-                        </div>
-                      )}
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                          Position / Role
-                        </label>
-                        <select
-                          value={memberRole}
-                          onChange={(e) => setMemberRole(e.target.value)}
-                          className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800"
-                        >
-                          <option value="faculty">Faculty (Prof / Assoc / Asst Prof)</option>
-                          <option value="sr">Senior Resident (SR)</option>
-                          <option value="pg-1">PG Student — 1st Year</option>
-                          <option value="pg-2">PG Student — 2nd Year</option>
-                          <option value="pg-3">PG Student — 3rd Year</option>
-                          <option value="consultant">Consultant / Independent Doctor</option>
-                          <option value="alumni">Alumni Specialist</option>
-                        </select>
-                      </div>
-                    </div>
-                  </>
+                  </div>
                 )}
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {role === "doctor" ? "Primary Specialty *" : "Services Provided *"}
+                  </label>
+                  {role === "doctor" ? (
+                    <select
+                      value={formState.specialization}
+                      onChange={(e) => setFormState({ ...formState, specialization: e.target.value })}
+                      className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800"
+                    >
+                      {activeDeptList.map((sp) => (
+                        <option key={sp} value={sp}>
+                          {sp}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      required
+                      value={formState.specialization}
+                      onChange={(e) => setFormState({ ...formState, specialization: e.target.value })}
+                      placeholder="e.g. Pathology, 24/7 Pharmacy"
+                      className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm"
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {role === "doctor" ? "Doctor Full Name *" : "Facility / Contact Name *"}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formState.name}
+                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                    placeholder={role === "doctor" ? "Dr. Ramesh Kumar Sahu" : "Care Hospital"}
+                    className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm"
+                  />
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      {role === "doctor" ? "Doctor Full Name *" : "Facility / Contact Name *"}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formState.name}
-                      onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      placeholder={role === "doctor" ? "Dr. Ramesh Kumar Sahu" : "Care Hospital"}
-                      className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      WhatsApp / Mobile Number * <span className="text-slate-400 font-normal">(kept private)</span>
+                      WhatsApp / Mobile * <span className="text-slate-400 font-normal">(kept private)</span>
                     </label>
                     <input
                       type="tel"
@@ -389,36 +350,6 @@ function JoinV2Content() {
                       placeholder="+91 98765 43210"
                       className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm"
                     />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      {role === "doctor" ? "Department / Specialty *" : "Services Provided *"}
-                    </label>
-                    {role === "doctor" ? (
-                      <select
-                        value={formState.specialization}
-                        onChange={(e) => setFormState({ ...formState, specialization: e.target.value })}
-                        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm font-medium text-slate-800"
-                      >
-                        {SPECIALTIES.map((sp) => (
-                          <option key={sp} value={sp}>
-                            {sp}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        type="text"
-                        required
-                        value={formState.specialization}
-                        onChange={(e) => setFormState({ ...formState, specialization: e.target.value })}
-                        placeholder="e.g. Pathology, 24/7 Pharmacy"
-                        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-sm"
-                      />
-                    )}
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1.5">City / District *</label>
