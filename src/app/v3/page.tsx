@@ -63,9 +63,9 @@ export default function V3HomepagePreview() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      {/* 1. Section Navigation Strip (Below Main Header) */}
-      <nav className="pt-20 md:pt-24 bg-white border-b border-slate-200 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      {/* 1. Section Navigation Strip (Flush below Breadcrumbs) */}
+      <nav className="bg-white border-b border-slate-200 shadow-xs">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {QUICK_NAV.map((item) => (
             <Link
               key={item.label}
@@ -82,12 +82,12 @@ export default function V3HomepagePreview() {
         </div>
       </nav>
 
-      {/* 2. Focused Patient Hero Search */}
+      {/* 2. Balanced 2-Column Patient Hero */}
       <section className="bg-[#0a2540] text-white border-b-4 border-[#d4af37]">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-14">
-          <div className="max-w-3xl">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7">
             <span className="inline-block bg-[#0f766e] text-white text-xs font-bold tracking-wider uppercase px-3 py-1 rounded-full mb-3">
-              DehaPa.com &bull; Preview V3 &bull; Trusted Healthcare Network
+              DehaPa.com &bull; Trusted Healthcare Network
             </span>
             <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">
               Find Trusted <span className="text-[#f6df8d]">Doctors, Hospitals</span> &amp; Instant Care.
@@ -95,53 +95,77 @@ export default function V3HomepagePreview() {
             <p className="text-slate-200 mt-3 text-sm md:text-base max-w-2xl">
               Browse verified specialists, VIMSAR &amp; corporate hospital departments, diagnostic labs, and 24&times;7 emergency services across Odisha and beyond.
             </p>
+
+            <form
+              onSubmit={handleSearch}
+              className="mt-6 bg-white rounded-2xl p-2 shadow-xl grid grid-cols-1 md:grid-cols-12 gap-2"
+            >
+              <div className="md:col-span-6 relative flex items-center">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search doctor, hospital, specialty, or lab test..."
+                  className="w-full pl-10 pr-3 py-3 text-sm text-slate-900 rounded-xl focus:outline-none"
+                />
+              </div>
+              <div className="md:col-span-4 relative flex items-center border-t md:border-t-0 md:border-l border-slate-200">
+                <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5" />
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="City (Sambalpur, Bargarh, Burla...)"
+                  className="w-full pl-10 pr-3 py-3 text-sm text-slate-900 rounded-xl focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="md:col-span-2 bg-[#0f766e] hover:bg-teal-700 text-white font-bold text-sm py-3 px-5 rounded-xl transition cursor-pointer"
+              >
+                Search
+              </button>
+            </form>
+
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-300">
+              <span>
+                Are you a Doctor or Specialist?{" "}
+                <Link href="/join?role=doctor" className="text-[#f6df8d] font-bold hover:underline">
+                  Join DehaPa Free in 30 Seconds &rarr;
+                </Link>
+              </span>
+            </div>
           </div>
 
-          <form
-            onSubmit={handleSearch}
-            className="mt-7 bg-white rounded-2xl p-2 sm:p-2.5 shadow-xl grid grid-cols-1 md:grid-cols-12 gap-2 max-w-4xl"
-          >
-            <div className="md:col-span-6 relative flex items-center">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search doctor, hospital, specialty, or lab test..."
-                className="w-full pl-10 pr-3 py-3 text-sm text-slate-900 rounded-xl focus:outline-none"
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl overflow-hidden border-2 border-[#d4af37] shadow-2xl bg-slate-900 relative">
+              <img
+                src="/v2/pc-hero.png"
+                alt="DehaPa Verified Doctors & Healthcare Network"
+                className="w-full h-56 md:h-64 object-cover"
               />
+              <div className="bg-slate-900/90 border-t border-slate-700 px-4 py-3 grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <div className="text-base md:text-lg font-black text-[#f6df8d]">227+</div>
+                  <div className="text-[10px] font-bold uppercase text-slate-300">Doctors Listed</div>
+                </div>
+                <div>
+                  <div className="text-base md:text-lg font-black text-white">27+</div>
+                  <div className="text-[10px] font-bold uppercase text-slate-300">Departments</div>
+                </div>
+                <div>
+                  <div className="text-base md:text-lg font-black text-emerald-400">24&times;7</div>
+                  <div className="text-[10px] font-bold uppercase text-slate-300">Helpdesk &amp; ER</div>
+                </div>
+              </div>
             </div>
-            <div className="md:col-span-4 relative flex items-center border-t md:border-t-0 md:border-l border-slate-200">
-              <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5" />
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="City (Sambalpur, Bargarh, Burla...)"
-                className="w-full pl-10 pr-3 py-3 text-sm text-slate-900 rounded-xl focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="md:col-span-2 bg-[#0f766e] hover:bg-teal-700 text-white font-bold text-sm py-3 px-5 rounded-xl transition cursor-pointer"
-            >
-              Search
-            </button>
-          </form>
-
-          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-300">
-            <span>
-              Are you a Doctor or Specialist?{" "}
-              <Link href="/join?role=doctor" className="text-[#f6df8d] font-bold hover:underline">
-                Join DehaPa Free in 30 Seconds &rarr;
-              </Link>
-            </span>
           </div>
         </div>
       </section>
 
       {/* 3. Emergency Services Strip */}
-      <section id="emergency" className="max-w-7xl mx-auto px-4 md:px-8 pt-8 pb-4">
+      <section id="emergency" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
             href="/search/ambulances"
@@ -188,7 +212,7 @@ export default function V3HomepagePreview() {
       </section>
 
       {/* 4. Featured Doctors (12 Completed Profiles with HD Portraits) */}
-      <section id="featured-doctors" className="max-w-7xl mx-auto px-4 md:px-8 py-10">
+      <section id="featured-doctors" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
           <div>
             <h2 className="text-2xl md:text-3xl font-black text-[#0a2540] flex items-center gap-2">
@@ -239,7 +263,7 @@ export default function V3HomepagePreview() {
 
       {/* 5. Explore Hospitals (1 Medical College + 4 Corporate Hospitals) */}
       <section id="explore-hospitals" className="bg-white border-y border-slate-200 py-10">
-        <div className="max-w-7xl mx-auto px-4 md:px-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
             <div>
               <h2 className="text-2xl md:text-3xl font-black text-[#0a2540] flex items-center gap-2">
@@ -319,7 +343,7 @@ export default function V3HomepagePreview() {
       </section>
 
       {/* 6. Browse Medical Departments */}
-      <section id="departments" className="max-w-7xl mx-auto px-4 md:px-8 py-10">
+      <section id="departments" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
           <div>
             <h2 className="text-2xl md:text-3xl font-black text-[#0a2540]">Browse Medical Departments</h2>
@@ -348,7 +372,7 @@ export default function V3HomepagePreview() {
       </section>
 
       {/* 7. Online vs Offline Consultations + Diagnostics */}
-      <section id="consultations" className="max-w-7xl mx-auto px-4 md:px-8 py-6">
+      <section id="consultations" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="bg-white border border-slate-200 border-t-4 border-t-[#0f766e] rounded-2xl p-6 shadow-sm flex flex-col justify-between">
             <div>
@@ -398,7 +422,7 @@ export default function V3HomepagePreview() {
       </section>
 
       {/* 8. Featured Paid Placements & AdSense Banner */}
-      <section className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-5">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 space-y-5">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-black text-[#0a2540] flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-[#d4af37]" /> Featured Healthcare Partners
@@ -433,7 +457,7 @@ export default function V3HomepagePreview() {
       </section>
 
       {/* 9. Official ISBN Medical Books + Join for Healthcare Professionals */}
-      <section className="max-w-7xl mx-auto px-4 md:px-8 py-8 space-y-6">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-6">
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#0f766e] flex items-center gap-1.5">
