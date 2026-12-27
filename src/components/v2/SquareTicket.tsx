@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { getRealPhotoUrl, getInitials } from "@/lib/avatar";
 
 interface SquareTicketProps {
   title: string;
@@ -19,16 +20,17 @@ export default function SquareTicket({ title, subtitle, rating, icon, imageSrc, 
       <div className="bg-white/40 backdrop-blur-2xl border border-white/40 rounded-3xl flex flex-col shadow-[0_15px_40px_-10px_rgba(0,20,60,0.1)] hover:-translate-y-2 hover:shadow-[0_25px_50px_-10px_rgba(0,20,60,0.2)] transition-all group relative overflow-hidden h-full min-h-[300px]">
         
         {/* Top 50% Image Area */}
-        <div className="h-44 w-full relative overflow-hidden bg-gradient-to-br from-blue-50 to-cyan-100 flex items-center justify-center shrink-0">
-           {imageSrc ? (
+        <div className="h-44 w-full relative overflow-hidden bg-[#0a2540] flex items-center justify-center shrink-0">
+           {getRealPhotoUrl(imageSrc) ? (
              <>
-               <img src={imageSrc} alt={title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+               <img src={getRealPhotoUrl(imageSrc)!} alt={title} className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-700" />
                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
              </>
            ) : (
-             <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-cyan-500 to-blue-600">
-               <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
-               <div className="text-7xl drop-shadow-[0_15px_15px_rgba(0,0,0,0.3)] group-hover:scale-110 transition-transform duration-500 relative z-10">{icon}</div>
+             <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[#0a2540] via-[#0f2f54] to-[#0f766e]">
+               <div className="w-20 h-20 rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center text-3xl font-black text-white tracking-wider shadow-lg group-hover:scale-110 transition-transform duration-500">
+                 {getInitials(title)}
+               </div>
              </div>
            )}
            

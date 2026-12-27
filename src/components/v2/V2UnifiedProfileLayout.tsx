@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getRealPhotoUrl, getInitials } from '@/lib/avatar';
 import { 
   Award, MapPin, Phone, Star, Shield, 
   Clock, Activity, HeartPulse, 
@@ -158,14 +159,20 @@ export default function V2UnifiedProfileLayout({ profile, type }: V2UnifiedProfi
                )}
 
                <div className="flex flex-col sm:flex-row gap-8 items-start relative z-10 mb-8">
-                 {/* Portrait */}
-                 <div className="w-32 h-32 sm:w-40 sm:h-40 shrink-0 rounded-3xl overflow-hidden shadow-[0_15px_30px_rgba(0,0,0,0.1)] border-4 border-white bg-white relative group-hover:scale-[1.02] transition-transform duration-500">
-                   <Image 
-                     src={profile.image || profile.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile?.name || "User")}&background=0ea5e9&color=fff&size=800`}
-                     alt={profile.name}
-                     fill
-                     className="object-cover"
-                   />
+                 {/* Portrait or Dark Initials Avatar */}
+                 <div className="w-32 h-32 sm:w-40 sm:h-40 shrink-0 rounded-3xl overflow-hidden shadow-[0_15px_30px_rgba(0,0,0,0.1)] border-4 border-white bg-[#0a2540] relative group-hover:scale-[1.02] transition-transform duration-500 flex items-center justify-center">
+                   {getRealPhotoUrl(profile.profileImage || profile.image || profile.avatar) ? (
+                     <Image 
+                       src={getRealPhotoUrl(profile.profileImage || profile.image || profile.avatar)!}
+                       alt={profile.name}
+                       fill
+                       className="object-cover object-top"
+                     />
+                   ) : (
+                     <span className="text-4xl sm:text-5xl font-black text-white tracking-wider select-none">
+                       {getInitials(profile?.name)}
+                     </span>
+                   )}
                  </div>
                  
                  {/* Text Info */}
