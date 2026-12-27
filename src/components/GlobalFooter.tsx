@@ -11,15 +11,9 @@ export default function GlobalFooter() {
   };
 
   return (
-    <footer className="w-full relative pt-10 pb-20 px-4 md:px-8 mt-10 bg-gradient-to-br from-[#cff3f8] via-[#85d8ce] to-[#0891b2]">
-      
-      {/* 3D Ambient Glowing Orbs (BEHIND THE GLASS) */}
-      <div className="absolute bottom-0 left-1/4 w-[50%] h-[300px] bg-white/40 rounded-[100%] blur-[100px] pointer-events-none z-0"></div>
-      <div className="absolute bottom-0 right-1/4 w-[40%] h-[250px] bg-teal-300/40 rounded-[100%] blur-[100px] pointer-events-none z-0"></div>
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80%] h-[200px] bg-cyan-200/50 rounded-[100%] blur-[100px] pointer-events-none z-0"></div>
-
-      {/* Floating 3D Glass Card */}
-      <div className="w-full max-w-[1400px] mx-auto bg-white/40 backdrop-blur-2xl rounded-[2.5rem] border border-white/40 shadow-xl relative overflow-hidden flex flex-col z-10">
+    <footer className="w-full relative pt-10 pb-12 px-4 md:px-8 mt-8 bg-slate-100 border-t border-slate-200">
+      {/* Grounded Full-Width White Card */}
+      <div className="w-full max-w-7xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden flex flex-col z-10">
         
         {/* Inner Glass Highlights */}
         <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none rounded-[2.5rem]"></div>

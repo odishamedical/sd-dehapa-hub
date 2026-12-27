@@ -255,35 +255,30 @@ export default function V2GlassHomepage() {
       case 'how-it-works-patient':
         return (
           <section key={row.id} className="relative z-10 w-full px-4 md:px-8 pt-4 pb-4 max-w-7xl mx-auto">
-            <div className="bg-white/40 backdrop-blur-2xl border border-white rounded-[40px] p-12 shadow-[0_15px_40px_-10px_rgba(0,20,60,0.1)] flex flex-col items-center text-center relative overflow-hidden">
-              <div className="absolute -top-32 -left-32 w-64 h-64 bg-blue-300/30 rounded-full blur-[80px]"></div>
-              <div className="absolute -bottom-32 -right-32 w-64 h-64 bg-teal-300/30 rounded-full blur-[80px]"></div>
+            <div className="bg-white border border-slate-200 rounded-3xl p-8 md:p-12 shadow-sm flex flex-col items-center text-center relative overflow-hidden">
+              <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-3 text-[#0a2540]">Your Health Journey, Simplified</h2>
+              <p className="text-base md:text-lg text-slate-600 font-medium mb-10 max-w-2xl">Access trusted healthcare from the comfort of your home. Search, book, and consult with verified professionals in seconds.</p>
 
-              <h2 className="text-4xl font-black tracking-tight mb-4 relative z-10 text-[#0a2540]">Your Health Journey, Simplified</h2>
-              <p className="text-lg text-slate-600 font-medium mb-12 max-w-2xl relative z-10">Access premium healthcare from the comfort of your home. Search, book, and consult with the best professionals in seconds.</p>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl mb-12 relative z-10">
-                <div className="flex flex-col items-center">
-                  <div className="w-20 h-20 bg-blue-50 border border-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm text-blue-600">🔍</div>
-                  <h4 className="font-bold text-[#0a2540] text-xl mb-2">Find Services</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl mb-10">
+                <div className="flex flex-col items-center p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="w-16 h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm">🔍</div>
+                  <h4 className="font-bold text-[#0a2540] text-lg mb-1.5">Find Services</h4>
                   <p className="text-slate-600 text-sm">Search for doctors, hospitals, pharmacies, or instant video consultations.</p>
                 </div>
-                <div className="flex flex-col items-center">
-                  <div className="w-20 h-20 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm text-indigo-600">📅</div>
-                  <h4 className="font-bold text-[#0a2540] text-xl mb-2">Book & Consult</h4>
+                <div className="flex flex-col items-center p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="w-16 h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm">📅</div>
+                  <h4 className="font-bold text-[#0a2540] text-lg mb-1.5">Book &amp; Consult</h4>
                   <p className="text-slate-600 text-sm">Schedule a clinic visit or start an immediate video call with verified experts.</p>
                 </div>
-                <div className="flex flex-col items-center">
-                  <div className="w-20 h-20 bg-teal-50 border border-teal-100 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm text-teal-600">❤️</div>
-                  <h4 className="font-bold text-[#0a2540] text-xl mb-2">Get Care</h4>
+                <div className="flex flex-col items-center p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div className="w-16 h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm">❤️</div>
+                  <h4 className="font-bold text-[#0a2540] text-lg mb-1.5">Get Care</h4>
                   <p className="text-slate-600 text-sm">Receive prescriptions, order medicines, and track your health progress seamlessly.</p>
                 </div>
               </div>
 
-              <Link href="/search" className="relative z-10">
-                 <button className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg py-4 px-12 rounded-2xl shadow-[0_10px_20px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-1">
-                    Explore Services Now
-                 </button>
+              <Link href="/search" className="bg-[#0f766e] hover:bg-teal-700 text-white font-bold text-base py-3.5 px-10 rounded-xl shadow-md transition">
+                Explore Services Now &rarr;
               </Link>
             </div>
           </section>
@@ -292,32 +287,30 @@ export default function V2GlassHomepage() {
       case 'how-it-works-provider':
         return (
           <section key={row.id} className="relative z-10 w-full px-4 md:px-8 pt-4 pb-4 max-w-7xl mx-auto">
-            <div className="bg-white/40 backdrop-blur-2xl border border-white rounded-[40px] p-12 shadow-[0_15px_40px_-10px_rgba(0,20,60,0.1)] flex flex-col items-center text-center">
-              <h2 className="text-4xl font-black text-[#0a2540] tracking-tight mb-4">Grow Your Medical Practice</h2>
-              <p className="text-lg text-slate-600 font-medium mb-12 max-w-2xl">Join the largest healthcare network in the region. Reach thousands of patients, manage appointments, and grow your digital presence.</p>
+            <div className="bg-[#0a2540] text-white border-2 border-[#d4af37] rounded-3xl p-8 md:p-12 shadow-sm flex flex-col items-center text-center">
+              <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight mb-3">Grow Your Medical Practice</h2>
+              <p className="text-base md:text-lg text-slate-200 font-medium mb-10 max-w-2xl">Join the largest healthcare network in the region. Reach thousands of patients, manage appointments, and grow your digital presence.</p>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl mb-12">
-                <div className="flex flex-col items-center">
-                  <div className="w-20 h-20 bg-white/40 border border-white/60 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm">1️⃣</div>
-                  <h4 className="font-bold text-[#0a2540] text-xl mb-2">Create Profile</h4>
-                  <p className="text-slate-600 text-sm">Add your specialties, timing, and clinic details to our directory.</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl mb-10">
+                <div className="flex flex-col items-center p-5 rounded-2xl bg-slate-900/60 border border-slate-700">
+                  <div className="w-14 h-14 bg-[#0f766e] text-white font-black rounded-2xl flex items-center justify-center text-xl mb-4">1</div>
+                  <h4 className="font-bold text-[#f6df8d] text-lg mb-1.5">Create Profile</h4>
+                  <p className="text-slate-300 text-sm">Add your specialties, timing, and clinic details in 30 seconds.</p>
                 </div>
-                <div className="flex flex-col items-center">
-                  <div className="w-20 h-20 bg-white/40 border border-white/60 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm">2️⃣</div>
-                  <h4 className="font-bold text-[#0a2540] text-xl mb-2">Get Verified</h4>
-                  <p className="text-slate-600 text-sm">Our team verifies your credentials to grant the Trust Badge.</p>
+                <div className="flex flex-col items-center p-5 rounded-2xl bg-slate-900/60 border border-slate-700">
+                  <div className="w-14 h-14 bg-[#0f766e] text-white font-black rounded-2xl flex items-center justify-center text-xl mb-4">2</div>
+                  <h4 className="font-bold text-[#f6df8d] text-lg mb-1.5">Get Verified</h4>
+                  <p className="text-slate-300 text-sm">Our team verifies your credentials to grant the Trust Badge.</p>
                 </div>
-                <div className="flex flex-col items-center">
-                  <div className="w-20 h-20 bg-white/40 border border-white/60 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-sm">3️⃣</div>
-                  <h4 className="font-bold text-[#0a2540] text-xl mb-2">Receive Patients</h4>
-                  <p className="text-slate-600 text-sm">Start accepting online appointments directly through your portal.</p>
+                <div className="flex flex-col items-center p-5 rounded-2xl bg-slate-900/60 border border-slate-700">
+                  <div className="w-14 h-14 bg-[#0f766e] text-white font-black rounded-2xl flex items-center justify-center text-xl mb-4">3</div>
+                  <h4 className="font-bold text-[#f6df8d] text-lg mb-1.5">Receive Patients</h4>
+                  <p className="text-slate-300 text-sm">Start accepting online appointments directly through your Doctor Dashboard.</p>
                 </div>
               </div>
 
-              <Link href="/join">
-                 <button className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg py-4 px-12 rounded-2xl shadow-[0_10px_20px_rgba(37,99,235,0.3)] transition-transform hover:-translate-y-1">
-                    Start Onboarding Now
-                 </button>
+              <Link href="/join?role=doctor" className="bg-[#f6df8d] hover:bg-amber-300 text-[#0a2540] font-black text-base py-3.5 px-10 rounded-xl shadow-md transition">
+                Start 30-Second Onboarding &rarr;
               </Link>
             </div>
           </section>

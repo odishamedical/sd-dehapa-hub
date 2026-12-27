@@ -4,8 +4,17 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Bell, ChevronDown, LogOut, Settings, Calendar, FileText, LayoutDashboard, Menu, X } from "lucide-react";
 import Image from "next/image";
-import { auth } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
+import { collection, query, orderBy, limit, getDocs } from "firebase/firestore";
+
+interface NotifItem {
+  id: string;
+  patientName?: string;
+  providerName?: string;
+  inquiryType?: string;
+  message?: string;
+}
 
 export default function V2Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -14,6 +23,8 @@ export default function V2Header() {
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showNotifs, setShowNotifs] = useState(false);
+  const [notifs, setNotifs] = useState<NotifItem[]>([]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -40,7 +51,6 @@ export default function V2Header() {
     return () => window.removeEventListener("sd_auth_change", checkAuth);
   }, []);
 
-  // Smooth scroll background effect instead of hiding the header
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -49,12 +59,25 @@ export default function V2Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const toggleNotifs = async () => {
+    const next = !showNotifs;
+    setShowNotifs(next);
+    setShowUserMenu(false);
+    if (next && notifs.length === 0) {
+      try {
+        const q = query(collection(db, "dehapa_inquiries"), orderBy("createdAt", "desc"), limit(5));
+        const snap = await getDocs(q);
+        setNotifs(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<NotifItem, "id">) })));
+      } catch {
+        // ignore if unauthenticated
+      }
+    }
+  };
+
   return (
     <header 
-      className={`fixed top-0 w-full z-50 transition-all duration-300 h-20 md:h-24 flex items-center justify-between px-4 md:px-8 ${
-        isScrolled 
-          ? 'bg-white/80 backdrop-blur-2xl border-b border-white/60 shadow-md' 
-          : 'bg-white/30 backdrop-blur-md border-b border-white/40 shadow-sm'
+      className={`fixed top-0 w-full z-50 transition-all duration-300 h-20 md:h-24 flex items-center justify-between px-4 md:px-8 bg-white/95 backdrop-blur-md border-b border-slate-200 ${
+        isScrolled ? 'shadow-md' : 'shadow-sm'
       }`}
     >
       {/* Logo */}
@@ -122,10 +145,53 @@ export default function V2Header() {
         ) : (
           <div className="flex items-center gap-4">
             {/* Notification Bell */}
-            <button className="relative p-2.5 text-slate-600 hover:text-blue-600 transition-colors bg-white/40 backdrop-blur-md rounded-full border border-white/60 shadow-sm hover:shadow-md">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={toggleNotifs}
+                aria-label="Notifications"
+                className="relative p-2.5 text-slate-700 hover:text-[#0f766e] transition-colors bg-slate-100 hover:bg-teal-50 rounded-full border border-slate-200 cursor-pointer"
+              >
+                <Bell className="w-5 h-5" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+              </button>
+
+              {showNotifs && (
+                <div className="absolute top-full right-0 mt-3 w-80 bg-white border border-slate-200 shadow-2xl rounded-2xl py-2 z-50 overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                    <span className="text-xs font-black uppercase tracking-wider text-[#0a2540]">Notifications</span>
+                    <Link
+                      href={userRole === "doctor" ? "/portal/doctor/express" : "/portal/admin/inquiries"}
+                      onClick={() => setShowNotifs(false)}
+                      className="text-xs font-bold text-[#0f766e] hover:underline"
+                    >
+                      Open Inbox &rarr;
+                    </Link>
+                  </div>
+                  <div className="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                    {notifs.length === 0 ? (
+                      <div className="p-4 text-xs text-slate-500 text-center">
+                        No recent alerts. Check your portal inbox for updates.
+                      </div>
+                    ) : (
+                      notifs.map((n) => (
+                        <Link
+                          key={n.id}
+                          href={userRole === "doctor" ? "/portal/doctor/express" : "/portal/admin/inquiries"}
+                          onClick={() => setShowNotifs(false)}
+                          className="block px-4 py-3 hover:bg-slate-50 transition"
+                        >
+                          <div className="text-xs font-bold text-[#0a2540] truncate">
+                            {n.patientName || "Patient"} &rarr; {n.providerName || "DehaPa Desk"}
+                          </div>
+                          <div className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">{n.message || n.inquiryType}</div>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
             
             {/* User Avatar Dropdown */}
             <div className="relative">

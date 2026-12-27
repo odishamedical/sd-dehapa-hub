@@ -134,6 +134,26 @@ export default function DashboardLayout({
           <span className={`w-2 h-2 rounded-full ${activeTab === 'home' ? 'bg-teal-500 shadow-[0_0_10px_rgba(20,184,166,0.6)]' : 'bg-slate-400'}`}></span>
           {roleName === "Patient" ? "User Dashboard" : `${roleName} Dashboard`}
         </button>
+
+        {roleName.toLowerCase().includes("admin") && (
+          <Link
+            href="/portal/admin/inquiries"
+            className="w-full text-left px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-3 bg-teal-500/15 text-teal-300 border border-teal-500/30 hover:bg-teal-500/25"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Inquiry &amp; Chat Inbox &rarr;
+          </Link>
+        )}
+
+        {(roleName.toLowerCase().includes("doctor") || roleName.toLowerCase().includes("admin")) && (
+          <Link
+            href="/portal/doctor/express"
+            className="w-full text-left px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-3 bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25"
+          >
+            <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+            Doctor Express Mode &rarr;
+          </Link>
+        )}
         
         {sectionedTabsList.map((sectionObj, idx) => {
           const isAccordion = sectionObj.section !== "DEFAULT";
