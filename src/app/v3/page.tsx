@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { db } from "@/lib/firebase";
@@ -24,13 +24,15 @@ import {
   LayoutGrid,
   CheckCircle2,
   BedDouble,
-  Clock,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import seedDoctors from "@/data/seed_doctors.json";
 
 const DEFAULT_FEATURED_DOCTORS = (seedDoctors as any[])
   .filter((d) => d.image && d.image !== "/images/doctor.png")
-  .slice(0, 6);
+  .slice(0, 12);
 
 const BASE_DEPARTMENTS = [
   { name: "General Medicine", image: "/vimsar/depts/dept_general_medicine.jpg", match: ["general medicine", "medicine"] },
@@ -67,6 +69,13 @@ export default function V3HomepagePreview() {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
   const [featuredDoctors, setFeaturedDoctors] = useState<any[]>(DEFAULT_FEATURED_DOCTORS);
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  const scrollCarousel = (dir: "left" | "right") => {
+    if (!carouselRef.current) return;
+    const amount = carouselRef.current.clientWidth * 0.75;
+    carouselRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const loadFeatured = async () => {
@@ -76,8 +85,10 @@ export default function V3HomepagePreview() {
           const ids: string[] = snap.data()?.featuredDoctorIds || [];
           if (Array.isArray(ids) && ids.length > 0) {
             const byId = new Map((seedDoctors as any[]).map((d) => [d.id, d]));
-            const picked = ids.map((id) => byId.get(id)).filter(Boolean).slice(0, 6);
-            if (picked.length > 0) setFeaturedDoctors(picked);
+            const picked = ids.map((id) => byId.get(id)).filter(Boolean);
+            const extras = DEFAULT_FEATURED_DOCTORS.filter((d) => !ids.includes(d.id));
+            const combined = [...picked, ...extras].slice(0, 12);
+            if (combined.length > 0) setFeaturedDoctors(combined);
           }
         }
       } catch {
@@ -130,37 +141,36 @@ export default function V3HomepagePreview() {
         </div>
       </nav>
 
-      {/* 2. Mockup-Style Bright Hero + Doctor Duo + 3 Right Cards + 4-Tab Search */}
-      <section className="bg-gradient-to-br from-sky-50 via-blue-50/70 to-white border-b border-sky-100">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-10">
+      {/* 2. Mockup-Style Seamless Sky-Blue Hero + Overlapping 4-Tab Search */}
+      <section className="bg-gradient-to-br from-[#e0f2fe] via-[#bae6fd]/60 to-[#f0f9ff] border-b border-sky-200/70">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* Left Headline */}
             <div className="lg:col-span-5">
               <h1 className="text-3xl md:text-5xl font-black text-[#092B4C] leading-[1.12] tracking-tight">
                 Connect with Trusted{" "}
-                <span className="text-[#0878D1]">Doctors, Hospitals</span> &amp; Diagnostic Centers
+                <span className="text-[#0878D1]">Doctors, Hospitals</span>{" "}
+                &amp; Diagnostic Centers
               </h1>
-              <p className="text-slate-600 mt-4 text-sm md:text-base font-medium leading-relaxed">
+              <p className="text-slate-700 mt-4 text-sm md:text-base font-medium leading-relaxed">
                 In-person OPD visits, online video consultation, diagnostic tests, and 24&times;7 emergency care &mdash; all in one platform.
               </p>
             </div>
 
-            {/* Center Doctor Duo Portrait */}
-            <div className="lg:col-span-4 flex justify-center">
-              <div className="rounded-3xl overflow-hidden shadow-md border border-sky-100 bg-white w-full max-w-md">
-                <img
-                  src="/v3/hero-doctors.jpg"
-                  alt="Trusted Indian Healthcare Doctors"
-                  className="w-full h-56 md:h-64 object-cover object-top"
-                />
-              </div>
+            {/* Center Seamless Doctor Duo (No Box Border) */}
+            <div className="lg:col-span-4 flex justify-center self-end">
+              <img
+                src="/v3/hero-doctors.jpg"
+                alt="Trusted Indian Healthcare Doctors"
+                className="w-full max-w-md h-56 md:h-64 object-cover object-top rounded-t-3xl mix-blend-multiply"
+              />
             </div>
 
             {/* Right 3 Stacked Action Cards */}
             <div className="lg:col-span-3 space-y-2.5">
               <Link
                 href="#consultations"
-                className="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 hover:border-[#00A99D] hover:shadow-md transition flex items-center gap-3"
+                className="bg-white/95 rounded-2xl p-3.5 shadow-sm border border-white hover:border-[#00A99D] hover:shadow-md transition flex items-center gap-3"
               >
                 <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#00A99D] flex items-center justify-center shrink-0">
                   <Video className="w-5 h-5" />
@@ -173,7 +183,7 @@ export default function V3HomepagePreview() {
 
               <Link
                 href="/contact"
-                className="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 hover:border-[#0878D1] hover:shadow-md transition flex items-center gap-3"
+                className="bg-white/95 rounded-2xl p-3.5 shadow-sm border border-white hover:border-[#0878D1] hover:shadow-md transition flex items-center gap-3"
               >
                 <div className="w-10 h-10 rounded-xl bg-sky-50 text-[#0878D1] flex items-center justify-center shrink-0">
                   <CalendarCheck className="w-5 h-5" />
@@ -186,7 +196,7 @@ export default function V3HomepagePreview() {
 
               <Link
                 href="/search/labs"
-                className="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 hover:border-indigo-400 hover:shadow-md transition flex items-center gap-3"
+                className="bg-white/95 rounded-2xl p-3.5 shadow-sm border border-white hover:border-indigo-400 hover:shadow-md transition flex items-center gap-3"
               >
                 <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                   <FlaskConical className="w-5 h-5" />
@@ -199,9 +209,9 @@ export default function V3HomepagePreview() {
             </div>
           </div>
 
-          {/* 4-Tab Unified Search Bar */}
-          <div className="mt-7">
-            <div className="inline-flex flex-wrap bg-white border border-b-0 border-slate-200 rounded-t-2xl p-1 gap-1 shadow-xs">
+          {/* 4-Tab Unified Search Bar (Tucked Right Against Doctor Duo) */}
+          <div className="-mt-3 relative z-20">
+            <div className="inline-flex flex-wrap bg-white/95 border border-b-0 border-slate-200 rounded-t-2xl p-1 gap-1 shadow-xs">
               {SEARCH_TABS.map((t) => {
                 const Icon = t.icon;
                 return (
@@ -222,7 +232,7 @@ export default function V3HomepagePreview() {
             </div>
             <form
               onSubmit={handleSearch}
-              className="bg-white border border-slate-200 rounded-b-2xl rounded-tr-2xl p-2 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-2"
+              className="bg-white border border-slate-200 rounded-b-2xl rounded-tr-2xl p-2 shadow-xl grid grid-cols-1 md:grid-cols-12 gap-2"
             >
               <div className="md:col-span-6 relative flex items-center">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5" />
@@ -252,47 +262,47 @@ export default function V3HomepagePreview() {
               </button>
             </form>
           </div>
-
-          {/* 3. Unified 6-Pill Icon Trust & Emergency Bar */}
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {[
-              { label: "Doctors", value: "227+ Listed", href: "/search/doctors", icon: Stethoscope, tone: "bg-sky-50 text-[#0878D1]", emergency: false },
-              { label: "Hospitals", value: "5+ Partner Hubs", href: "#explore-hospitals", icon: Building2, tone: "bg-teal-50 text-[#00A99D]", emergency: false },
-              { label: "Departments", value: "27+ Specialties", href: "#departments", icon: LayoutGrid, tone: "bg-indigo-50 text-indigo-600", emergency: false },
-              { label: "Diagnostics", value: "Book Tests & Scans", href: "/search/labs", icon: FlaskConical, tone: "bg-purple-50 text-purple-600", emergency: false },
-              { label: "Telehealth", value: "Video Consultation", href: "#consultations", icon: Video, tone: "bg-emerald-50 text-emerald-600", emergency: false },
-              { label: "Emergency", value: "24×7 Ambulance", href: "/search/ambulances", icon: Ambulance, tone: "bg-rose-100 text-[#DC3545]", emergency: true },
-            ].map((pill) => {
-              const Icon = pill.icon;
-              return (
-                <Link
-                  key={pill.label}
-                  href={pill.href}
-                  className={`rounded-2xl px-3.5 py-3 shadow-xs hover:shadow-md transition flex items-center gap-3 border ${
-                    pill.emergency
-                      ? "bg-rose-50/90 border-rose-200 hover:border-rose-400"
-                      : "bg-white border-slate-200 hover:border-[#0878D1]"
-                  }`}
-                >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${pill.tone}`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className={`text-xs font-black ${pill.emergency ? "text-[#DC3545]" : "text-[#092B4C]"}`}>
-                      {pill.label}
-                    </div>
-                    <div className="text-[11px] font-semibold text-slate-600 truncate">{pill.value}</div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
         </div>
       </section>
 
-      {/* 4. Meet Our Healthcare Professionals (2 Rows = 6 A|B/C Passport-Tickets + Load More) */}
-      <section id="featured-doctors" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+      {/* 3. Crisp 6-Pill Floating Icon Trust & Emergency Bar */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 pb-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          {[
+            { label: "Doctors", value: "227+ Verified", href: "/search/doctors", icon: Stethoscope, iconColor: "text-[#0878D1]", emergency: false },
+            { label: "Hospitals", value: "5+ Partner Hubs", href: "#explore-hospitals", icon: Building2, iconColor: "text-[#0878D1]", emergency: false },
+            { label: "Departments", value: "27+ Specialties", href: "#departments", icon: LayoutGrid, iconColor: "text-[#0878D1]", emergency: false },
+            { label: "Diagnostics", value: "Book Tests & Scans", href: "/search/labs", icon: FlaskConical, iconColor: "text-indigo-600", emergency: false },
+            { label: "Telehealth", value: "Video Consultation", href: "#consultations", icon: Video, iconColor: "text-purple-600", emergency: false },
+            { label: "Emergency", value: "24×7 Ambulance", href: "/search/ambulances", icon: Ambulance, iconColor: "text-[#DC3545]", emergency: true },
+          ].map((pill) => {
+            const Icon = pill.icon;
+            return (
+              <Link
+                key={pill.label}
+                href={pill.href}
+                className={`rounded-2xl px-4 py-3.5 shadow-sm hover:shadow-md transition flex items-center gap-3.5 border ${
+                  pill.emergency
+                    ? "bg-rose-50 border-rose-200 hover:border-rose-400"
+                    : "bg-white border-slate-200 hover:border-[#0878D1]"
+                }`}
+              >
+                <Icon className={`w-7 h-7 shrink-0 ${pill.iconColor}`} />
+                <div className="min-w-0">
+                  <div className={`text-sm font-black ${pill.emergency ? "text-[#DC3545]" : "text-[#092B4C]"}`}>
+                    {pill.label}
+                  </div>
+                  <div className="text-xs font-medium text-slate-600 truncate">{pill.value}</div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. Meet Our Healthcare Professionals (1-Row Carousel with < > Arrows + Passport Cards) */}
+      <section id="featured-doctors" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
             <h2 className="text-2xl md:text-3xl font-black text-[#092B4C] flex items-center gap-2">
               <Stethoscope className="w-6 h-6 text-[#0878D1]" /> Meet Our Healthcare Professionals
@@ -302,78 +312,92 @@ export default function V3HomepagePreview() {
             </p>
           </div>
           <Link href="/search/doctors" className="text-sm font-bold text-[#0878D1] hover:underline">
-            View All 227+ Doctors &rarr;
+            View All Doctors &rarr;
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {featuredDoctors.slice(0, 6).map((docItem) => {
-            const photo = getRealPhotoUrl(docItem.image || docItem.profileImage);
-            return (
-              <div
-                key={docItem.id}
-                className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex gap-4 items-stretch"
-              >
-                {/* A: Full Passport-Ratio Portrait */}
-                <div className="w-28 h-36 rounded-xl overflow-hidden border border-slate-200 bg-[#092B4C] shrink-0 flex items-center justify-center">
-                  {photo ? (
-                    <img
-                      src={photo}
-                      alt={docItem.name}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    <span className="text-2xl font-black text-white tracking-wider">
-                      {getInitials(docItem.name)}
-                    </span>
-                  )}
-                </div>
-
-                {/* B + C: Details + Link Button */}
-                <div className="min-w-0 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-bold text-[#092B4C] text-base leading-snug line-clamp-1">
-                      {docItem.name}
-                    </h3>
-                    <div className="text-xs text-slate-500 mt-0.5 line-clamp-1">
-                      {docItem.qualification || "MBBS / MD"}
-                    </div>
-                    <span className="inline-block bg-sky-50 text-[#0878D1] border border-sky-100 text-[11px] font-bold px-2.5 py-0.5 rounded-full mt-2">
-                      {docItem.subCategory || docItem.department || "Specialist"}
-                    </span>
-                    <div className="text-xs font-semibold text-slate-700 mt-2 flex items-center gap-1.5 truncate">
-                      <Building2 className="w-3.5 h-3.5 text-[#00A99D] shrink-0" />
-                      <span className="truncate">
-                        {docItem.hospitalSlugs?.includes("vimsar") ? "VIMSAR, Burla" : "Kishori Global Hospital"}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-emerald-700 font-semibold mt-1 flex items-center gap-1 truncate">
-                      <Clock className="w-3 h-3 shrink-0" />
-                      <span className="truncate">{docItem.opdTimings || "Mon–Sat OPD"}</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-3">
-                    <Link
-                      href={`/doctor/${docItem.id}`}
-                      className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs font-bold py-2.5 px-3 rounded-xl transition"
-                    >
-                      View Profile &rarr;
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mt-6 flex justify-end">
-          <Link
-            href="/search/doctors"
-            className="inline-flex items-center gap-2 bg-[#00A99D] hover:bg-teal-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition"
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => scrollCarousel("left")}
+            aria-label="Previous doctors"
+            className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
           >
-            Load More Doctors &rarr;
-          </Link>
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          <div
+            ref={carouselRef}
+            className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 no-scrollbar"
+          >
+            {featuredDoctors.map((docItem) => {
+              const photo = getRealPhotoUrl(docItem.image || docItem.profileImage);
+              return (
+                <div
+                  key={docItem.id}
+                  className="min-w-[295px] sm:min-w-[320px] lg:min-w-[calc(25%-12px)] snap-start bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm hover:shadow-md transition flex gap-3.5 items-stretch shrink-0"
+                >
+                  {/* A: Full Passport-Ratio Portrait */}
+                  <div className="w-24 h-36 rounded-xl overflow-hidden border border-slate-200 bg-[#092B4C] shrink-0 flex items-center justify-center">
+                    {photo ? (
+                      <img
+                        src={photo}
+                        alt={docItem.name}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    ) : (
+                      <span className="text-xl font-black text-white tracking-wider">
+                        {getInitials(docItem.name)}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* B + C: Details + Green OPD Pill + View Profile Button */}
+                  <div className="min-w-0 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-black text-[#092B4C] text-sm leading-snug line-clamp-1">
+                        {docItem.name}
+                      </h3>
+                      <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                        {docItem.qualification || "MBBS / MD"}
+                      </div>
+                      <span className="inline-block bg-sky-50 text-[#0878D1] border border-sky-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full mt-1.5">
+                        {docItem.subCategory || docItem.department || "Specialist"}
+                      </span>
+                      <div className="text-xs font-semibold text-slate-700 mt-1.5 flex items-center gap-1 truncate">
+                        <Building2 className="w-3.5 h-3.5 text-[#0878D1] shrink-0" />
+                        <span className="truncate">
+                          {docItem.hospitalSlugs?.includes("vimsar") ? "VIMSAR, Burla" : "Kishori Global"}
+                        </span>
+                      </div>
+                      <div className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-md mt-1.5 max-w-full">
+                        <Calendar className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{docItem.opdTimings || "OPD: Mon–Sat"}</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5">
+                      <Link
+                        href={`/doctor/${docItem.id}`}
+                        className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs font-bold py-2 px-3 rounded-xl transition"
+                      >
+                        View Profile &rarr;
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollCarousel("right")}
+            aria-label="Next doctors"
+            className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       </section>
 
