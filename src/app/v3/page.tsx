@@ -24,6 +24,7 @@ import {
   LayoutDashboard,
   Home,
   User,
+  LayoutGrid,
 } from "lucide-react";
 import seedDoctors from "@/data/seed_doctors.json";
 
@@ -118,23 +119,23 @@ export default function V3HomepagePreview() {
         </div>
       </nav>
 
-      {/* 2. Balanced 2-Column Hero with Tabbed Search + 3 Action Cards */}
-      <section className="bg-[#0a2540] text-white border-b-4 border-[#d4af37]">
+      {/* 2. Option A: Bright Sky-Blue & White Hero (Mockup Style) */}
+      <section className="bg-gradient-to-br from-sky-50 via-cyan-50/60 to-white text-[#0a2540] border-b border-sky-100">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7">
-            <span className="inline-block bg-[#0f766e] text-white text-xs font-bold tracking-wider uppercase px-3 py-1 rounded-full mb-3">
+            <span className="inline-block bg-sky-100 text-[#0284c7] border border-sky-200 text-xs font-bold tracking-wider uppercase px-3 py-1 rounded-full mb-3">
               DehaPa.com &bull; All-in-One Healthcare Gateway
             </span>
-            <h1 className="text-3xl md:text-5xl font-black text-white leading-tight">
-              Find Trusted <span className="text-[#f6df8d]">Doctors, Hospitals</span> &amp; Instant Care.
+            <h1 className="text-3xl md:text-5xl font-black text-[#0a2540] leading-tight">
+              Connect with Trusted <span className="text-[#0284c7]">Doctors, Hospitals</span> &amp; Diagnostic Centers
             </h1>
-            <p className="text-slate-200 mt-3 text-sm md:text-base max-w-2xl">
+            <p className="text-slate-600 mt-3 text-sm md:text-base max-w-2xl font-medium">
               In-person OPD visits, online video consultations, diagnostic tests, and 24&times;7 emergency care across Odisha and beyond.
             </p>
 
             {/* Tabbed Search Widget */}
             <div className="mt-6">
-              <div className="inline-flex bg-slate-900/80 border border-slate-700 rounded-t-xl p-1 gap-1">
+              <div className="inline-flex bg-white border border-slate-200 rounded-t-xl p-1 gap-1 shadow-xs">
                 {SEARCH_TABS.map((t) => (
                   <button
                     key={t.key}
@@ -142,8 +143,8 @@ export default function V3HomepagePreview() {
                     onClick={() => setSearchTab(t.key)}
                     className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                       searchTab === t.key
-                        ? "bg-[#f6df8d] text-[#0a2540]"
-                        : "text-slate-300 hover:text-white"
+                        ? "bg-[#0284c7] text-white shadow-xs"
+                        : "text-slate-600 hover:text-[#0a2540] hover:bg-slate-50"
                     }`}
                   >
                     {t.label}
@@ -152,7 +153,7 @@ export default function V3HomepagePreview() {
               </div>
               <form
                 onSubmit={handleSearch}
-                className="bg-white rounded-b-2xl rounded-tr-2xl p-2 shadow-xl grid grid-cols-1 md:grid-cols-12 gap-2"
+                className="bg-white border border-slate-200 rounded-b-2xl rounded-tr-2xl p-2 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-2"
               >
                 <div className="md:col-span-6 relative flex items-center">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5" />
@@ -176,134 +177,139 @@ export default function V3HomepagePreview() {
                 </div>
                 <button
                   type="submit"
-                  className="md:col-span-2 bg-[#0f766e] hover:bg-teal-700 text-white font-bold text-sm py-3 px-5 rounded-xl transition cursor-pointer"
+                  className="md:col-span-2 bg-[#0284c7] hover:bg-sky-700 text-white font-bold text-sm py-3 px-5 rounded-xl transition cursor-pointer shadow-sm"
                 >
                   Search
                 </button>
               </form>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-300">
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-600">
               <span>
                 Are you a Doctor or Specialist?{" "}
-                <Link href="/join?role=doctor" className="text-[#f6df8d] font-bold hover:underline">
+                <Link href="/join?role=doctor" className="text-[#0f766e] font-bold hover:underline">
                   Join DehaPa Free in 30 Seconds &rarr;
                 </Link>
               </span>
             </div>
           </div>
 
-          {/* Right Side: 3 Stacked Quick-Action Cards */}
+          {/* Right Side: 3 Crisp Quick-Action Cards */}
           <div className="lg:col-span-5 space-y-3">
             <Link
               href="/contact"
-              className="bg-white text-slate-900 rounded-2xl p-4 shadow-lg border-l-4 border-l-[#0f766e] hover:translate-x-1 transition flex items-center gap-4"
+              className="bg-white text-slate-900 rounded-2xl p-4 shadow-md border border-slate-200 hover:border-[#0284c7] hover:shadow-lg hover:translate-x-1 transition flex items-center gap-4"
             >
-              <div className="w-11 h-11 rounded-xl bg-teal-50 text-[#0f766e] flex items-center justify-center shrink-0">
-                <CalendarCheck className="w-5 h-5" />
+              <div className="w-12 h-12 rounded-xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
+                <CalendarCheck className="w-6 h-6" />
               </div>
               <div className="flex-1">
                 <div className="font-black text-[#0a2540] text-sm">Book In-Person OPD Visit</div>
                 <div className="text-xs text-slate-600">VIMSAR, Kishori Global &amp; Partner Hospitals</div>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#0f766e]" />
+              <ArrowRight className="w-4 h-4 text-[#0284c7]" />
             </Link>
 
             <Link
               href="/search/doctors?mode=instant"
-              className="bg-white text-slate-900 rounded-2xl p-4 shadow-lg border-l-4 border-l-[#d4af37] hover:translate-x-1 transition flex items-center gap-4"
+              className="bg-white text-slate-900 rounded-2xl p-4 shadow-md border border-slate-200 hover:border-[#0f766e] hover:shadow-lg hover:translate-x-1 transition flex items-center gap-4"
             >
-              <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-                <Video className="w-5 h-5" />
+              <div className="w-12 h-12 rounded-xl bg-teal-50 text-[#0f766e] flex items-center justify-center shrink-0">
+                <Video className="w-6 h-6" />
               </div>
               <div className="flex-1">
                 <div className="font-black text-[#0a2540] text-sm">Online Video Consultation</div>
                 <div className="text-xs text-slate-600">Video, Chat &amp; Digital Prescription from Home</div>
               </div>
-              <ArrowRight className="w-4 h-4 text-amber-700" />
+              <ArrowRight className="w-4 h-4 text-[#0f766e]" />
             </Link>
 
             <Link
               href="/search/labs"
-              className="bg-white text-slate-900 rounded-2xl p-4 shadow-lg border-l-4 border-l-[#0a2540] hover:translate-x-1 transition flex items-center gap-4"
+              className="bg-white text-slate-900 rounded-2xl p-4 shadow-md border border-slate-200 hover:border-indigo-400 hover:shadow-lg hover:translate-x-1 transition flex items-center gap-4"
             >
-              <div className="w-11 h-11 rounded-xl bg-slate-100 text-[#0a2540] flex items-center justify-center shrink-0">
-                <FlaskConical className="w-5 h-5" />
+              <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <FlaskConical className="w-6 h-6" />
               </div>
               <div className="flex-1">
                 <div className="font-black text-[#0a2540] text-sm">Find Diagnostic Centers &amp; Tests</div>
                 <div className="text-xs text-slate-600">MRI, CT, Pathology &amp; Home Sample Collection</div>
               </div>
-              <ArrowRight className="w-4 h-4 text-[#0a2540]" />
+              <ArrowRight className="w-4 h-4 text-indigo-600" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 5-Stat Summary Strip */}
+      {/* Icon-Rich 5-Stat Trust Pills */}
       <section className="bg-white border-b border-slate-200">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {[
-            { label: "Doctors", value: "227+ Listed", href: "/search/doctors" },
-            { label: "Hospitals", value: "5+ Partner Hubs", href: "#explore-hospitals" },
-            { label: "Departments", value: "27+ Specialties", href: "#departments" },
-            { label: "Diagnostics", value: "Lab & Scans", href: "/search/labs" },
-            { label: "Online Consult", value: "From Anywhere", href: "#consultations" },
-          ].map((stat) => (
-            <Link
-              key={stat.label}
-              href={stat.href}
-              className="rounded-xl border border-slate-200 bg-slate-50 hover:border-[#0f766e] px-4 py-2.5 transition flex flex-col"
-            >
-              <span className="text-xs font-black text-[#0a2540]">{stat.label}</span>
-              <span className="text-[11px] font-semibold text-[#0f766e]">{stat.value}</span>
-            </Link>
-          ))}
+            { label: "Doctors", value: "227+ Verified", href: "/search/doctors", icon: Stethoscope, tone: "bg-sky-50 text-[#0284c7]" },
+            { label: "Hospitals", value: "5+ Partner Hubs", href: "#explore-hospitals", icon: Building2, tone: "bg-teal-50 text-[#0f766e]" },
+            { label: "Departments", value: "27+ Specialties", href: "#departments", icon: LayoutGrid, tone: "bg-indigo-50 text-indigo-600" },
+            { label: "Diagnostics", value: "Test Booking", href: "/search/labs", icon: FlaskConical, tone: "bg-purple-50 text-purple-600" },
+            { label: "Online Consult", value: "From Anywhere", href: "#consultations", icon: Video, tone: "bg-emerald-50 text-emerald-600" },
+          ].map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <Link
+                key={stat.label}
+                href={stat.href}
+                className="rounded-xl border border-slate-200 bg-white hover:border-[#0284c7] hover:shadow-sm px-3.5 py-3 transition flex items-center gap-3"
+              >
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${stat.tone}`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-[#0a2540]">{stat.label}</div>
+                  <div className="text-[11px] font-semibold text-slate-600 truncate">{stat.value}</div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      {/* 3. Emergency Services Strip */}
-      <section id="emergency" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* 3. Clean Soft-Rose Emergency Quick-Help Bar */}
+      <section id="emergency" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-6 pb-2">
+        <div className="bg-rose-50/70 border border-rose-200 rounded-2xl p-3 grid grid-cols-1 md:grid-cols-3 gap-3">
           <Link
             href="/search/ambulances"
-            className="bg-white border border-rose-200 border-l-4 border-l-rose-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex items-center gap-4"
+            className="bg-white rounded-xl p-3.5 shadow-xs hover:shadow-md transition flex items-center gap-3.5"
           >
-            <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-              <Ambulance className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <Ambulance className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[11px] font-black uppercase tracking-wider text-rose-600">24&times;7 Dispatch</div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-rose-600">24&times;7 Dispatch</div>
               <div className="font-bold text-[#0a2540] text-sm">Emergency Ambulances</div>
-              <div className="text-xs text-slate-600">ICU &amp; cardiac ambulance support</div>
             </div>
           </Link>
 
           <Link
             href="/vimsar"
-            className="bg-white border border-rose-200 border-l-4 border-l-rose-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex items-center gap-4"
+            className="bg-white rounded-xl p-3.5 shadow-xs hover:shadow-md transition flex items-center gap-3.5"
           >
-            <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-              <Droplets className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <Droplets className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[11px] font-black uppercase tracking-wider text-rose-600">24&times;7 Blood Centre</div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-rose-600">24&times;7 Blood Centre</div>
               <div className="font-bold text-[#0a2540] text-sm">Blood Banks &amp; Components</div>
-              <div className="text-xs text-slate-600">VIMSAR &amp; Kishori Global Blood Centres</div>
             </div>
           </Link>
 
           <Link
             href="/search/hospitals"
-            className="bg-white border border-rose-200 border-l-4 border-l-rose-600 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex items-center gap-4"
+            className="bg-white rounded-xl p-3.5 shadow-xs hover:shadow-md transition flex items-center gap-3.5"
           >
-            <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-              <HeartPulse className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <HeartPulse className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[11px] font-black uppercase tracking-wider text-rose-600">Critical Care</div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-rose-600">Critical Care</div>
               <div className="font-bold text-[#0a2540] text-sm">24&times;7 Emergency Hospitals</div>
-              <div className="text-xs text-slate-600">Trauma, ICU &amp; Emergency Medicine</div>
             </div>
           </Link>
         </div>
@@ -429,40 +435,73 @@ export default function V3HomepagePreview() {
               </div>
             </Link>
 
-            {/* 4 Corporate / Partner Hospitals */}
+            {/* 4 Corporate / Partner Hospitals with Real Visuals (No Dashed Boxes) */}
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Link
                 href="/kishori-global"
-                className="bg-slate-50 border border-slate-200 border-t-4 border-t-[#0f766e] rounded-2xl p-4 hover:shadow-md transition flex flex-col justify-between"
+                className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group"
               >
-                <div>
-                  <span className="inline-block bg-teal-50 text-[#0f766e] text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mb-2">
+                <img
+                  src="/kishori/New_Buliding_Kishori_Global_1200.jpg"
+                  alt="Kishori Global Hospital, Bargarh"
+                  className="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="p-4">
+                  <span className="inline-block bg-teal-50 text-[#0f766e] text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mb-1.5">
                     NABH-Certified &bull; Bargarh
                   </span>
-                  <h3 className="font-black text-[#0a2540] text-base">Kishori Global Hospital</h3>
-                  <p className="text-xs text-slate-600 mt-1">
-                    28+ specialists, Kishori IVF, 24&times;7 ICU, SNCU, MRI/CT &amp; Modular OTs.
+                  <h3 className="font-black text-[#0a2540] text-sm">Kishori Global Hospital</h3>
+                  <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">
+                    28+ specialists, Kishori IVF, 24&times;7 ICU, SNCU &amp; Modular OTs.
                   </p>
+                  <div className="mt-2.5 text-xs font-bold text-[#0f766e]">View Hospital &amp; 28 Doctors &rarr;</div>
                 </div>
-                <div className="mt-3 text-xs font-bold text-[#0f766e]">View Hospital &amp; 28 Doctors &rarr;</div>
               </Link>
 
-              {[1, 2, 3].map((slot) => (
+              {[
+                {
+                  badge: "Super-Specialty Partner",
+                  title: "Regional Cardiac & Trauma Hub",
+                  desc: "24×7 Emergency, Cath Lab, ICU & Multispeciality Care.",
+                  img: "/vimsar/unit_sickle_cell.jpg",
+                  href: "/search/hospitals",
+                  cta: "Explore Hospitals →",
+                },
+                {
+                  badge: "Diagnostics & OPD Hub",
+                  title: "Regional Diagnostic & Care Centre",
+                  desc: "MRI, CT Scan, Digital X-Ray, Pathology & Visiting Specialists.",
+                  img: "/vimsar/unit_rdc_diagnostic.jpg",
+                  href: "/search/labs",
+                  cta: "Explore Diagnostics →",
+                },
+                {
+                  badge: "Hospital Onboarding",
+                  title: "Partner Your Hospital on DehaPa",
+                  desc: "Showcase departments, linked doctors & OPD schedules.",
+                  img: "/vimsar/unit_opd.jpg",
+                  href: "/join?role=hospital",
+                  cta: "Register Hospital →",
+                },
+              ].map((h) => (
                 <Link
-                  key={slot}
-                  href="/join?role=hospital"
-                  className="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-4 hover:border-[#0f766e] transition flex flex-col justify-between"
+                  key={h.title}
+                  href={h.href}
+                  className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group"
                 >
-                  <div>
-                    <span className="inline-block bg-slate-200 text-slate-700 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mb-2">
-                      Corporate Hospital Slot #{slot}
+                  <img
+                    src={h.img}
+                    alt={h.title}
+                    className="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="p-4">
+                    <span className="inline-block bg-sky-50 text-[#0284c7] text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mb-1.5">
+                      {h.badge}
                     </span>
-                    <h3 className="font-bold text-[#0a2540] text-base">Partner Corporate Hospital</h3>
-                    <p className="text-xs text-slate-600 mt-1">
-                      Reserved for regional multispeciality hospital onboarding with linked doctor roster.
-                    </p>
+                    <h3 className="font-bold text-[#0a2540] text-sm">{h.title}</h3>
+                    <p className="text-xs text-slate-600 mt-0.5 line-clamp-2">{h.desc}</p>
+                    <div className="mt-2.5 text-xs font-bold text-[#0284c7]">{h.cta}</div>
                   </div>
-                  <div className="mt-3 text-xs font-bold text-[#0f766e]">List Your Hospital &rarr;</div>
                 </Link>
               ))}
             </div>
@@ -562,16 +601,16 @@ export default function V3HomepagePreview() {
             <Link
               key={title}
               href="/contact"
-              className="bg-white border border-dashed border-amber-300 rounded-2xl p-5 hover:border-amber-500 transition flex flex-col justify-between"
+              className="bg-white border border-slate-200 border-t-4 border-t-[#d4af37] rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between"
             >
               <div>
                 <span className="inline-block bg-amber-50 text-amber-800 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mb-2">
-                  Sponsored Partner Slot
+                  Featured Partner
                 </span>
                 <div className="font-bold text-[#0a2540] text-sm">{title}</div>
-                <p className="text-xs text-slate-600 mt-1">Reserve this priority placement on DehaPa.com.</p>
+                <p className="text-xs text-slate-600 mt-1">Priority healthcare placement on DehaPa.com.</p>
               </div>
-              <div className="mt-3 text-xs font-bold text-[#0f766e]">Book Partner Slot &rarr;</div>
+              <div className="mt-3 text-xs font-bold text-[#0284c7]">Book Partner Slot &rarr;</div>
             </Link>
           ))}
         </div>
