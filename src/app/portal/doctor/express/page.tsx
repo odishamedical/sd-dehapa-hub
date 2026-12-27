@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { db } from "@/lib/firebase";
-import { collection, query, where, getDocs, doc, setDoc } from "firebase/firestore";
-import { Video, FileText, Power, IndianRupee, CheckCircle2 } from "lucide-react";
+import { doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp } from "firebase/firestore";
+import { Video, FileText, Power, IndianRupee, CheckCircle2, Save, ExternalLink } from "lucide-react";
 
 interface QueueItem {
   id: string;
@@ -19,18 +19,56 @@ export default function DoctorExpressDashboardPage() {
   const [doctorSlug, setDoctorSlug] = useState("dr-pyarilal-tripathy");
   const [doctorName, setDoctorName] = useState("Dr. Pyarilal Tripathy");
   const [isOnline, setIsOnline] = useState(true);
+  const [inClinicFee, setInClinicFee] = useState("500");
   const [videoFee, setVideoFee] = useState("499");
   const [chatFee, setChatFee] = useState("199");
+  const [opdTimings, setOpdTimings] = useState("");
+  const [qualification, setQualification] = useState("");
+  const [educationalInstitute, setEducationalInstitute] = useState("");
+  const [currentHospital, setCurrentHospital] = useState("");
+  const [city, setCity] = useState("");
+  const [experience, setExperience] = useState("");
+  const [medicalRegNo, setMedicalRegNo] = useState("");
+  const [specialServices, setSpecialServices] = useState("");
+  const [about, setAbout] = useState("");
+  const [publications, setPublications] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMsg, setProfileMsg] = useState("");
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [savingStatus, setSavingStatus] = useState(false);
 
   useEffect(() => {
     const savedSlug = localStorage.getItem("sd_doctor_slug");
     const savedName = localStorage.getItem("sd_doctor_name");
+    const activeSlug = savedSlug || "dr-pyarilal-tripathy";
     if (savedSlug) setDoctorSlug(savedSlug);
     if (savedName) setDoctorName(savedName);
 
-    const loadQueue = async () => {
+    const loadProfileAndQueue = async () => {
+      try {
+        const snap = await getDoc(doc(db, "directory", activeSlug));
+        if (snap.exists()) {
+          const d = snap.data() as any;
+          if (d.name) setDoctorName(d.name);
+          if (d.videoFee) setVideoFee(String(d.videoFee));
+          if (d.chatFee) setChatFee(String(d.chatFee));
+          if (d.inClinicFee) setInClinicFee(String(d.inClinicFee));
+          if (typeof d.onlineForVideo === "boolean") setIsOnline(d.onlineForVideo);
+          if (d.opdTimings || d.opdSchedule) setOpdTimings(d.opdTimings || d.opdSchedule);
+          if (d.qualification) setQualification(d.qualification);
+          if (d.educationalInstitute) setEducationalInstitute(d.educationalInstitute);
+          if (d.currentHospital || d.institution) setCurrentHospital(d.currentHospital || d.institution);
+          if (d.city) setCity(d.city);
+          if (d.experience) setExperience(d.experience);
+          if (d.medicalRegNo) setMedicalRegNo(d.medicalRegNo);
+          if (Array.isArray(d.specialties)) setSpecialServices(d.specialties.join(", "));
+          if (d.about) setAbout(d.about);
+          if (d.publications) setPublications(d.publications);
+        }
+      } catch (e) {
+        console.error("Profile fetch error:", e);
+      }
+
       try {
         const q = query(collection(db, "dehapa_inquiries"), where("inquiryType", "==", "paid_video"));
         const snap = await getDocs(q);
@@ -39,8 +77,50 @@ export default function DoctorExpressDashboardPage() {
         console.error("Queue fetch error:", e);
       }
     };
-    loadQueue();
+    loadProfileAndQueue();
   }, []);
+
+  const saveFullProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    setProfileMsg("");
+    try {
+      const specialtiesArray = specialServices
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      await setDoc(
+        doc(db, "directory", doctorSlug),
+        {
+          name: doctorName,
+          inClinicFee,
+          videoFee,
+          chatFee,
+          offersPhysical: true,
+          offersDigital: true,
+          opdTimings,
+          opdSchedule: opdTimings,
+          qualification,
+          educationalInstitute,
+          currentHospital,
+          city,
+          experience,
+          medicalRegNo,
+          specialties: specialtiesArray,
+          about,
+          publications,
+          verifiedByDoctor: true,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+      setProfileMsg("Saved! Your public DehaPa profile is updated.");
+    } catch (err: any) {
+      setProfileMsg(`Save failed: ${err?.message || "Please ensure you are signed in."}`);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const toggleOnline = async () => {
     const next = !isOnline;
@@ -184,6 +264,188 @@ export default function DoctorExpressDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Self-Service Doctor Profile Editor */}
+      <section className="mt-8 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <h2 className="text-xl font-black text-[#0a2540]">
+              Update My Public Profile &amp; Credentials
+            </h2>
+            <p className="text-xs text-slate-600 mt-0.5">
+              Edit consultation fees, OPD timings, educational institute, special services, and publications anytime.
+            </p>
+          </div>
+          <Link
+            href={`/doctor/${doctorSlug}`}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0f766e] hover:text-[#0a2540] border border-teal-200 bg-teal-50 px-3.5 py-2 rounded-xl"
+          >
+            View My Public Profile <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <form onSubmit={saveFullProfile} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">In-Clinic / OPD Fee (₹)</label>
+              <input
+                type="text"
+                value={inClinicFee}
+                onChange={(e) => setInClinicFee(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Video Consult Fee (₹)</label>
+              <input
+                type="text"
+                value={videoFee}
+                onChange={(e) => setVideoFee(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Chat Consult Fee (₹)</label>
+              <input
+                type="text"
+                value={chatFee}
+                onChange={(e) => setChatFee(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">OPD Days &amp; Timings</label>
+              <input
+                type="text"
+                value={opdTimings}
+                onChange={(e) => setOpdTimings(e.target.value)}
+                placeholder="e.g. Mon–Sat • 9:00 AM – 1:00 PM & 6:00 PM – 8:00 PM"
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Qualifications / Degrees</label>
+              <input
+                type="text"
+                value={qualification}
+                onChange={(e) => setQualification(e.target.value)}
+                placeholder="e.g. MBBS, MD (General Medicine)"
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Educational Institute / Medical College</label>
+              <input
+                type="text"
+                value={educationalInstitute}
+                onChange={(e) => setEducationalInstitute(e.target.value)}
+                placeholder="e.g. VIMSAR, Burla / SCB Medical College"
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Current Hospital / Clinic &amp; City</label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={currentHospital}
+                  onChange={(e) => setCurrentHospital(e.target.value)}
+                  placeholder="Hospital / Clinic"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+                />
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="City"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">NMC / State Medical Reg. No.</label>
+              <input
+                type="text"
+                value={medicalRegNo}
+                onChange={(e) => setMedicalRegNo(e.target.value)}
+                placeholder="e.g. OCMR-12345"
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Years of Experience</label>
+              <input
+                type="text"
+                value={experience}
+                onChange={(e) => setExperience(e.target.value)}
+                placeholder="e.g. 12+ Years"
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Special Services / Procedures <span className="text-slate-400 font-normal">(comma-separated)</span>
+            </label>
+            <input
+              type="text"
+              value={specialServices}
+              onChange={(e) => setSpecialServices(e.target.value)}
+              placeholder="e.g. Diabetes Management, Hypertension, Echocardiography, Preventive Care"
+              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">About / Clinical Bio</label>
+              <textarea
+                rows={3}
+                value={about}
+                onChange={(e) => setAbout(e.target.value)}
+                placeholder="Write a brief introduction for patients..."
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Publications, Research &amp; Books</label>
+              <textarea
+                rows={3}
+                value={publications}
+                onChange={(e) => setPublications(e.target.value)}
+                placeholder="List research papers, journal articles, or authored books..."
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            {profileMsg ? (
+              <span className="text-xs font-bold text-[#0f766e]">{profileMsg}</span>
+            ) : (
+              <span className="text-xs text-slate-500">Changes update your live DehaPa directory listing immediately.</span>
+            )}
+            <button
+              type="submit"
+              disabled={savingProfile}
+              className="inline-flex items-center gap-2 bg-[#0a2540] hover:bg-[#0f766e] text-white font-bold text-sm px-6 py-3 rounded-xl transition cursor-pointer disabled:opacity-60"
+            >
+              <Save className="w-4 h-4" />
+              {savingProfile ? "Saving..." : "Save All Profile Details"}
+            </button>
+          </div>
+        </form>
+      </section>
     </main>
   );
 }

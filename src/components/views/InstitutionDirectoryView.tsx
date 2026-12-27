@@ -449,13 +449,25 @@ export default function InstitutionDirectoryView({ institution, members }: Props
           </div>
 
           {filteredMembers.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+            <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-4">
               <p className="text-base font-semibold text-slate-700">
-                No matching profiles found for {institution.shortName}.
+                {roleFilter === "pg"
+                  ? `Senior Residents & PG Scholars for ${institution.shortName} can register here!`
+                  : `No matching profiles found for ${institution.shortName}.`}
               </p>
-              <p className="text-sm text-slate-500 mt-1">
-                Try clearing your search filter or switching tabs above.
+              <p className="text-sm text-slate-500 max-w-lg mx-auto">
+                {roleFilter === "pg"
+                  ? "Are you a Senior Resident or 1st/2nd/3rd Year PG Student? Register in 30 seconds to appear in this directory and unlock your Doctor Dashboard."
+                  : "Try clearing your search filter or switching tabs above."}
               </p>
+              {roleFilter === "pg" && (
+                <Link
+                  href={`/join?role=doctor&institution=${institution.slug}&memberRole=pg`}
+                  className="inline-block bg-[#0f766e] hover:bg-teal-700 text-white text-xs font-bold px-5 py-3 rounded-xl transition"
+                >
+                  + Register as Senior Resident / PG Student &rarr;
+                </Link>
+              )}
             </div>
           ) : (
             <div className="space-y-8">
@@ -599,10 +611,10 @@ export default function InstitutionDirectoryView({ institution, members }: Props
               </p>
             </div>
             <Link
-              href="/claim"
+              href={`/join?role=doctor&institution=${institution.slug}`}
               className="bg-[#f6df8d] hover:bg-amber-300 text-[#0a2540] font-black text-sm px-5 py-3 rounded-xl whitespace-nowrap transition"
             >
-              Claim / Submit Profile &rarr;
+              Join / Submit Profile &rarr;
             </Link>
           </div>
         </section>
