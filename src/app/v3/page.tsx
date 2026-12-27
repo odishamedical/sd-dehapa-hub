@@ -45,6 +45,75 @@ const BASE_DEPARTMENTS = [
   { name: "Ophthalmology", image: "/vimsar/depts/dept_ophthalmology.jpg", match: ["ophthalmology"] },
 ];
 
+const ISBN_BOOKS = [
+  {
+    slug: "pregnancy-and-motherhood",
+    tag: "Maternity & Obstetrics",
+    title: "Pregnancy and Motherhood",
+    author: "Dr. Pyarilal Tripathy",
+    isbn: "978-81-186300-3-6",
+    mrp: "₹700/-",
+    front: "/kishori/Pregnancy_and_Motherhood_Front_Cover_300DPI_420.jpg",
+    back: "/kishori/Pregnancy_and_Motherhood_Back_Cover_300DPI_420.jpg",
+    href: "/guides/pregnancy-and-motherhood",
+  },
+  {
+    slug: "the-complete-fertility-guide",
+    tag: "Fertility & IVF",
+    title: "The Complete Fertility Guide",
+    author: "Dr. Pyarilal Tripathy",
+    isbn: "978-81-186300-2-9",
+    mrp: "₹700/-",
+    front: "/kishori/The_Complete_Fertility_Guide_Front_Cover_300DPI_420.jpg",
+    back: "/kishori/The_Complete_Fertility_Guide_Back_Cover_300DPI_420.jpg",
+    href: "/guides/the-complete-fertility-guide",
+  },
+  {
+    slug: "the-complete-life-gita",
+    tag: "Wisdom & Healing",
+    title: "The Complete Life Gita",
+    author: "Shyam Sundar Dash",
+    isbn: "978-81-186300-1-2",
+    mrp: "₹700/-",
+    front: "/v3/books/life_gita_front.jpg",
+    back: "/v3/books/life_gita_back.jpg",
+    href: "/guides",
+  },
+  {
+    slug: "beyond-the-leaf",
+    tag: "Botanical & Wellness",
+    title: "Beyond the Leaf",
+    author: "Shyam Dash Creation",
+    isbn: "978-81-186300-0-5",
+    mrp: "₹700/-",
+    front: "/v3/books/beyond_leaf_front.jpg",
+    back: "/v3/books/beyond_leaf_back.jpg",
+    href: "/guides",
+  },
+  {
+    slug: "the-diabetes-lifestyle-blueprint",
+    tag: "Diabetes & Metabolic",
+    title: "The Diabetes Lifestyle Blueprint",
+    author: "DehaPa Medical Series",
+    isbn: "978-81-182270-7-6",
+    mrp: "₹700/-",
+    front: "/v3/books/diabetes_blueprint_front.jpg",
+    back: "/v3/books/diabetes_blueprint_back.jpg",
+    href: "/guides",
+  },
+  {
+    slug: "defeating-diabetes",
+    tag: "Clinical Patient Guide",
+    title: "Defeating Diabetes",
+    author: "DehaPa Medical Series",
+    isbn: "978-81-182270-8-3",
+    mrp: "₹700/-",
+    front: "/v3/books/defeating_diabetes_front.jpg",
+    back: "/v3/books/defeating_diabetes_back.jpg",
+    href: "/guides",
+  },
+];
+
 const QUICK_NAV = [
   { label: "Home", href: "/v3" },
   { label: "Doctors", href: "#featured-doctors" },
@@ -70,11 +139,12 @@ export default function V3HomepagePreview() {
   const [city, setCity] = useState("");
   const [featuredDoctors, setFeaturedDoctors] = useState<any[]>(DEFAULT_FEATURED_DOCTORS);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const booksCarouselRef = useRef<HTMLDivElement>(null);
 
-  const scrollCarousel = (dir: "left" | "right") => {
-    if (!carouselRef.current) return;
-    const amount = carouselRef.current.clientWidth * 0.75;
-    carouselRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+  const scrollCarousel = (ref: React.RefObject<HTMLDivElement | null>, dir: "left" | "right") => {
+    if (!ref.current) return;
+    const amount = ref.current.clientWidth * 0.75;
+    ref.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
   };
 
   useEffect(() => {
@@ -319,7 +389,7 @@ export default function V3HomepagePreview() {
         <div className="relative">
           <button
             type="button"
-            onClick={() => scrollCarousel("left")}
+            onClick={() => scrollCarousel(carouselRef, "left")}
             aria-label="Previous doctors"
             className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
           >
@@ -392,7 +462,7 @@ export default function V3HomepagePreview() {
 
           <button
             type="button"
-            onClick={() => scrollCarousel("right")}
+            onClick={() => scrollCarousel(carouselRef, "right")}
             aria-label="Next doctors"
             className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
           >
@@ -545,13 +615,18 @@ export default function V3HomepagePreview() {
         </div>
       </section>
 
-      {/* 7. 3 Colored Consultation & Diagnostic Pathway Cards with Custom Clipart */}
+      {/* 7. 3 Colored Consultation & Diagnostic Pathway Cards with Seamless Clipart */}
       <section id="consultations" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="bg-teal-50/80 border border-teal-200 rounded-2xl p-5 shadow-xs flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-lg font-black text-[#092B4C]">Online Video Consultation</h3>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+          <div className="bg-gradient-to-br from-teal-50 to-emerald-50/60 border border-teal-200 rounded-2xl p-5 shadow-xs flex items-center justify-between gap-3 overflow-hidden">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-8 h-8 rounded-lg bg-[#00A99D] text-white flex items-center justify-center shrink-0">
+                  <Video className="w-4 h-4" />
+                </span>
+                <h3 className="text-base font-black text-[#092B4C] leading-tight">Online Video Consultation</h3>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Consult with verified doctors from the comfort of your home.
               </p>
               <Link
@@ -561,13 +636,18 @@ export default function V3HomepagePreview() {
                 Consult Online &rarr;
               </Link>
             </div>
-            <img src="/v3/card-video-consult.jpg" alt="Online Video Consultation" className="w-28 h-24 rounded-xl object-cover shrink-0 shadow-xs" />
+            <img src="/v3/card-video-consult.jpg" alt="Online Video Consultation" className="w-32 h-28 rounded-xl object-cover shrink-0 mix-blend-multiply" />
           </div>
 
-          <div className="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-5 shadow-xs flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-lg font-black text-[#092B4C]">In-Clinic / Hospital OPD</h3>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+          <div className="bg-gradient-to-br from-indigo-50 to-sky-50/60 border border-indigo-200 rounded-2xl p-5 shadow-xs flex items-center justify-between gap-3 overflow-hidden">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                  <CalendarCheck className="w-4 h-4" />
+                </span>
+                <h3 className="text-base font-black text-[#092B4C] leading-tight">In-Clinic / Hospital OPD</h3>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Book in-person appointment or check hospital OPD schedules.
               </p>
               <Link
@@ -577,13 +657,18 @@ export default function V3HomepagePreview() {
                 Book OPD Visit &rarr;
               </Link>
             </div>
-            <img src="/v3/card-clinic-opd.jpg" alt="In-Clinic Hospital OPD" className="w-28 h-24 rounded-xl object-cover shrink-0 shadow-xs" />
+            <img src="/v3/card-clinic-opd.jpg" alt="In-Clinic Hospital OPD" className="w-32 h-28 rounded-xl object-cover shrink-0 mix-blend-multiply" />
           </div>
 
-          <div className="bg-rose-50/80 border border-rose-200 rounded-2xl p-5 shadow-xs flex items-center justify-between gap-4">
-            <div>
-              <h3 className="text-lg font-black text-[#092B4C]">Diagnostic Tests &amp; Scans</h3>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+          <div className="bg-gradient-to-br from-rose-50 to-pink-50/60 border border-rose-200 rounded-2xl p-5 shadow-xs flex items-center justify-between gap-3 overflow-hidden">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+                  <FlaskConical className="w-4 h-4" />
+                </span>
+                <h3 className="text-base font-black text-[#092B4C] leading-tight">Diagnostic Tests &amp; Scans</h3>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Find diagnostic centres, compare tests and book lab visits.
               </p>
               <Link
@@ -593,52 +678,138 @@ export default function V3HomepagePreview() {
                 Book a Test &rarr;
               </Link>
             </div>
-            <img src="/v3/card-diagnostics.jpg" alt="Diagnostic Tests and Scans" className="w-28 h-24 rounded-xl object-cover shrink-0 shadow-xs" />
+            <img src="/v3/card-diagnostics.jpg" alt="Diagnostic Tests and Scans" className="w-32 h-28 rounded-xl object-cover shrink-0 mix-blend-multiply" />
           </div>
         </div>
       </section>
 
-      {/* 8. Featured Paid Partners + ISBN Medical Books + AdSense */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 space-y-5">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      {/* 8. Official ISBN Medical & Wisdom Books Carousel (Front + Spine + Back Cover) */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#00A99D] flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4" /> DehaPa Medical &amp; Wisdom Books (Official ISBN)
-            </div>
-            <h3 className="text-lg font-black text-[#092B4C] mt-1">
-              71+ Free Patient Health Chapters &amp; Clinical Guides
-            </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Pregnancy &amp; Motherhood, Fertility Guide, Complete Life Gita, and Beyond the Leaf.
+            <h2 className="text-2xl md:text-3xl font-black text-[#092B4C] flex items-center gap-2">
+              <BookOpen className="w-6 h-6 text-[#00A99D]" /> DehaPa Official ISBN Books
+            </h2>
+            <p className="text-sm text-slate-600 mt-1">
+              71+ free online chapters &amp; official print editions published by Shyam Dash Creation.
             </p>
           </div>
-          <Link
-            href="/guides"
-            className="bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs font-bold px-5 py-2.5 rounded-xl whitespace-nowrap transition"
-          >
-            Read Free Health Guides &rarr;
+          <Link href="/guides" className="text-sm font-bold text-[#0878D1] hover:underline">
+            Read All Free Guides &rarr;
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {["Featured Hospital Partner", "Featured Diagnostic Center", "Featured Pharmacy / Wellness"].map((title) => (
-            <Link
-              key={title}
-              href="/contact"
-              className="bg-white border border-slate-200 border-t-4 border-t-[#d4af37] rounded-2xl p-4 shadow-xs hover:shadow-md transition flex items-center justify-between gap-3"
-            >
-              <div>
-                <span className="inline-block bg-amber-50 text-amber-800 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full mb-1">
-                  <Sparkles className="w-2.5 h-2.5 inline mr-1" /> Featured Partner
-                </span>
-                <div className="font-bold text-[#092B4C] text-sm">{title}</div>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => scrollCarousel(booksCarouselRef, "left")}
+            aria-label="Previous books"
+            className="hidden md:flex absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          <div
+            ref={booksCarouselRef}
+            className="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 no-scrollbar"
+          >
+            {ISBN_BOOKS.map((book) => (
+              <div
+                key={book.slug}
+                className="min-w-[330px] sm:min-w-[400px] lg:min-w-[calc(33.333%-14px)] snap-start bg-white border border-slate-200 border-t-4 border-t-[#092B4C] rounded-2xl p-4 shadow-sm hover:shadow-md transition flex gap-4 items-stretch shrink-0"
+              >
+                {/* Front + Spine + Back Cover Showcase */}
+                <div className="flex items-center gap-0.5 shrink-0 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                  <img
+                    src={book.front}
+                    alt={`${book.title} Front Cover`}
+                    className="w-20 h-28 object-cover rounded-l-md shadow-xs"
+                  />
+                  <div className="w-1.5 h-28 bg-gradient-to-b from-[#092B4C] via-[#d4af37] to-[#092B4C] rounded-xs" title="Book Spine" />
+                  <img
+                    src={book.back}
+                    alt={`${book.title} Back Cover`}
+                    className="w-20 h-28 object-cover rounded-r-md shadow-xs"
+                  />
+                </div>
+
+                {/* Book Metadata & Actions */}
+                <div className="min-w-0 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2 py-0.5 rounded-full">
+                      {book.tag}
+                    </span>
+                    <h3 className="font-black text-[#092B4C] text-sm mt-1 line-clamp-2 leading-snug">
+                      {book.title}
+                    </h3>
+                    <div className="text-xs font-semibold text-slate-600 mt-0.5 truncate">{book.author}</div>
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      ISBN: {book.isbn} &bull; <strong className="text-[#092B4C]">{book.mrp}</strong>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex gap-2">
+                    <Link
+                      href={book.href}
+                      className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-[11px] font-bold py-2 px-2.5 rounded-lg transition"
+                    >
+                      Read Free &rarr;
+                    </Link>
+                    <Link
+                      href="/contact"
+                      className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold py-2 px-2.5 rounded-lg transition"
+                    >
+                      Order
+                    </Link>
+                  </div>
+                </div>
               </div>
-              <span className="text-xs font-bold text-[#0878D1] shrink-0">Explore &rarr;</span>
-            </Link>
-          ))}
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollCarousel(booksCarouselRef, "right")}
+            aria-label="Next books"
+            className="hidden md:flex absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-slate-200 shadow-md items-center justify-center text-[#092B4C] hover:bg-sky-50 cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      </section>
+
+      {/* Featured Healthcare Partners + AdSense Leaderboard */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            { title: "Featured Hospital Partner", desc: "Priority hospital spotlight across Odisha", icon: Building2, tone: "bg-sky-50 text-[#0878D1]" },
+            { title: "Featured Diagnostic Center", desc: "MRI, CT & NABL lab promotions", icon: FlaskConical, tone: "bg-indigo-50 text-indigo-600" },
+            { title: "Featured Pharmacy / Wellness", desc: "24×7 medicine delivery partner", icon: Sparkles, tone: "bg-amber-50 text-amber-700" },
+          ].map((p) => {
+            const Icon = p.icon;
+            return (
+              <Link
+                key={p.title}
+                href="/contact"
+                className="bg-white border border-slate-200 border-t-4 border-t-[#d4af37] rounded-2xl p-4 shadow-xs hover:shadow-md transition flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${p.tone}`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase text-amber-800">Featured Partner</div>
+                    <div className="font-bold text-[#092B4C] text-sm truncate">{p.title}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{p.desc}</div>
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-[#0878D1] shrink-0">Explore &rarr;</span>
+              </Link>
+            );
+          })}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 text-center">
+        <div className="bg-white border border-slate-200 rounded-2xl p-3.5 text-center">
           <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
             Google AdSense / Healthcare Sponsor Leaderboard (728&times;90 / 320&times;100)
           </div>
