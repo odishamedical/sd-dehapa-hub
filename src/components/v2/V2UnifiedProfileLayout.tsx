@@ -36,20 +36,16 @@ export default function V2UnifiedProfileLayout({ profile, type }: V2UnifiedProfi
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);
   const [showClaimModal, setShowClaimModal] = useState(false);
 
-  // Parse images
-  const allImgs = [...(profile.rawImages || []), ...(profile.galleryImages || [])];
-  
-  // Ensure we have exactly 5 images for the bento grid with unique IDs
-  const bentoImgs = Array.from({ length: 5 }).map((_, i) => ({
-    id: i,
-    src: allImgs[i] || `https://placehold.co/600x400/e2e8f0/64748b.png?text=Photo+${i+1}`
-  }));
-
-  // Reorder so the selected mainImageIndex is first (span 2x2)
-  const displayImgs = [
-    bentoImgs[mainImageIndex],
-    ...bentoImgs.filter((img) => img.id !== mainImageIndex)
-  ];
+  // Parse actual images only (never pad with blank/placeholder boxes)
+  const allImgs = Array.from(
+    new Set([...(profile.rawImages || []), ...(profile.galleryImages || [])].filter(Boolean))
+  );
+  const bentoImgs = allImgs.slice(0, 5).map((src, i) => ({ id: i, src }));
+  const safeMainIdx = mainImageIndex < bentoImgs.length ? mainImageIndex : 0;
+  const displayImgs =
+    bentoImgs.length > 0
+      ? [bentoImgs[safeMainIdx], ...bentoImgs.filter((img) => img.id !== safeMainIdx)]
+      : [];
   
   const getMetrics = () => {
     switch(type) {
@@ -199,25 +195,43 @@ export default function V2UnifiedProfileLayout({ profile, type }: V2UnifiedProfi
                  </div>
                </div>
 
-               {/* 5-Image Glassmorphism Bento Gallery (Interactive) */}
-               <div className="grid grid-cols-4 grid-rows-2 gap-2 h-64 sm:h-80 md:h-96 rounded-3xl overflow-hidden border-4 border-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] w-full relative z-10 bg-white/50">
-                 {displayImgs.map((imgObj, idx) => {
-                   return (
-                     <div 
-                       key={imgObj.id} 
-                       onClick={() => setMainImageIndex(imgObj.id)}
-                       className={`relative bg-white/50 overflow-hidden group/img h-full w-full cursor-pointer ${idx === 0 ? 'col-span-2 row-span-2' : 'col-span-1 row-span-1'}`}
-                     >
-                       <Image 
-                         src={imgObj.src} 
-                         fill 
-                         className="object-cover opacity-90 group-hover/img:opacity-100 group-hover/img:scale-105 transition-all duration-700" 
-                         alt="Gallery Image" 
-                       />
-                     </div>
-                   );
-                 })}
-               </div>
+               {/* Gallery only renders when actual photos exist (no blank placeholders) */}
+               {displayImgs.length === 1 && (
+                 <div className="relative h-64 sm:h-80 rounded-3xl overflow-hidden border-4 border-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] w-full z-10 bg-white/50">
+                   <Image
+                     src={displayImgs[0].src}
+                     fill
+                     className="object-cover"
+                     alt={`${profile.name} photo`}
+                   />
+                 </div>
+               )}
+               {displayImgs.length >= 2 && (
+                 <div className={`grid ${displayImgs.length === 2 ? 'grid-cols-2 grid-rows-1' : 'grid-cols-4 grid-rows-2'} gap-2 h-64 sm:h-80 md:h-96 rounded-3xl overflow-hidden border-4 border-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] w-full relative z-10 bg-white/50`}>
+                   {displayImgs.map((imgObj, idx) => {
+                     const spanClass =
+                       displayImgs.length === 2
+                         ? 'col-span-1 row-span-1'
+                         : idx === 0
+                         ? 'col-span-2 row-span-2'
+                         : 'col-span-1 row-span-1';
+                     return (
+                       <div
+                         key={imgObj.id}
+                         onClick={() => setMainImageIndex(imgObj.id)}
+                         className={`relative bg-white/50 overflow-hidden group/img h-full w-full cursor-pointer ${spanClass}`}
+                       >
+                         <Image
+                           src={imgObj.src}
+                           fill
+                           className="object-cover opacity-90 group-hover/img:opacity-100 group-hover/img:scale-105 transition-all duration-700"
+                           alt={`${profile.name} gallery ${idx + 1}`}
+                         />
+                       </div>
+                     );
+                   })}
+                 </div>
+               )}
             </div>
 
             {/* DYNAMIC TRUST BAR (Metrics Engine) */}

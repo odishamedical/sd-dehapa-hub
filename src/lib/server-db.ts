@@ -8,7 +8,7 @@ const REST_BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID
 export async function getAllApprovedDirectoryItems(): Promise<any[]> {
   try {
     const res = await fetch(`${REST_BASE_URL}/directory?pageSize=1000`, { 
-      next: { revalidate: 3600 } 
+      cache: "no-store" 
     });
     
     if (!res.ok) {
@@ -50,9 +50,11 @@ export async function getAllApprovedDirectoryItems(): Promise<any[]> {
       const department = getString("department") || subtitle;
       const qualification = getString("qualification");
       const whatsappBookingNumber = getString("whatsappBookingNumber") || getString("phone") || getString("nationalPhoneNumber");
-      const opdTimings = getString("opdTimings");
+      const opdTimings = getString("opdTimings") || getString("opdSchedule");
       const currentHospital = getString("currentHospital") || getString("hospitalName");
       const teleconsultEnabled = getBoolean("teleconsultEnabled");
+      const hospitalSlugs = getArray("hospitalSlugs");
+      const designation = getString("designation") || getString("role");
 
       const searchableString = `${name} ${subtitle} ${department} ${qualification} ${institution} ${batchYear} ${city} ${state} ${country} ${tags} ${services} ${about} ${category}`.toLowerCase();
 
@@ -68,11 +70,13 @@ export async function getAllApprovedDirectoryItems(): Promise<any[]> {
         state,
         district: city, // treat city as district
         searchableString,
-        profileImage: getString("profileImage") || getString("logoUrl") || "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=800",
+        profileImage: getString("profileImage") || getString("image") || getString("logoUrl") || "/images/doctor.png",
         experience: getString("experience"),
         category, // needed for sitemap filtering
         institution,
         institutionSlug,
+        hospitalSlugs,
+        role: designation,
         memberRole,
         batchYear,
         department,
