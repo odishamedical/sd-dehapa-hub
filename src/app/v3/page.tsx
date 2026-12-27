@@ -782,37 +782,71 @@ export default function V3HomepagePreview() {
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
-            { title: "Featured Hospital Partner", desc: "Priority hospital spotlight across Odisha", icon: Building2, tone: "bg-sky-50 text-[#0878D1]" },
-            { title: "Featured Diagnostic Center", desc: "MRI, CT & NABL lab promotions", icon: FlaskConical, tone: "bg-indigo-50 text-indigo-600" },
-            { title: "Featured Pharmacy / Wellness", desc: "24×7 medicine delivery partner", icon: Sparkles, tone: "bg-amber-50 text-amber-700" },
+            {
+              title: "Featured Hospital Partner",
+              desc: "Priority hospital spotlight across Odisha",
+              icon: Building2,
+              cardCls: "bg-gradient-to-br from-sky-50 to-white border-sky-200 hover:border-[#0878D1]",
+              iconCls: "bg-[#0878D1] text-white",
+              tagCls: "text-[#0878D1]",
+              btnCls: "bg-[#0878D1] hover:bg-sky-700 text-white",
+            },
+            {
+              title: "Featured Diagnostic Center",
+              desc: "MRI, CT & NABL lab promotions",
+              icon: FlaskConical,
+              cardCls: "bg-gradient-to-br from-indigo-50 to-white border-indigo-200 hover:border-indigo-500",
+              iconCls: "bg-indigo-600 text-white",
+              tagCls: "text-indigo-700",
+              btnCls: "bg-indigo-600 hover:bg-indigo-700 text-white",
+            },
+            {
+              title: "Featured Pharmacy / Wellness",
+              desc: "24×7 medicine delivery partner",
+              icon: Sparkles,
+              cardCls: "bg-gradient-to-br from-teal-50 to-white border-teal-200 hover:border-[#00A99D]",
+              iconCls: "bg-[#00A99D] text-white",
+              tagCls: "text-[#00A99D]",
+              btnCls: "bg-[#00A99D] hover:bg-teal-700 text-white",
+            },
           ].map((p) => {
             const Icon = p.icon;
             return (
               <Link
                 key={p.title}
                 href="/contact"
-                className="bg-white border border-slate-200 border-t-4 border-t-[#d4af37] rounded-2xl p-4 shadow-xs hover:shadow-md transition flex items-center justify-between gap-3"
+                className={`border rounded-2xl p-4 shadow-xs hover:shadow-md transition flex items-center justify-between gap-3 ${p.cardCls}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${p.tone}`}>
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${p.iconCls}`}>
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] font-bold uppercase text-amber-800">Featured Partner</div>
+                    <div className={`text-[10px] font-black uppercase tracking-wider ${p.tagCls}`}>Featured Partner</div>
                     <div className="font-bold text-[#092B4C] text-sm truncate">{p.title}</div>
-                    <div className="text-[11px] text-slate-500 truncate">{p.desc}</div>
+                    <div className="text-[11px] text-slate-600 truncate">{p.desc}</div>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#0878D1] shrink-0">Explore &rarr;</span>
+                <span className={`text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 transition ${p.btnCls}`}>
+                  Explore &rarr;
+                </span>
               </Link>
             );
           })}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-3.5 text-center">
-          <div className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-            Google AdSense / Healthcare Sponsor Leaderboard (728&times;90 / 320&times;100)
+        <div className="bg-gradient-to-r from-sky-50/80 via-white to-teal-50/80 border border-sky-200 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="bg-sky-100 text-[#0878D1] text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+              Sponsored
+            </span>
+            <span className="text-xs font-bold text-[#092B4C]">
+              Healthcare Partner &amp; Google AdSense Leaderboard (728&times;90 / 320&times;100)
+            </span>
           </div>
+          <Link href="/contact" className="text-xs font-bold text-[#0878D1] hover:underline">
+            Partner With DehaPa &rarr;
+          </Link>
         </div>
       </section>
 

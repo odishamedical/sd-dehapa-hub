@@ -11,7 +11,7 @@ export default function GlobalFooter() {
   };
 
   return (
-    <footer className="w-full relative pt-10 pb-12 px-4 md:px-8 mt-8 bg-slate-100 border-t border-slate-200">
+    <footer className="w-full relative pt-10 pb-12 px-4 md:px-8 mt-4 bg-[#f5fafd] border-t border-sky-100">
       {/* Grounded Full-Width White Card */}
       <div className="w-full max-w-7xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden flex flex-col z-10">
         
