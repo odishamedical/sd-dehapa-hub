@@ -463,7 +463,7 @@ export default function V3HomepagePreview() {
               Consult with experienced doctors from medical colleges, hospitals and specialty healthcare centres.
             </p>
           </div>
-          <SectionViewAllButton href="/search/doctors" label="View All Doctors" />
+          <SectionViewAllButton href="/v3/doctors" label="View All Doctors" />
         </div>
 
         <div
@@ -536,7 +536,7 @@ export default function V3HomepagePreview() {
 
                     <div className="mt-3">
                       <Link
-                        href={`/doctor/${docItem.id}`}
+                        href={`/v3/doctors/${docItem.id}`}
                         className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-sm font-bold py-2.5 px-3 rounded-xl transition"
                       >
                         View Profile &rarr;
