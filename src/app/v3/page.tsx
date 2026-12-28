@@ -493,10 +493,10 @@ export default function V3HomepagePreview() {
               return (
                 <div
                   key={docItem.id}
-                  className="min-w-[300px] sm:min-w-[340px] lg:min-w-[calc(33.333%-11px)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 items-stretch shrink-0"
+                  className="min-w-0 flex-[0_0_100%] sm:flex-[0_0_calc((100%-16px)/2)] lg:flex-[0_0_calc((100%-32px)/3)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-3.5 items-stretch overflow-hidden"
                 >
                   {/* A: Larger Full Passport-Ratio Portrait */}
-                  <div className="w-28 h-40 rounded-xl overflow-hidden border border-slate-200 bg-[#092B4C] shrink-0 flex items-center justify-center">
+                  <div className="w-24 sm:w-28 h-36 sm:h-40 rounded-xl overflow-hidden border border-slate-200 bg-[#092B4C] shrink-0 flex items-center justify-center">
                     {photo ? (
                       <img
                         src={photo}
@@ -689,7 +689,7 @@ export default function V3HomepagePreview() {
             >
               <img src={dept.image} alt={dept.name} className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300" />
               <div className="p-4 flex-1 flex flex-col items-center justify-center gap-2">
-                <div className="font-semibold text-[#092B4C] group-hover:text-[#0878D1] text-[15px] leading-snug line-clamp-1 transition-colors">
+                <div className="font-semibold text-[#092B4C] group-hover:text-[#0878D1] text-[14px] sm:text-[15px] leading-snug line-clamp-2 min-h-[2.6rem] flex items-center justify-center transition-colors">
                   {dept.name}
                 </div>
                 <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#eaf5ff] text-[#0878D1] text-xs font-semibold">
@@ -889,6 +889,9 @@ export default function V3HomepagePreview() {
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
+            <span className="inline-block bg-teal-50 text-[#00A99D] border border-teal-200 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5">
+              Health Library
+            </span>
             <h2 className="text-2xl md:text-3xl font-black text-[#092B4C] flex items-center gap-2">
               <BookOpen className="w-6 h-6 text-[#00A99D]" /> DehaPa Official ISBN Books
             </h2>
@@ -924,7 +927,7 @@ export default function V3HomepagePreview() {
             {books.map((book) => (
               <div
                 key={book.slug}
-                className="min-w-[330px] sm:min-w-[420px] lg:min-w-[calc(50%-10px)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 items-stretch shrink-0"
+                className="min-w-0 flex-[0_0_100%] lg:flex-[0_0_calc((100%-20px)/2)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 items-stretch overflow-hidden"
               >
                 {/* Front + Spine + Back Cover Showcase */}
                 <div className="flex items-center gap-0.5 shrink-0 bg-slate-100 p-1.5 rounded-xl border border-[#DCE7F0]">

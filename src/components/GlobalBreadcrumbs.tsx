@@ -7,8 +7,8 @@ import { usePathname } from 'next/navigation';
 export default function GlobalBreadcrumbs() {
   const pathname = usePathname();
 
-  // Don't show breadcrumbs on the absolute homepage or V2 platform
-  if (!pathname || pathname === '/' || pathname.startsWith('/v2')) {
+  // Don't show breadcrumbs on the absolute homepage, V2, or V3 homepage
+  if (!pathname || pathname === '/' || pathname.startsWith('/v2') || pathname === '/v3') {
     return null;
   }
 
