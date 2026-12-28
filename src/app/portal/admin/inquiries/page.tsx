@@ -26,6 +26,8 @@ export default function AdminInquiriesPage() {
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState("");
   const [featuredIds, setFeaturedIds] = useState<string[]>([]);
+  const [featuredMode, setFeaturedMode] = useState<"pinned_plus_random" | "featured_only">("pinned_plus_random");
+  const [shuffleOrder, setShuffleOrder] = useState<boolean>(true);
   const [docSearch, setDocSearch] = useState("");
   const [savingFeatured, setSavingFeatured] = useState(false);
   const [featuredMsg, setFeaturedMsg] = useState("");
@@ -87,8 +89,17 @@ export default function AdminInquiriesPage() {
     load();
     getDoc(doc(db, "page_layouts", "v3_home"))
       .then((snap) => {
-        if (snap.exists() && Array.isArray(snap.data()?.featuredDoctorIds)) {
-          setFeaturedIds(snap.data().featuredDoctorIds);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data?.featuredDoctorIds)) {
+            setFeaturedIds(data.featuredDoctorIds);
+          }
+          if (data?.featuredMode === "featured_only" || data?.featuredMode === "pinned_plus_random") {
+            setFeaturedMode(data.featuredMode);
+          }
+          if (typeof data?.shuffleOrder === "boolean") {
+            setShuffleOrder(data.shuffleOrder);
+          }
         } else {
           const defaults = (seedDoctors as any[])
             .filter((d) => d.image && d.image !== "/images/doctor.png")
@@ -103,7 +114,7 @@ export default function AdminInquiriesPage() {
   const toggleFeatured = (id: string) => {
     setFeaturedIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
-      if (prev.length >= 6) return [...prev.slice(1), id];
+      if (prev.length >= 18) return [...prev.slice(1), id];
       return [...prev, id];
     });
   };
@@ -115,8 +126,12 @@ export default function AdminInquiriesPage() {
       if (!auth.currentUser) {
         await signInWithPopup(auth, new GoogleAuthProvider());
       }
-      await setDoc(doc(db, "page_layouts", "v3_home"), { featuredDoctorIds: featuredIds }, { merge: true });
-      setFeaturedMsg("Saved! /v3 Homepage now displays these 6 selected doctors.");
+      await setDoc(
+        doc(db, "page_layouts", "v3_home"),
+        { featuredDoctorIds: featuredIds, featuredMode, shuffleOrder },
+        { merge: true }
+      );
+      setFeaturedMsg(`Saved! ${featuredIds.length} featured doctor(s) & rotation settings updated for /v3.`);
     } catch (e: any) {
       setFeaturedMsg(`Error: ${e?.message || "Sign in required"}`);
     } finally {
@@ -206,25 +221,59 @@ export default function AdminInquiriesPage() {
           ))}
         </div>
       )}
-      {/* Homepage Featured Doctors Selector (6 Slots for /v3) */}
+      {/* Homepage Featured Doctors Group Manager (Up to 18 Slots for /v3) */}
       <section className="mt-10 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-lg font-black text-[#0a2540]">
-              Homepage Featured Doctors ({featuredIds.length}/6 Selected for /v3)
+              Homepage Featured Doctors Group ({featuredIds.length}/18 Selected for /v3)
             </h2>
             <p className="text-xs text-slate-600">
-              Choose which 6 doctors appear in the 2-row Meet Our Doctors section on /v3.
+              Build your featured doctor group for /v3. Visitors see auto-scrolling cards every 15s with optional random rotation.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={saveFeaturedDoctors}
-            disabled={savingFeatured}
-            className="bg-[#0f766e] hover:bg-teal-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer disabled:opacity-60"
-          >
-            {savingFeatured ? "Saving..." : "Save Featured Doctors"}
-          </button>
+          <div className="flex items-center gap-2">
+            {featuredIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setFeaturedIds([])}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl cursor-pointer"
+              >
+                Clear All
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={saveFeaturedDoctors}
+              disabled={savingFeatured}
+              className="bg-[#0f766e] hover:bg-teal-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer disabled:opacity-60"
+            >
+              {savingFeatured ? "Saving..." : "Save Featured Group"}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <label className="flex items-center gap-2 font-semibold text-slate-700">
+            <span>Display Mode:</span>
+            <select
+              value={featuredMode}
+              onChange={(e) => setFeaturedMode(e.target.value as "pinned_plus_random" | "featured_only")}
+              className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-[#0a2540]"
+            >
+              <option value="pinned_plus_random">Featured Group First + Random Real-Photo Doctors</option>
+              <option value="featured_only">Show Only Selected Featured Group</option>
+            </select>
+          </label>
+          <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer ml-auto">
+            <input
+              type="checkbox"
+              checked={shuffleOrder}
+              onChange={(e) => setShuffleOrder(e.target.checked)}
+              className="rounded border-slate-300"
+            />
+            <span>Randomize order on each page visit</span>
+          </label>
         </div>
 
         {featuredMsg && (

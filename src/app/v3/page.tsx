@@ -30,9 +30,20 @@ import {
 } from "lucide-react";
 import seedDoctors from "@/data/seed_doctors.json";
 
-const DEFAULT_FEATURED_DOCTORS = (seedDoctors as any[])
-  .filter((d) => d.image && d.image !== "/images/doctor.png")
-  .slice(0, 12);
+const ALL_PHOTO_DOCTORS = (seedDoctors as any[]).filter(
+  (d) => d.image && d.image !== "/images/doctor.png"
+);
+
+const DEFAULT_FEATURED_DOCTORS = ALL_PHOTO_DOCTORS.slice(0, 12);
+
+function shuffleArray<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
 const BASE_DEPARTMENTS = [
   { name: "General Medicine", image: "/vimsar/depts/dept_general_medicine.jpg", match: ["general medicine", "medicine"] },
@@ -149,35 +160,95 @@ export default function V3HomepagePreview() {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
   const [featuredDoctors, setFeaturedDoctors] = useState<any[]>(DEFAULT_FEATURED_DOCTORS);
+  const [books, setBooks] = useState(ISBN_BOOKS);
+  const [doctorsPaused, setDoctorsPaused] = useState(false);
+  const [booksPaused, setBooksPaused] = useState(false);
+  const [doctorsTick, setDoctorsTick] = useState(0);
+  const [booksTick, setBooksTick] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
   const booksCarouselRef = useRef<HTMLDivElement>(null);
 
-  const scrollCarousel = (ref: React.RefObject<HTMLDivElement | null>, dir: "left" | "right") => {
-    if (!ref.current) return;
-    const amount = ref.current.clientWidth * 0.75;
-    ref.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+  const scrollCarousel = (
+    ref: React.RefObject<HTMLDivElement | null>,
+    dir: "left" | "right",
+    isAuto = false
+  ) => {
+    const el = ref.current;
+    if (!el) return;
+    if (dir === "right") {
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 12;
+      if (atEnd) {
+        el.scrollTo({ left: 0, behavior: "smooth" });
+        return;
+      }
+    }
+    const amount = el.clientWidth * 0.85;
+    el.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+    if (!isAuto) {
+      if (ref === carouselRef) setDoctorsTick((t) => t + 1);
+      if (ref === booksCarouselRef) setBooksTick((t) => t + 1);
+    }
   };
 
   useEffect(() => {
+    // Randomize books order on client mount (hydration-safe)
+    setBooks(shuffleArray(ISBN_BOOKS));
+
     const loadFeatured = async () => {
       try {
         const snap = await getDoc(doc(db, "page_layouts", "v3_home"));
         if (snap.exists()) {
-          const ids: string[] = snap.data()?.featuredDoctorIds || [];
-          if (Array.isArray(ids) && ids.length > 0) {
+          const data = snap.data();
+          const ids: string[] = Array.isArray(data?.featuredDoctorIds) ? data.featuredDoctorIds : [];
+          const mode: string = data?.featuredMode || "pinned_plus_random";
+          const shouldShuffle: boolean = data?.shuffleOrder !== false;
+
+          if (ids.length > 0) {
             const byId = new Map((seedDoctors as any[]).map((d) => [d.id, d]));
-            const picked = ids.map((id) => byId.get(id)).filter(Boolean);
-            const extras = DEFAULT_FEATURED_DOCTORS.filter((d) => !ids.includes(d.id));
-            const combined = [...picked, ...extras].slice(0, 12);
-            if (combined.length > 0) setFeaturedDoctors(combined);
+            const pickedRaw = ids.map((id) => byId.get(id)).filter(Boolean);
+            const picked = shouldShuffle ? shuffleArray(pickedRaw) : pickedRaw;
+
+            if (mode === "featured_only") {
+              setFeaturedDoctors(picked);
+              return;
+            }
+
+            const extrasPool = ALL_PHOTO_DOCTORS.filter((d) => !ids.includes(d.id));
+            const extras = shouldShuffle ? shuffleArray(extrasPool) : extrasPool;
+            const combined = [...picked, ...extras].slice(0, Math.max(12, picked.length));
+            if (combined.length > 0) {
+              setFeaturedDoctors(combined);
+              return;
+            }
           }
         }
       } catch {
-        // fallback to default
+        // fallback to shuffled pool below
       }
+      setFeaturedDoctors(shuffleArray(ALL_PHOTO_DOCTORS).slice(0, 12));
     };
     loadFeatured();
   }, []);
+
+  useEffect(() => {
+    if (doctorsPaused) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      scrollCarousel(carouselRef, "right", true);
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [doctorsPaused, doctorsTick, featuredDoctors.length]);
+
+  useEffect(() => {
+    if (booksPaused) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      scrollCarousel(booksCarouselRef, "right", true);
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [booksPaused, booksTick, books.length]);
 
   const deptCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -395,7 +466,15 @@ export default function V3HomepagePreview() {
           <SectionViewAllButton href="/search/doctors" label="View All Doctors" />
         </div>
 
-        <div className="relative md:px-12">
+        <div
+          className="relative md:px-12"
+          onMouseEnter={() => setDoctorsPaused(true)}
+          onMouseLeave={() => setDoctorsPaused(false)}
+          onTouchStart={() => setDoctorsPaused(true)}
+          onTouchEnd={() => setDoctorsPaused(false)}
+          onFocusCapture={() => setDoctorsPaused(true)}
+          onBlurCapture={() => setDoctorsPaused(false)}
+        >
           <button
             type="button"
             onClick={() => scrollCarousel(carouselRef, "left")}
@@ -820,7 +899,15 @@ export default function V3HomepagePreview() {
           <SectionViewAllButton href="/guides" label="Read All Free Guides" />
         </div>
 
-        <div className="relative md:px-12">
+        <div
+          className="relative md:px-12"
+          onMouseEnter={() => setBooksPaused(true)}
+          onMouseLeave={() => setBooksPaused(false)}
+          onTouchStart={() => setBooksPaused(true)}
+          onTouchEnd={() => setBooksPaused(false)}
+          onFocusCapture={() => setBooksPaused(true)}
+          onBlurCapture={() => setBooksPaused(false)}
+        >
           <button
             type="button"
             onClick={() => scrollCarousel(booksCarouselRef, "left")}
@@ -834,7 +921,7 @@ export default function V3HomepagePreview() {
             ref={booksCarouselRef}
             className="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 no-scrollbar"
           >
-            {ISBN_BOOKS.map((book) => (
+            {books.map((book) => (
               <div
                 key={book.slug}
                 className="min-w-[330px] sm:min-w-[420px] lg:min-w-[calc(50%-10px)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 items-stretch shrink-0"
