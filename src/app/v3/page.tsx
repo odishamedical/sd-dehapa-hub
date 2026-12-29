@@ -902,7 +902,7 @@ export default function V3HomepagePreview() {
               71+ free online chapters &amp; official print editions published by Shyam Dash Creation.
             </p>
           </div>
-          <SectionViewAllButton href="/guides" label="Read All Free Guides" />
+          <SectionViewAllButton href="/v3/guides" label="Read All Free Guides" />
         </div>
 
         <div
