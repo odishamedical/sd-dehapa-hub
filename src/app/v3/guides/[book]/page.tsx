@@ -16,6 +16,7 @@ import {
 import guidesCatalog from "@/data/guides_catalog.json";
 import { V3_TIER1_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
+import { CollapsibleAdSlot } from "@/components/v3/CollapsibleAdSlot";
 
 export default function V3GuideBookOverviewPage({
   params,
@@ -86,118 +87,92 @@ export default function V3GuideBookOverviewPage({
         ]}
       />
 
-      <main className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-        {/* 1. Soft-Gradient Book Header */}
-        <section
-          style={{ background: "linear-gradient(115deg, #FFFFFF 0%, #EAF5FF 55%, #D9F1F3 100%)" }}
-          className="border border-[#C9E2F5] rounded-[16px] p-5 sm:p-7 shadow-[0_4px_14px_rgba(9,43,76,0.07)]"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="flex flex-col sm:flex-row gap-6 items-start min-w-0 w-full">
-              <div className="shrink-0 flex flex-col items-center gap-2 mx-auto sm:mx-0">
-                {coverSrc ? (
-                  <img
-                    src={coverSrc}
-                    alt={`${book.title} Cover`}
-                    className="w-40 sm:w-44 h-56 sm:h-64 object-cover rounded-xl border border-[#C9E2F5] shadow-lg bg-white"
-                  />
-                ) : (
-                  <div className="w-40 sm:w-44 h-56 sm:h-64 rounded-xl bg-[#092B4C] text-white flex items-center justify-center p-4 text-center font-black">
-                    {book.title}
-                  </div>
-                )}
-                {meta?.back && (
-                  <button
-                    type="button"
-                    onClick={() => setShowBackCover((p) => !p)}
-                    className="text-[11px] font-bold text-[#0878D1] hover:underline cursor-pointer"
-                  >
-                    {showBackCover ? "Show Front Cover" : "Preview Back Cover"}
-                  </button>
-                )}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="inline-flex items-center gap-1 bg-teal-50 text-[#00A99D] border border-teal-200 text-xs font-black uppercase px-3 py-1 rounded-full">
-                    <BookOpen className="w-3.5 h-3.5" /> {meta?.tag || "DEHAPA Health Guide"}
-                  </span>
-                  <span className="inline-flex items-center gap-1 bg-white text-[#092B4C] border border-[#CFE4F5] text-xs font-bold px-3 py-1 rounded-full">
-                    ISBN: {book.isbn}
-                  </span>
-                </div>
-
-                <h1 className="text-2xl sm:text-4xl font-black text-[#092B4C] leading-tight">
-                  {book.title}
-                </h1>
-                {book.subtitle && (
-                  <p className="text-sm sm:text-base text-[#52677D] mt-2 leading-relaxed">
-                    {book.subtitle}
-                  </p>
-                )}
-
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  {meta?.authorId ? (
-                    <Link
-                      href={`/v3/doctors/${meta.authorId}`}
-                      className="text-sm sm:text-base font-extrabold text-[#0878D1] hover:underline"
-                    >
-                      By {book.author} &rarr;
-                    </Link>
-                  ) : (
-                    <span className="text-sm sm:text-base font-extrabold text-[#0878D1]">
-                      By {book.author}
-                    </span>
-                  )}
-                  <span className="text-xs font-bold text-[#52677D]">
-                    &bull; Published by Shyam Dash Creation &bull; MRP <strong className="text-[#092B4C]">{book.mrp}</strong>
-                  </span>
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-2.5 text-xs font-bold">
-                  <span className="inline-flex items-center gap-1.5 bg-[#EDF6FF] border border-[#CFE4F5] text-[#092B4C] px-3 py-1.5 rounded-xl">
-                    <FileText className="w-4 h-4 text-[#0878D1]" /> {book.chapters?.length || 0} Free Chapters
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 bg-[#EAF8F5] border border-[#BCE8DF] text-[#087A56] px-3 py-1.5 rounded-xl">
-                    <CheckCircle2 className="w-4 h-4" /> Myth vs. Fact &amp; FAQs Included
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 bg-[#EEF3FF] border border-[#D4DFFC] text-[#092B4C] px-3 py-1.5 rounded-xl">
-                    <ShieldCheck className="w-4 h-4 text-[#0878D1]" /> Indian Clinical &amp; Scheme Guides
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2.5 w-full lg:w-72 shrink-0">
-              {firstChapterSlug && (
-                <Link
-                  href={`/v3/guides/${book.slug}/${firstChapterSlug}`}
-                  className="inline-flex items-center justify-center gap-2 bg-[#092B4C] hover:bg-[#0878D1] text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
-                >
-                  <BookOpen className="w-4 h-4" /> Start Reading Chapter 1 &rarr;
-                </Link>
-              )}
-              <Link
-                href={`/contact?book=${encodeURIComponent(book.title)}`}
-                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 font-bold text-sm px-5 py-3 rounded-[10px] shadow-xs transition"
-              >
-                Order Printed Paperback
-              </Link>
-              {meta?.deptHref && (
-                <Link
-                  href={meta.deptHref}
-                  className="inline-flex items-center justify-center gap-2 bg-[#EAF4FF] hover:bg-sky-100 text-[#0878D1] border border-[#CFE4F5] font-bold text-xs px-4 py-2.5 rounded-[10px] transition"
-                >
-                  <Stethoscope className="w-4 h-4" /> {meta.deptLabel}
-                </Link>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* 2. 65% / 35% Split: Chapter Directory + Sidebar */}
+      <main className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        {/* Top-to-Bottom 65% / 35% Split matching Chapter Reader Strategy */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <section className="lg:col-span-8 bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4 min-w-0">
+          {/* LEFT COLUMN (65%): Restricted Book Header + Table of Contents */}
+          <div className="lg:col-span-8 space-y-6 min-w-0">
+            <section
+              style={{ background: "linear-gradient(115deg, #FFFFFF 0%, #EAF5FF 55%, #D9F1F3 100%)" }}
+              className="border border-[#C9E2F5] rounded-[16px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)]"
+            >
+              <div className="flex flex-col sm:flex-row gap-6 items-start">
+                <div className="shrink-0 flex flex-col items-center gap-2 mx-auto sm:mx-0">
+                  {coverSrc ? (
+                    <img
+                      src={coverSrc}
+                      alt={`${book.title} Cover`}
+                      className="w-36 sm:w-40 h-52 sm:h-56 object-cover rounded-xl border border-[#C9E2F5] shadow-lg bg-white"
+                    />
+                  ) : (
+                    <div className="w-36 sm:w-40 h-52 sm:h-56 rounded-xl bg-[#092B4C] text-white flex items-center justify-center p-4 text-center font-black">
+                      {book.title}
+                    </div>
+                  )}
+                  {meta?.back && (
+                    <button
+                      type="button"
+                      onClick={() => setShowBackCover((p) => !p)}
+                      className="text-[11px] font-bold text-[#0878D1] hover:underline cursor-pointer"
+                    >
+                      {showBackCover ? "Show Front Cover" : "Preview Back Cover"}
+                    </button>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span className="inline-flex items-center gap-1 bg-teal-50 text-[#00A99D] border border-teal-200 text-xs font-black uppercase px-3 py-1 rounded-full">
+                      <BookOpen className="w-3.5 h-3.5" /> {meta?.tag || "DEHAPA Health Guide"}
+                    </span>
+                    <span className="inline-flex items-center gap-1 bg-white text-[#092B4C] border border-[#CFE4F5] text-xs font-bold px-3 py-1 rounded-full">
+                      ISBN: {book.isbn}
+                    </span>
+                  </div>
+
+                  <h1 className="text-2xl sm:text-3xl font-black text-[#092B4C] leading-tight">
+                    {book.title}
+                  </h1>
+                  {book.subtitle && (
+                    <p className="text-sm text-[#52677D] mt-2 leading-relaxed">
+                      {book.subtitle}
+                    </p>
+                  )}
+
+                  <div className="mt-2.5 text-xs font-bold text-[#52677D]">
+                    Published by Shyam Dash Creation &bull; MRP <strong className="text-[#092B4C]">{book.mrp}</strong>
+                  </div>
+
+                  <div className="mt-3.5 flex flex-wrap gap-2 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1.5 bg-[#EDF6FF] border border-[#CFE4F5] text-[#092B4C] px-3 py-1 rounded-xl">
+                      <FileText className="w-3.5 h-3.5 text-[#0878D1]" /> {book.chapters?.length || 0} Free Chapters
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 bg-[#EAF8F5] border border-[#BCE8DF] text-[#087A56] px-3 py-1 rounded-xl">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Myth vs. Fact &amp; FAQs
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-2.5">
+                    {firstChapterSlug && (
+                      <Link
+                        href={`/v3/guides/${book.slug}/${firstChapterSlug}`}
+                        className="inline-flex items-center justify-center gap-2 bg-[#092B4C] hover:bg-[#0878D1] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-[10px] shadow-sm transition"
+                      >
+                        <BookOpen className="w-4 h-4" /> Start Reading Chapter 1 &rarr;
+                      </Link>
+                    )}
+                    <Link
+                      href={`/contact?book=${encodeURIComponent(book.title)}`}
+                      className="inline-flex items-center justify-center gap-2 bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-[10px] shadow-xs transition"
+                    >
+                      Order Paperback
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-black text-[#092B4C]">
@@ -247,81 +222,120 @@ export default function V3GuideBookOverviewPage({
                 </Link>
               ))}
             </div>
-          </section>
+            </section>
+          </div>
 
+          {/* RIGHT SIDEBAR (35%): Top-Portrait Author Prestige Card + All Books */}
           <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-4">
-            <div className="bg-white border border-[#CDE3F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-3">
-              <h3 className="text-base font-black text-[#092B4C] flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#0878D1]" /> About the Author
-              </h3>
-              <div className="text-sm font-extrabold text-[#0878D1]">{book.author}</div>
-              <p className="text-xs text-[#52677D] leading-relaxed">
-                Senior specialist &amp; medical educator sharing practical, patient-friendly Indian clinical guidance through the DEHAPA Medical Book Series.
-              </p>
-              {meta?.authorId && (
-                <Link
-                  href={`/v3/doctors/${meta.authorId}`}
-                  className="inline-flex items-center justify-center w-full bg-[#0878D1] hover:bg-sky-700 text-white text-xs font-bold py-2.5 rounded-[10px] transition"
-                >
-                  View Doctor Profile &rarr;
-                </Link>
-              )}
+            <div className="bg-white border border-[#CDE3F3] rounded-[16px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
+              <div className="bg-[#F8FBFE] border border-[#DCEAF5] rounded-2xl p-4 flex justify-center">
+                {meta?.authorPhoto ? (
+                  <img
+                    src={meta.authorPhoto}
+                    alt={book.author}
+                    className="w-44 h-56 rounded-xl object-cover object-top border border-[#CFE4F5] shadow-sm bg-white"
+                  />
+                ) : (
+                  <div className="w-44 h-56 rounded-xl bg-[#092B4C] text-white font-black text-3xl flex items-center justify-center">
+                    {String(book.author || "AU").slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+              </div>
+
+              <div className="text-center space-y-1.5">
+                <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                  Book Author
+                </span>
+                <h2 className="font-black text-[#092B4C] text-xl leading-snug">
+                  {book.author}
+                </h2>
+                {meta?.authorRole && (
+                  <p className="text-xs sm:text-sm font-semibold text-[#52677D] leading-relaxed">
+                    {meta.authorRole}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2 pt-1">
+                {meta?.authorId && (
+                  <Link
+                    href={`/v3/doctors/${meta.authorId}`}
+                    className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs sm:text-sm font-bold py-2.5 rounded-[10px] transition"
+                  >
+                    View Doctor Profile &rarr;
+                  </Link>
+                )}
+                {meta?.deptHref && (
+                  <Link
+                    href={meta.deptHref}
+                    className="inline-flex items-center justify-center w-full bg-[#EAF4FF] hover:bg-sky-100 text-[#0878D1] border border-[#CFE4F5] text-xs font-bold py-2.5 rounded-[10px] transition"
+                  >
+                    Browse {meta.deptLabel} &rarr;
+                  </Link>
+                )}
+              </div>
             </div>
 
-            {meta?.deptHref && (
-              <div className="bg-[#EAF8F5] border border-[#BCE8DF] rounded-[14px] p-5 space-y-2.5">
-                <div className="font-black text-[#092B4C] text-sm flex items-center gap-1.5">
-                  <Stethoscope className="w-4 h-4 text-[#00A99D]" /> Consult a Specialist
-                </div>
-                <p className="text-xs text-[#102A43] leading-relaxed">
-                  Looking for an in-person OPD consultation? Browse verified doctors in this specialty across Odisha.
-                </p>
-                <Link
-                  href={meta.deptHref}
-                  className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs font-bold py-2.5 rounded-[10px] transition"
-                >
-                  Find {meta.deptLabel} &rarr;
-                </Link>
-              </div>
-            )}
-
-            <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-3">
+            <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black text-[#092B4C]">More Books in Health Library</h3>
+                <h3 className="text-base font-black text-[#092B4C]">DEHAPA Medical Books</h3>
                 <Link href="/v3/guides" className="text-xs font-bold text-[#0878D1] hover:underline">
-                  View All &rarr;
+                  All Books &rarr;
                 </Link>
               </div>
-              <div className="space-y-3">
-                {V3_TIER1_BOOKS.filter((b) => b.slug !== book.slug).map((ob) => (
-                  <Link
-                    key={ob.slug}
-                    href={ob.href}
-                    className="bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3 flex gap-3.5 items-start transition group"
-                  >
-                    <img
-                      src={ob.front}
-                      alt={ob.title}
-                      className="w-24 h-36 object-cover rounded-lg border border-[#DCE7F0] shadow-sm shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="font-black text-[#092B4C] group-hover:text-[#0878D1] text-sm leading-snug">
-                        {ob.title}
+              <div className="space-y-3.5">
+                {V3_TIER1_BOOKS.filter((b) => b.slug !== book.slug).map((ob, idx) => (
+                  <React.Fragment key={ob.slug}>
+                    <div className="bg-[#F8FBFE] hover:bg-[#EAF4FF]/60 border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3.5 flex gap-3.5 items-stretch transition">
+                      <Link href={ob.href} className="shrink-0 self-start">
+                        <img
+                          src={ob.front}
+                          alt={ob.title}
+                          className="w-28 h-40 object-cover rounded-lg border border-[#DCE7F0] shadow-md"
+                        />
+                      </Link>
+                      <div className="min-w-0 flex-1 flex flex-col justify-between">
+                        <div>
+                          <Link
+                            href={ob.href}
+                            className="font-black text-[#092B4C] hover:text-[#0878D1] text-sm leading-snug block"
+                          >
+                            {ob.title}
+                          </Link>
+                          <div className="text-xs font-extrabold text-[#0878D1] mt-1">
+                            By {ob.author}
+                          </div>
+                          <p className="text-[11px] text-[#52677D] mt-1 line-clamp-2 leading-snug">
+                            {ob.subtitle}
+                          </p>
+                          <div className="text-[11px] text-[#52677D] mt-1.5 font-semibold">
+                            {ob.chaptersCount} Chapters &bull; {ob.mrp}
+                          </div>
+                        </div>
+                        <div className="mt-2.5 flex gap-2">
+                          <Link
+                            href={ob.href}
+                            className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg transition"
+                          >
+                            {ob.hasOnlineReader ? "Read Free →" : "Inquire →"}
+                          </Link>
+                          <Link
+                            href={`/contact?book=${encodeURIComponent(ob.title)}`}
+                            className="bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-[11px] font-bold py-1.5 px-2.5 rounded-lg transition"
+                          >
+                            Order
+                          </Link>
+                        </div>
                       </div>
-                      <div className="text-xs font-extrabold text-[#0878D1] mt-1">
-                        By {ob.author}
-                      </div>
-                      <p className="text-[11px] text-[#52677D] mt-1 line-clamp-2 leading-snug">
-                        {ob.subtitle}
-                      </p>
-                      <div className="text-[11px] text-[#52677D] mt-1.5 font-semibold">
-                        {ob.chaptersCount} Chapters &bull; ISBN {ob.isbn}
-                      </div>
-                      <span className="inline-block text-xs font-bold text-[#092B4C] group-hover:text-[#0878D1] mt-1.5">
-                        {ob.hasOnlineReader ? "Read Book →" : "Order / Inquire →"}
-                      </span>
                     </div>
-                  </Link>
+
+                    {idx === 1 && (
+                      <CollapsibleAdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_BOOK_SLOT_1} />
+                    )}
+                    {idx === 3 && (
+                      <CollapsibleAdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_BOOK_SLOT_2} />
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
             </div>
