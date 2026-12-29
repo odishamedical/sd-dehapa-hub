@@ -471,12 +471,14 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
                         <dd className="font-bold text-[#092B4C] text-right">{profile.languages}</dd>
                       </div>
                     )}
-                    {profile.fee && (
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-slate-500 font-semibold">Consultation Fee</dt>
-                        <dd className="font-bold text-[#092B4C] text-right">&#8377;{profile.fee}</dd>
-                      </div>
-                    )}
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-500 font-semibold">Consultation Fee</dt>
+                      <dd className="font-bold text-[#092B4C] text-right">
+                        {!isUnclaimed && profile.fee
+                          ? <>&#8377;{profile.fee}</>
+                          : <span className="text-amber-700">Unclaimed profile — Data not available</span>}
+                      </dd>
+                    </div>
                   </dl>
                 </div>
               </div>
