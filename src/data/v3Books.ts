@@ -162,10 +162,11 @@ export const V3_TIER1_BOOKS: V3BookItem[] = [
     mrp: "₹700/-",
     front: "/v3/books/life_gita_front.jpg",
     back: "/v3/books/life_gita_back.jpg",
-    href: "/contact?book=The%20Complete%20Life%20Gita",
+    href: "/v3/guides/the-complete-life-gita",
     deptHref: "/v3/departments/psychiatry",
     deptLabel: "Mental Health & Mind",
-    chaptersCount: 18,
+    chaptersCount: 24,
+    hasOnlineReader: true,
   },
   {
     slug: "beyond-the-leaf",

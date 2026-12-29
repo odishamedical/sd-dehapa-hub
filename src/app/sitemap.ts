@@ -1,17 +1,44 @@
 import { MetadataRoute } from 'next';
 import { getAllApprovedDirectoryItems } from '@/lib/server-db';
+import guidesCatalog from '@/data/guides_catalog.json';
 
-const BASE_URL = 'https://sd-dehapa-hub.vercel.app';
+const BASE_URL = 'https://www.dehapa.com';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 1. Static Pages
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
+    { url: `${BASE_URL}/v3`, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
+    { url: `${BASE_URL}/v3/doctors`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE_URL}/v3/hospitals`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${BASE_URL}/v3/departments`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${BASE_URL}/v3/diagnostics`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${BASE_URL}/v3/emergency`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${BASE_URL}/v3/guides`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${BASE_URL}/directory`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
     { url: `${BASE_URL}/vimsar`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${BASE_URL}/institution/vimsar`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${BASE_URL}/login`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
   ];
+
+  // 1b. Health Library Books & Chapters (SEO)
+  const guideRoutes: MetadataRoute.Sitemap = [];
+  (guidesCatalog as any[]).forEach((book) => {
+    guideRoutes.push({
+      url: `${BASE_URL}/v3/guides/${book.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    });
+    (book.chapters || []).forEach((ch: any) => {
+      guideRoutes.push({
+        url: `${BASE_URL}/v3/guides/${book.slug}/${ch.slug}`,
+        lastModified: new Date(),
+        changeFrequency: 'monthly',
+        priority: 0.75,
+      });
+    });
+  });
 
   // 2. Dynamic Programmatic SEO Pages via REST Bypass
   const allItems = await getAllApprovedDirectoryItems();
@@ -41,5 +68,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...dynamicRoutes];
+  return [...staticRoutes, ...guideRoutes, ...dynamicRoutes];
 }
