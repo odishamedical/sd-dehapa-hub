@@ -131,20 +131,38 @@ function parseChapterBlocks(blocks: Block[]): ParsedSections {
   return { mainBlocks, mythsFacts, redFlags, faqs, doctorChecklist };
 }
 
-const BOOK_DEPT: Record<string, { href: string; label: string; authorId?: string }> = {
+const BOOK_DEPT: Record<
+  string,
+  {
+    href: string;
+    label: string;
+    front: string;
+    authorPhoto?: string;
+    authorRole?: string;
+    authorId?: string;
+  }
+> = {
   "pregnancy-and-motherhood": {
     href: "/v3/departments/obstetrics-gynaecology",
     label: "Obs & Gynae Specialists",
+    front: "/kishori/Pregnancy_and_Motherhood_Front_Cover_300DPI_420.jpg",
+    authorPhoto: "/kishori/Dr._Pyarilal_Tripathy_380.jpg",
+    authorRole: "Chief Fertility Expert • MBBS, MD (O&G)",
     authorId: "dr-pyarilal-tripathy",
   },
   "the-complete-fertility-guide": {
     href: "/v3/departments/ivf-fertility",
     label: "IVF & Fertility Specialists",
+    front: "/kishori/The_Complete_Fertility_Guide_Front_Cover_300DPI_420.jpg",
+    authorPhoto: "/kishori/Dr._Pyarilal_Tripathy_380.jpg",
+    authorRole: "Chief Fertility Expert • MBBS, MD (O&G)",
     authorId: "dr-pyarilal-tripathy",
   },
   "beyond-the-leaf": {
     href: "/v3/departments/community-medicine",
     label: "Preventive Health",
+    front: "/v3/books/beyond_leaf_front.jpg",
+    authorRole: "Botanical & Wellness Author",
   },
 };
 
@@ -215,24 +233,83 @@ export default function V3GuideChapterReaderPage({
       />
 
       <main className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-        {/* Chapter Header Card */}
+        {/* Chapter Header Card: Left Cover (B) + Center Chapter/Book + Right Author Prestige (A) */}
         <section
-          style={{ background: "linear-gradient(115deg, #FFFFFF 0%, #EAF5FF 60%, #D9F1F3 100%)" }}
-          className="border border-[#C9E2F5] rounded-[16px] p-5 sm:p-7 shadow-[0_4px_14px_rgba(9,43,76,0.07)]"
+          style={{ background: "linear-gradient(115deg, #FFFFFF 0%, #EAF5FF 55%, #D9F1F3 100%)" }}
+          className="border border-[#C9E2F5] rounded-[16px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-            <span className="inline-flex items-center gap-1.5 bg-white text-[#0878D1] border border-[#CFE4F5] text-xs font-black px-3 py-1 rounded-full">
-              <BookOpen className="w-3.5 h-3.5" /> {book.title} &bull; Chapter {chapterIndex + 1} of {book.chapters.length}
-            </span>
-            <Link href={`/v3/guides/${book.slug}`} className="text-xs font-bold text-[#0878D1] hover:underline">
-              All Chapters &rarr;
-            </Link>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#092B4C] leading-tight">
-            {chapter.title}
-          </h1>
-          <div className="mt-2 text-sm font-extrabold text-[#0878D1]">
-            By {book.author}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            {/* B: Left Book Front Cover + Center Title & Book Name */}
+            <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center min-w-0 flex-1">
+              {deptMeta?.front && (
+                <Link href={`/v3/guides/${book.slug}`} className="shrink-0 group">
+                  <img
+                    src={deptMeta.front}
+                    alt={`${book.title} Front Cover`}
+                    className="w-24 sm:w-28 h-36 sm:h-40 object-cover rounded-xl border border-[#C9E2F5] shadow-md group-hover:scale-[1.02] transition-transform"
+                  />
+                </Link>
+              )}
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  <span className="inline-flex items-center gap-1.5 bg-white text-[#0878D1] border border-[#CFE4F5] text-xs font-black px-3 py-1 rounded-full">
+                    <BookOpen className="w-3.5 h-3.5" /> Chapter {chapterIndex + 1} of {book.chapters.length}
+                  </span>
+                  <Link href={`/v3/guides/${book.slug}`} className="text-xs font-bold text-[#0878D1] hover:underline">
+                    All Chapters &rarr;
+                  </Link>
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-black text-[#092B4C] leading-tight">
+                  {chapter.title}
+                </h1>
+                <Link
+                  href={`/v3/guides/${book.slug}`}
+                  className="inline-block mt-2 text-sm sm:text-base font-extrabold text-[#0878D1] hover:underline"
+                >
+                  Book: {book.title}
+                </Link>
+                <div className="text-xs text-[#52677D] mt-1">
+                  ISBN: {book.isbn} &bull; Published by Shyam Dash Creation
+                </div>
+              </div>
+            </div>
+
+            {/* A: Right Author Prestige Card */}
+            <div className="bg-white/95 border border-[#CFE4F5] rounded-2xl p-3.5 shadow-xs flex items-center gap-3.5 w-full lg:w-[350px] shrink-0">
+              {deptMeta?.authorPhoto ? (
+                <img
+                  src={deptMeta.authorPhoto}
+                  alt={book.author}
+                  className="w-[76px] h-[94px] rounded-xl object-cover object-top border border-[#CFE4F5] shrink-0 bg-white"
+                />
+              ) : (
+                <div className="w-[76px] h-[94px] rounded-xl bg-[#092B4C] text-white font-black text-lg flex items-center justify-center shrink-0">
+                  {String(book.author || "AU").slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <span className="inline-block bg-[#EAF4FF] text-[#0878D1] text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
+                  Book Author
+                </span>
+                <div className="font-black text-[#092B4C] text-sm sm:text-base mt-1 leading-snug">
+                  {book.author}
+                </div>
+                {deptMeta?.authorRole && (
+                  <div className="text-xs text-[#52677D] mt-0.5 leading-snug">
+                    {deptMeta.authorRole}
+                  </div>
+                )}
+                {deptMeta?.authorId && (
+                  <Link
+                    href={`/v3/doctors/${deptMeta.authorId}`}
+                    className="inline-block text-xs font-bold text-[#0878D1] hover:underline mt-1.5"
+                  >
+                    View Doctor Profile &rarr;
+                  </Link>
+                )}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -453,7 +530,7 @@ export default function V3GuideChapterReaderPage({
               </div>
             </div>
 
-            {/* Switch to Other Books */}
+            {/* Switch to Other Books (Prestige Cards with Front Cover + Author + Details) */}
             <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-black text-[#092B4C]">Other Books in Library</h3>
@@ -461,19 +538,50 @@ export default function V3GuideChapterReaderPage({
                   All Books &rarr;
                 </Link>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {(guidesCatalog as any[])
                   .filter((b) => b.slug !== book.slug)
-                  .map((ob) => (
-                    <Link
-                      key={ob.slug}
-                      href={`/v3/guides/${ob.slug}`}
-                      className="flex items-center justify-between gap-2 bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#092B4C] transition"
-                    >
-                      <span className="truncate">{ob.title}</span>
-                      <span className="text-[#0878D1] shrink-0">&rarr;</span>
-                    </Link>
-                  ))}
+                  .map((ob) => {
+                    const obMeta = BOOK_DEPT[ob.slug];
+                    return (
+                      <Link
+                        key={ob.slug}
+                        href={`/v3/guides/${ob.slug}`}
+                        className="bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3 flex gap-3.5 items-start transition group"
+                      >
+                        {obMeta?.front ? (
+                          <img
+                            src={obMeta.front}
+                            alt={ob.title}
+                            className="w-20 h-28 object-cover rounded-lg border border-[#DCE7F0] shadow-sm shrink-0"
+                          />
+                        ) : (
+                          <div className="w-20 h-28 rounded-lg bg-[#092B4C] text-white text-[10px] font-black p-2 flex items-center justify-center text-center shrink-0">
+                            {ob.title}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="font-black text-[#092B4C] group-hover:text-[#0878D1] text-sm leading-snug">
+                            {ob.title}
+                          </div>
+                          <div className="text-xs font-extrabold text-[#0878D1] mt-1">
+                            By {ob.author}
+                          </div>
+                          {ob.subtitle && (
+                            <p className="text-[11px] text-[#52677D] mt-1 line-clamp-2 leading-snug">
+                              {ob.subtitle}
+                            </p>
+                          )}
+                          <div className="text-[11px] text-[#52677D] mt-1.5 font-semibold">
+                            {ob.chapters?.length || 0} Chapters &bull; ISBN {ob.isbn}
+                          </div>
+                          <span className="inline-block text-xs font-bold text-[#092B4C] group-hover:text-[#0878D1] mt-1.5">
+                            Read Book &rarr;
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
               </div>
             </div>
           </aside>

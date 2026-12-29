@@ -324,19 +324,50 @@ export default function V3GuideBookOverviewPage({
                   View All &rarr;
                 </Link>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {(guidesCatalog as any[])
                   .filter((b) => b.slug !== book.slug)
-                  .map((ob) => (
-                    <Link
-                      key={ob.slug}
-                      href={`/v3/guides/${ob.slug}`}
-                      className="flex items-center justify-between gap-2 bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#092B4C] transition"
-                    >
-                      <span className="truncate">{ob.title}</span>
-                      <span className="text-[#0878D1] shrink-0">&rarr;</span>
-                    </Link>
-                  ))}
+                  .map((ob) => {
+                    const obMeta = BOOK_META[ob.slug];
+                    return (
+                      <Link
+                        key={ob.slug}
+                        href={`/v3/guides/${ob.slug}`}
+                        className="bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3 flex gap-3.5 items-start transition group"
+                      >
+                        {obMeta?.front ? (
+                          <img
+                            src={obMeta.front}
+                            alt={ob.title}
+                            className="w-20 h-28 object-cover rounded-lg border border-[#DCE7F0] shadow-sm shrink-0"
+                          />
+                        ) : (
+                          <div className="w-20 h-28 rounded-lg bg-[#092B4C] text-white text-[10px] font-black p-2 flex items-center justify-center text-center shrink-0">
+                            {ob.title}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="font-black text-[#092B4C] group-hover:text-[#0878D1] text-sm leading-snug">
+                            {ob.title}
+                          </div>
+                          <div className="text-xs font-extrabold text-[#0878D1] mt-1">
+                            By {ob.author}
+                          </div>
+                          {ob.subtitle && (
+                            <p className="text-[11px] text-[#52677D] mt-1 line-clamp-2 leading-snug">
+                              {ob.subtitle}
+                            </p>
+                          )}
+                          <div className="text-[11px] text-[#52677D] mt-1.5 font-semibold">
+                            {ob.chapters?.length || 0} Chapters &bull; ISBN {ob.isbn}
+                          </div>
+                          <span className="inline-block text-xs font-bold text-[#092B4C] group-hover:text-[#0878D1] mt-1.5">
+                            Read Book &rarr;
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
               </div>
             </div>
           </aside>
