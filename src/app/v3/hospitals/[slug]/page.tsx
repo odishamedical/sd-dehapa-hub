@@ -228,7 +228,7 @@ function HospitalProfileInner({ slug }: { slug: string }) {
                       onClick={() => setActiveTab("departments")}
                       className="text-xs font-bold text-[#0878D1] hover:underline cursor-pointer"
                     >
-                      All {deptListWithCounts.length} Departments &rarr;
+                      All{" "}{deptListWithCounts.length}{" "}Departments &rarr;
                     </button>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -238,10 +238,10 @@ function HospitalProfileInner({ slug }: { slug: string }) {
                         href={`/v3/hospitals/${hospital.slug}/departments/${dept.slug}`}
                         className="bg-[#F3F8FC] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl overflow-hidden transition group text-center flex flex-col"
                       >
-                        <img src={dept.image} alt={dept.name} className="w-full h-24 object-cover group-hover:scale-105 transition-transform duration-300" />
-                        <div className="p-2.5 flex-1 flex flex-col items-center justify-center gap-1">
-                          <div className="font-bold text-[#092B4C] text-xs line-clamp-2">{dept.name}</div>
-                          <span className="bg-[#EAF4FF] text-[#0878D1] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                        <img src={dept.image} alt={dept.name} className="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <div className="p-3 flex-1 flex flex-col items-center justify-center gap-1.5">
+                          <div className="font-bold text-[#092B4C] text-[13px] leading-snug line-clamp-2">{dept.name}</div>
+                          <span className="bg-[#EAF4FF] text-[#0878D1] text-[11px] font-bold px-2.5 py-0.5 rounded-full">
                             {dept.count} Doctors
                           </span>
                         </div>
@@ -249,6 +249,28 @@ function HospitalProfileInner({ slug }: { slug: string }) {
                     ))}
                   </div>
                 </div>
+
+                {doctors.length > 0 && (
+                  <div className="pt-3 border-t border-[#EDF3F8]">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-base font-black text-[#092B4C]">
+                        Featured Doctors at {hospital.shortName}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("doctors")}
+                        className="text-xs font-bold text-[#0878D1] hover:underline cursor-pointer"
+                      >
+                        View All{" "}{doctors.length}{" "}Doctors &rarr;
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {doctors.slice(0, 4).map((docItem) => (
+                        <V3DoctorCard key={docItem.id} docItem={docItem} />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </section>
             )}
 

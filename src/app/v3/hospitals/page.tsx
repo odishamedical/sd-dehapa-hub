@@ -277,7 +277,7 @@ function HospitalsDirectoryInner() {
                 </button>
                 <div>
                   <h2 className="text-base sm:text-lg font-black text-[#092B4C]">
-                    Explore {filtered.length} Partner Hospitals &amp; Medical Hubs
+                    Explore{" "}{filtered.length}{" "}Partner Hospitals &amp; Medical Hubs
                   </h2>
                   <p className="text-xs text-[#52677D] mt-0.5">
                     Select any hospital to view its departments and specialist doctors.
@@ -332,7 +332,7 @@ function HospitalsDirectoryInner() {
                       className="h-full bg-white border border-[#D6E7F3] rounded-[14px] overflow-hidden shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] hover:-translate-y-[2px] transition duration-200 flex flex-col justify-between"
                     >
                       <div>
-                        <div className="relative h-48 w-full bg-slate-100 overflow-hidden">
+                        <div className="relative aspect-video w-full bg-slate-100 overflow-hidden">
                           <img src={h.image} alt={h.name} className="w-full h-full object-cover" />
                           <span className="absolute top-3 left-3 bg-[#092B4C]/90 text-white text-xs font-bold px-3 py-1 rounded-full">
                             {h.type}
@@ -347,8 +347,13 @@ function HospitalsDirectoryInner() {
                             <MapPin className="w-4 h-4 text-[#00A99D] shrink-0 mt-0.5" />
                             <span>{h.address}</span>
                           </p>
+                          {h.description && (
+                            <p className="text-[13px] text-[#52677D] mt-2 leading-relaxed line-clamp-2">
+                              {h.description}
+                            </p>
+                          )}
 
-                          <div className="mt-3 flex flex-wrap gap-3 text-xs font-bold text-[#102A43]">
+                          <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold text-[#102A43]">
                             <span className="inline-flex items-center gap-1 bg-[#EDF6FF] border border-[#CFE4F5] px-2.5 py-1 rounded-lg">
                               <BedDouble className="w-3.5 h-3.5 text-[#0878D1]" /> {h.beds}
                             </span>
@@ -359,6 +364,14 @@ function HospitalsDirectoryInner() {
                               <Stethoscope className="w-3.5 h-3.5 text-[#0878D1]" />{" "}
                               {realDocCount > 0 ? `${realDocCount} Listed Doctors` : h.doctorCountLabel}
                             </span>
+                            {h.highlights?.slice(0, 2).map((tag: string) => (
+                              <span
+                                key={tag}
+                                className="inline-flex items-center gap-1 bg-[#F8FBFE] border border-[#D6E7F3] text-[#52677D] px-2.5 py-1 rounded-lg"
+                              >
+                                {tag}
+                              </span>
+                            ))}
                           </div>
                         </div>
                       </div>
@@ -382,6 +395,28 @@ function HospitalsDirectoryInner() {
                 })}
               </div>
             )}
+
+            {/* Institutional Onboarding Info Card */}
+            <div
+              style={{ background: "linear-gradient(110deg, #092B4C, #075A91)" }}
+              className="rounded-[14px] p-6 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-4"
+            >
+              <div>
+                <span className="inline-flex items-center gap-1 bg-amber-300/20 text-[#f6df8d] text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
+                  <Building2 className="w-3.5 h-3.5" /> Hospital Network Expansion
+                </span>
+                <h3 className="text-lg font-black text-white">Are You a Hospital Administrator?</h3>
+                <p className="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed max-w-xl">
+                  Review your hospital&apos;s DEHAPA listing or submit updated institutional departments, doctor rosters, and OPD details.
+                </p>
+              </div>
+              <Link
+                href="/portal/setup"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFC928] hover:bg-amber-300 text-[#092B4C] font-black text-sm px-5 py-3 rounded-[10px] shrink-0 transition"
+              >
+                Join DEHAPA as a Hospital &rarr;
+              </Link>
+            </div>
           </div>
         </div>
       </main>
