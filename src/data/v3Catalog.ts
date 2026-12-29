@@ -35,6 +35,7 @@ export interface V3Hospital {
   about: string;
   highlights: string[];
   leadership?: V3HospitalLeader[];
+  departments?: string[];
   legacyUrl?: string;
 }
 

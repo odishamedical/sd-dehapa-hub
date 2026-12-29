@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, Suspense } from "react";
+import React, { useEffect, useMemo, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -19,7 +19,8 @@ import {
   ArrowRight,
   Calendar,
 } from "lucide-react";
-import { V3_DEPARTMENTS, getHospitalBySlug, getDoctorsForHospital } from "@/data/v3Catalog";
+import { V3_DEPARTMENTS, V3Hospital, getHospitalBySlug, getDoctorsForHospital } from "@/data/v3Catalog";
+import { fetchLiveHospitalAndDoctors, mergeHospitalDoctors } from "@/lib/v3FirestoreHospital";
 import { PHASE1_BANNER_TEXT } from "@/lib/phaseFlags";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { V3DoctorCard } from "@/components/v3/V3DoctorCard";
@@ -33,18 +34,43 @@ function HospitalProfileInner({ slug }: { slug: string }) {
   const [selectedDeptFilter, setSelectedDeptFilter] = useState<string>("all");
   const [showAllLeaders, setShowAllLeaders] = useState(false);
 
-  const hospital = getHospitalBySlug(slug);
-  const doctors = useMemo(() => getDoctorsForHospital(slug), [slug]);
+  const staticHospital = getHospitalBySlug(slug);
+  const [liveHospital, setLiveHospital] = useState<V3Hospital | null>(null);
+  const [liveDoctors, setLiveDoctors] = useState<any[]>([]);
+  const [loadingLive, setLoadingLive] = useState(!staticHospital);
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveHospitalAndDoctors(slug, staticHospital?.name).then(({ liveHospital: lh, liveDoctors: ld }) => {
+      if (!active) return;
+      if (lh) setLiveHospital(lh);
+      if (ld.length > 0) setLiveDoctors(ld);
+      setLoadingLive(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [slug, staticHospital?.name]);
+
+  const hospital = staticHospital || liveHospital;
+  const doctors = useMemo(
+    () => mergeHospitalDoctors(getDoctorsForHospital(slug), liveDoctors),
+    [slug, liveDoctors]
+  );
 
   const deptListWithCounts = useMemo(() => {
+    const listedDepts = (hospital?.departments || []).map((x) => x.toLowerCase());
     return V3_DEPARTMENTS.map((dept) => {
       const count = doctors.filter((d) => {
         const sub = `${d.subCategory || ""} ${d.department || ""}`.toLowerCase();
         return dept.match.some((m) => sub.includes(m));
       }).length;
-      return { ...dept, count };
-    }).filter((d) => d.count > 0 || slug === "vimsar");
-  }, [doctors, slug]);
+      const isSelectedByHospital = listedDepts.some(
+        (ld) => ld === dept.slug || ld === dept.name.toLowerCase() || dept.match.some((m) => ld.includes(m))
+      );
+      return { ...dept, count, isSelectedByHospital };
+    }).filter((d) => d.count > 0 || d.isSelectedByHospital || slug === "vimsar");
+  }, [doctors, hospital?.departments, slug]);
 
   const filteredDepts = useMemo(() => {
     const q = deptQuery.trim().toLowerCase();
@@ -81,6 +107,18 @@ function HospitalProfileInner({ slug }: { slug: string }) {
 
     return { matchingDocs, groups };
   }, [doctors, doctorQuery]);
+
+  if (loadingLive && !hospital) {
+    return (
+      <div className="min-h-screen bg-[#F3F8FC]">
+        <V3SubNav active="hospitals" breadcrumbs={[{ label: "Hospitals", href: "/v3/hospitals" }, { label: "Loading..." }]} />
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+          <div className="bg-white border border-[#D6E7F3] rounded-[16px] p-8 animate-pulse h-48" />
+          <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-8 animate-pulse h-64" />
+        </div>
+      </div>
+    );
+  }
 
   if (!hospital) {
     return (
