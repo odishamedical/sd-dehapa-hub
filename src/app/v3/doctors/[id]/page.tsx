@@ -197,7 +197,7 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
   ];
 
   return (
-    <div className="min-h-screen bg-[#F4F9FD] text-[#102A43] pb-20 md:pb-12 overflow-x-hidden w-full">
+    <div className="min-h-screen bg-[#F3F8FC] text-[#102A43] pb-20 md:pb-12 overflow-x-hidden w-full">
       <V3SubNav
         active="doctors"
         breadcrumbs={[
@@ -208,10 +208,10 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
       />
 
       <main className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-        {/* 1. Profile Header Card (Soft Healthcare Gradient) */}
+        {/* 1. Profile Header Card */}
         <section
-          style={{ background: "linear-gradient(115deg, #FFFFFF 0%, #F0F8FF 65%, #E4F5F5 100%)" }}
-          className="border border-[#DCEAF5] rounded-2xl p-5 sm:p-7 shadow-[0_4px_16px_rgba(9,43,76,0.06)]"
+          style={{ background: "linear-gradient(115deg, #FFFFFF 0%, #EAF5FF 55%, #D9F1F3 100%)" }}
+          className="border border-[#C9E2F5] rounded-[16px] p-5 sm:p-7 shadow-[0_4px_14px_rgba(9,43,76,0.07)]"
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row gap-5 items-start min-w-0 w-full">
@@ -282,7 +282,7 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
             <div className="flex flex-col gap-2.5 w-full lg:w-72 shrink-0">
               <Link
                 href={`/contact?doctor=${encodeURIComponent(profile.name)}&id=${encodeURIComponent(profile.id)}`}
-                className="inline-flex items-center justify-center gap-2 bg-[#092B4C] hover:bg-[#0878D1] text-white font-bold text-sm px-5 py-3 rounded-xl shadow-sm transition"
+                className="inline-flex items-center justify-center gap-2 bg-[#092B4C] hover:bg-[#0878D1] text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
               >
                 <MessageSquare className="w-4 h-4" />
                 {PHASE2_BOOKING_ENABLED ? "Book OPD Appointment" : "Send Inquiry via DEHAPA"}
@@ -290,7 +290,7 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
               <a
                 href="#consult-panel"
                 onClick={() => setConsultTab("online")}
-                className="inline-flex items-center justify-center gap-2 bg-[#00A99D] hover:bg-teal-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-sm transition"
+                className="inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
               >
                 <Video className="w-4 h-4" />
                 {PHASE2_VIDEO_ENABLED ? "Consult Online (Video)" : "Online Consult (Phase 2)"}
@@ -299,10 +299,10 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
                 <button
                   type="button"
                   onClick={() => setSaved((s) => !s)}
-                  className={`inline-flex items-center justify-center gap-1.5 border text-xs font-bold py-2.5 px-2 rounded-xl transition cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 border text-xs font-bold py-2.5 px-2 rounded-[10px] transition cursor-pointer ${
                     saved
                       ? "bg-rose-50 border-rose-200 text-rose-600"
-                      : "bg-white hover:bg-slate-50 text-[#092B4C] border-[#DCE7F0]"
+                      : "bg-white hover:bg-slate-50 text-[#092B4C] border-[#D6E7F3]"
                   }`}
                 >
                   <Heart className={`w-3.5 h-3.5 ${saved ? "fill-rose-500 text-rose-500" : "text-[#0878D1]"}`} />
@@ -311,13 +311,13 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-[#092B4C] border border-[#DCE7F0] text-xs font-bold py-2.5 px-2 rounded-xl transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-[#092B4C] border border-[#D6E7F3] text-xs font-bold py-2.5 px-2 rounded-[10px] transition cursor-pointer"
                 >
                   <Share2 className="w-3.5 h-3.5 text-[#0878D1]" /> {copied ? "Copied" : "Share"}
                 </button>
                 <a
                   href="#opd"
-                  className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-[#092B4C] border border-[#DCE7F0] text-xs font-bold py-2.5 px-2 rounded-xl transition"
+                  className="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-[#092B4C] border border-[#D6E7F3] text-xs font-bold py-2.5 px-2 rounded-[10px] transition"
                 >
                   <Clock className="w-3.5 h-3.5 text-[#0878D1]" /> OPD
                 </a>
@@ -366,7 +366,7 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
           <div className="lg:col-span-8 space-y-6 min-w-0">
             {/* Tab 1: Overview */}
             {activeTab === "overview" && (
-              <section id="overview" className="bg-white border border-[#DCEAF5] rounded-2xl p-5 sm:p-6 shadow-[0_3px_10px_rgba(9,43,76,0.05)]">
+              <section id="overview" className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)]">
               <h2 className="text-lg font-black text-[#092B4C] flex items-center gap-2 mb-3">
                 <Info className="w-5 h-5 text-[#0878D1]" /> About {profile.name}
               </h2>
@@ -375,35 +375,35 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
               </p>
 
               {/* 4 Overview Info Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-5">
-                <div className="bg-[#F5FAFD] border border-[#DCE7F0] rounded-xl p-3 flex items-start gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-5">
+                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-3.5 flex items-start gap-2.5">
                   <Stethoscope className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-slate-500 uppercase">Specialty</div>
-                    <div className="text-xs font-bold text-[#092B4C] mt-0.5">{specialty}</div>
+                    <div className="text-[11px] font-bold text-[#52677D] uppercase">Specialty</div>
+                    <div className="text-xs font-bold text-[#102A43] mt-0.5">{specialty}</div>
                   </div>
                 </div>
-                <div className="bg-[#F5FAFD] border border-[#DCE7F0] rounded-xl p-3 flex items-start gap-2.5">
+                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-3.5 flex items-start gap-2.5">
                   <GraduationCap className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-slate-500 uppercase">Qualifications</div>
-                    <div className="text-xs font-bold text-[#092B4C] mt-0.5">
+                    <div className="text-[11px] font-bold text-[#52677D] uppercase">Qualifications</div>
+                    <div className="text-xs font-bold text-[#102A43] mt-0.5">
                       {profile.qualification || "Not yet provided"}
                     </div>
                   </div>
                 </div>
-                <div className="bg-[#F5FAFD] border border-[#DCE7F0] rounded-xl p-3 flex items-start gap-2.5">
+                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-3.5 flex items-start gap-2.5">
                   <Building2 className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-slate-500 uppercase">Primary Hospital</div>
-                    <div className="text-xs font-bold text-[#092B4C] mt-0.5">{primaryHospital}</div>
+                    <div className="text-[11px] font-bold text-[#52677D] uppercase">Primary Hospital</div>
+                    <div className="text-xs font-bold text-[#102A43] mt-0.5">{primaryHospital}</div>
                   </div>
                 </div>
-                <div className="bg-[#F5FAFD] border border-[#DCE7F0] rounded-xl p-3 flex items-start gap-2.5">
+                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-3.5 flex items-start gap-2.5">
                   <Video className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-slate-500 uppercase">Consultation Mode</div>
-                    <div className="text-xs font-bold text-[#092B4C] mt-0.5">
+                    <div className="text-[11px] font-bold text-[#52677D] uppercase">Consultation Mode</div>
+                    <div className="text-xs font-bold text-[#102A43] mt-0.5">
                       {PHASE2_VIDEO_ENABLED ? "In-Person OPD & Online" : "In-Person OPD (Online: Phase 2)"}
                     </div>
                   </div>
@@ -412,21 +412,21 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
 
               {/* Both Areas of Expertise & Key Information Always Visible */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
-                <div className="bg-[#F5FAFD] border border-[#DCE7F0] rounded-xl p-4">
+                <div className="bg-[#EAF8F5] border border-[#BCE8DF] rounded-[14px] p-4 sm:p-5">
                   <h3 className="text-sm font-black text-[#092B4C] flex items-center gap-2 mb-3">
-                    <Stethoscope className="w-4 h-4 text-[#0878D1]" /> Areas of Expertise
+                    <Stethoscope className="w-4 h-4 text-[#00A99D]" /> Areas of Expertise
                   </h3>
                   {expertiseItems.length > 0 ? (
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {expertiseItems.slice(0, 8).map((item) => (
-                        <li key={item} className="flex items-start gap-1.5 text-xs font-medium text-slate-700">
+                        <li key={item} className="flex items-start gap-1.5 text-xs font-medium text-[#102A43]">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#00A99D] shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-[#52677D] leading-relaxed">
                       Areas of expertise have not yet been provided.{" "}
                       {isUnclaimed && (
                         <Link href={`/claim?id=${encodeURIComponent(profile.id)}&type=doctor`} className="text-[#0878D1] font-bold hover:underline">
@@ -437,7 +437,7 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
                   )}
                 </div>
 
-                <div className="bg-[#F5FAFD] border border-[#DCE7F0] rounded-xl p-4">
+                <div className="bg-[#EEF3FF] border border-[#D4DFFC] rounded-[14px] p-4 sm:p-5">
                   <h3 className="text-sm font-black text-[#092B4C] flex items-center gap-2 mb-3">
                     <FileText className="w-4 h-4 text-[#0878D1]" /> Key Information
                   </h3>
@@ -737,7 +737,7 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
                   </div>
                   <Link
                     href={`/claim?id=${encodeURIComponent(profile.id)}&type=doctor`}
-                    className="inline-flex items-center justify-center gap-2 bg-[#facc15] hover:bg-amber-300 text-[#092B4C] font-black text-xs sm:text-sm px-5 py-3 rounded-xl shadow-md shrink-0 transition"
+                    className="inline-flex items-center justify-center gap-2 bg-[#FFC928] hover:bg-amber-300 text-[#092B4C] font-black text-xs sm:text-sm px-5 py-3 rounded-[10px] shadow-md shrink-0 transition"
                   >
                     Claim &amp; Verify My Profile <ArrowRight className="w-4 h-4" />
                   </Link>
@@ -760,17 +760,17 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
 
           {/* Right 32% Consultation & Phase 1/2 Panel */}
           <aside id="consult-panel" className="lg:col-span-4 space-y-5 lg:sticky lg:top-16">
-            <div id="opd" className="bg-white border border-[#DCE7F0] rounded-2xl p-5 shadow-[0_4px_16px_rgba(9,43,76,0.06)]">
+            <div id="opd" className="bg-white border border-[#CDE3F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)]">
               <h2 className="text-base font-black text-[#092B4C] flex items-center gap-2 mb-3">
                 <Calendar className="w-4 h-4 text-[#0878D1]" /> Consultation &amp; Availability
               </h2>
 
-              <div className="grid grid-cols-2 gap-1.5 bg-[#F5FAFD] p-1 rounded-xl border border-[#DCE7F0] mb-4">
+              <div className="grid grid-cols-2 gap-1.5 bg-[#F3F8FC] p-1 rounded-[10px] border border-[#DCEAF5] mb-4">
                 <button
                   type="button"
                   onClick={() => setConsultTab("opd")}
-                  className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    consultTab === "opd" ? "bg-[#092B4C] text-white" : "text-slate-600 hover:text-[#092B4C]"
+                  className={`py-2 rounded-[8px] text-xs font-bold transition cursor-pointer ${
+                    consultTab === "opd" ? "bg-[#092B4C] text-white" : "text-[#52677D] hover:text-[#092B4C]"
                   }`}
                 >
                   In-Person OPD
@@ -778,8 +778,8 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
                 <button
                   type="button"
                   onClick={() => setConsultTab("online")}
-                  className={`py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    consultTab === "online" ? "bg-[#00A99D] text-white" : "text-slate-600 hover:text-[#092B4C]"
+                  className={`py-2 rounded-[8px] text-xs font-bold transition cursor-pointer ${
+                    consultTab === "online" ? "bg-[#0878D1] text-white" : "text-[#52677D] hover:text-[#092B4C]"
                   }`}
                 >
                   Online Consult
@@ -789,18 +789,18 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
               {consultTab === "opd" ? (
                 <div className="space-y-3 text-xs">
                   <div>
-                    <div className="font-bold text-slate-500 uppercase text-[10px]">Primary Location</div>
+                    <div className="font-bold text-[#52677D] uppercase text-[10px]">Primary Location</div>
                     <div className="font-bold text-[#092B4C] text-sm mt-0.5">{primaryHospital}</div>
                   </div>
-                  <div>
-                    <div className="font-bold text-slate-500 uppercase text-[10px]">Published OPD Schedule</div>
-                    <div className="font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mt-1">
+                  <div className="bg-[#EAF8F2] border border-[#B8E8D0] rounded-[12px] p-3">
+                    <div className="font-bold text-[#52677D] uppercase text-[10px]">Published OPD Schedule</div>
+                    <div className="font-semibold text-emerald-900 mt-1">
                       {profile.opdTimings || "OPD schedule has not yet been provided"}
                     </div>
                   </div>
                   <Link
                     href={`/contact?doctor=${encodeURIComponent(profile.name)}&id=${encodeURIComponent(profile.id)}`}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-xs py-3 px-4 rounded-xl transition"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-xs py-3 px-4 rounded-[10px] transition"
                   >
                     <MessageSquare className="w-4 h-4" />
                     {PHASE2_BOOKING_ENABLED ? "Book OPD Appointment" : "Send Inquiry via DEHAPA"}
@@ -810,20 +810,20 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
                 <div className="space-y-3 text-xs">
                   <Link
                     href={`/contact?doctor=${encodeURIComponent(profile.name)}&mode=video`}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-[#00A99D] hover:bg-teal-700 text-white font-bold text-xs py-3 px-4 rounded-xl transition"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-xs py-3 px-4 rounded-[10px] transition"
                   >
                     <MessageSquare className="w-4 h-4" /> Send Inquiry via DEHAPA
                   </Link>
                 </div>
               )}
 
-              {/* Separate Soft-Lavender Online Consultation Card */}
-              <div className="mt-4 bg-[#F0F3FF] border border-indigo-200 rounded-xl p-3.5">
+              {/* Separate Soft-Lavender Phase 2 Consultation Card */}
+              <div className="mt-4 bg-[#F1EEFF] border border-[#DDD5FF] rounded-[12px] p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="font-black text-[#092B4C] text-xs flex items-center gap-1.5">
                     <Video className="w-4 h-4 text-indigo-600" /> Online Consultation
                   </div>
-                  <span className="bg-white text-indigo-700 border border-indigo-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  <span className="bg-white text-indigo-700 border border-[#DDD5FF] text-[10px] font-bold px-2 py-0.5 rounded-full">
                     Coming in Phase 2
                   </span>
                 </div>
@@ -833,11 +833,11 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
               </div>
             </div>
 
-            <div className="bg-[#eaf5ff] border border-[#D5E6F5] rounded-2xl p-4 text-xs text-[#092B4C]">
+            <div className="bg-[#FFF8E8] border border-[#F4DEAC] rounded-[14px] p-4 text-xs text-[#092B4C] shadow-[0_4px_14px_rgba(9,43,76,0.05)]">
               <div className="font-black flex items-center gap-1.5 mb-1">
-                <Info className="w-4 h-4 text-[#0878D1]" /> Phase 1 Directory Notice
+                <Info className="w-4 h-4 text-amber-600" /> Phase 1 Directory Notice
               </div>
-              <p className="text-slate-700 leading-relaxed">{PHASE1_BANNER_TEXT}</p>
+              <p className="text-[#52677D] leading-relaxed">{PHASE1_BANNER_TEXT}</p>
             </div>
           </aside>
         </div>
