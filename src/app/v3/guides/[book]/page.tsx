@@ -17,42 +17,6 @@ import guidesCatalog from "@/data/guides_catalog.json";
 import { V3_TIER1_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 
-const BOOK_META: Record<
-  string,
-  {
-    tag: string;
-    front: string;
-    back: string;
-    deptHref: string;
-    deptLabel: string;
-    authorId?: string;
-  }
-> = {
-  "pregnancy-and-motherhood": {
-    tag: "Maternity & Obstetrics",
-    front: "/kishori/Pregnancy_and_Motherhood_Front_Cover_300DPI_420.jpg",
-    back: "/kishori/Pregnancy_and_Motherhood_Back_Cover_300DPI_420.jpg",
-    deptHref: "/v3/departments/obstetrics-gynaecology",
-    deptLabel: "Obs & Gynae Specialists",
-    authorId: "dr-pyarilal-tripathy",
-  },
-  "the-complete-fertility-guide": {
-    tag: "Fertility & Reproductive",
-    front: "/kishori/The_Complete_Fertility_Guide_Front_Cover_300DPI_420.jpg",
-    back: "/kishori/The_Complete_Fertility_Guide_Back_Cover_300DPI_420.jpg",
-    deptHref: "/v3/departments/ivf-fertility",
-    deptLabel: "IVF & Fertility Specialists",
-    authorId: "dr-pyarilal-tripathy",
-  },
-  "beyond-the-leaf": {
-    tag: "Botanical & Wellness",
-    front: "/v3/books/beyond_leaf_front.jpg",
-    back: "/v3/books/beyond_leaf_back.jpg",
-    deptHref: "/v3/departments/community-medicine",
-    deptLabel: "Preventive Health",
-  },
-};
-
 export default function V3GuideBookOverviewPage({
   params,
 }: {
@@ -66,7 +30,10 @@ export default function V3GuideBookOverviewPage({
     () => (guidesCatalog as any[]).find((b) => b.slug === bookSlug),
     [bookSlug]
   );
-  const meta = BOOK_META[bookSlug];
+  const meta = useMemo(
+    () => V3_TIER1_BOOKS.find((b) => b.slug === bookSlug),
+    [bookSlug]
+  );
 
   const chapters = useMemo(() => {
     if (!book?.chapters) return [];

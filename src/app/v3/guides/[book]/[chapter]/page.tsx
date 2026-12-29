@@ -248,6 +248,10 @@ export default function V3GuideChapterReaderPage({
     () => (guidesCatalog as any[]).find((b) => b.slug === bookSlug),
     [bookSlug]
   );
+  const deptMeta = useMemo(
+    () => V3_TIER1_BOOKS.find((b) => b.slug === bookSlug),
+    [bookSlug]
+  );
 
   const chapterIndex = useMemo(() => {
     if (!book?.chapters) return -1;
@@ -290,8 +294,6 @@ export default function V3GuideChapterReaderPage({
       </div>
     );
   }
-
-  const deptMeta = BOOK_DEPT[book.slug];
 
   return (
     <div className="min-h-screen bg-[#F3F8FC] text-[#102A43] pb-20 md:pb-12 overflow-x-hidden w-full">
@@ -539,12 +541,12 @@ export default function V3GuideChapterReaderPage({
                     View Doctor Profile &rarr;
                   </Link>
                 )}
-                {deptMeta?.href && (
+                {deptMeta?.deptHref && (
                   <Link
-                    href={deptMeta.href}
+                    href={deptMeta.deptHref}
                     className="inline-flex items-center justify-center w-full bg-[#EAF4FF] hover:bg-sky-100 text-[#0878D1] border border-[#CFE4F5] text-xs font-bold py-2.5 rounded-[10px] transition"
                   >
-                    Browse {deptMeta.label} &rarr;
+                    Browse {deptMeta.deptLabel} &rarr;
                   </Link>
                 )}
               </div>
