@@ -31,6 +31,7 @@ function HospitalProfileInner({ slug }: { slug: string }) {
   const [deptQuery, setDeptQuery] = useState("");
   const [doctorQuery, setDoctorQuery] = useState("");
   const [selectedDeptFilter, setSelectedDeptFilter] = useState<string>("all");
+  const [showAllLeaders, setShowAllLeaders] = useState(false);
 
   const hospital = getHospitalBySlug(slug);
   const doctors = useMemo(() => getDoctorsForHospital(slug), [slug]);
@@ -260,43 +261,63 @@ function HospitalProfileInner({ slug }: { slug: string }) {
                     </h3>
                   </div>
                   {hospital.leadership && hospital.leadership.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                      {hospital.leadership.map((leader) => {
-                        const cardInner = (
-                          <div className="h-full bg-[#F8FBFE] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3.5 flex items-start gap-3 transition">
-                            {leader.photo ? (
-                              <img
-                                src={leader.photo}
-                                alt={leader.name}
-                                className="w-14 h-14 rounded-xl object-cover object-top border border-[#CFE4F5] shrink-0 bg-white"
-                              />
-                            ) : (
-                              <div className="w-14 h-14 rounded-xl bg-[#092B4C] text-white font-black text-sm flex items-center justify-center shrink-0">
-                                {leader.name.slice(0, 2).toUpperCase()}
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-[11px] font-bold px-2 py-0.5 rounded-full">
-                                {leader.role}
-                              </span>
-                              <div className="font-black text-[#092B4C] text-sm mt-1 leading-snug">
-                                {leader.name}
-                              </div>
-                              <div className="text-xs text-[#52677D] mt-0.5 leading-snug">
-                                {leader.creds}
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        {(showAllLeaders ? hospital.leadership : hospital.leadership.slice(0, 4)).map((leader) => {
+                          const cardInner = (
+                            <div className="h-full bg-[#F8FBFE] border border-[#D6E7F3] hover:border-[#0878D1] rounded-[14px] p-4 flex items-start gap-3.5 transition shadow-[0_2px_8px_rgba(9,43,76,0.04)]">
+                              {leader.photo ? (
+                                <img
+                                  src={leader.photo}
+                                  alt={leader.name}
+                                  className="w-[84px] h-[104px] rounded-xl object-cover object-top border border-[#CFE4F5] shrink-0 bg-white"
+                                />
+                              ) : (
+                                <div className="w-[84px] h-[104px] rounded-xl bg-[#092B4C] text-white font-black text-lg flex items-center justify-center shrink-0">
+                                  {leader.name.slice(0, 2).toUpperCase()}
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                                  {leader.role}
+                                </span>
+                                <div className="font-black text-[#092B4C] text-[15px] mt-1.5 leading-snug">
+                                  {leader.name}
+                                </div>
+                                <div className="text-xs text-[#52677D] mt-1 leading-relaxed">
+                                  {leader.creds}
+                                </div>
+                                {leader.doctorId && (
+                                  <span className="inline-block text-[11px] font-bold text-[#0878D1] mt-2">
+                                    View Profile &rarr;
+                                  </span>
+                                )}
                               </div>
                             </div>
-                          </div>
-                        );
+                          );
 
-                        return leader.doctorId ? (
-                          <Link key={leader.role + leader.name} href={`/v3/doctors/${leader.doctorId}`} className="block">
-                            {cardInner}
-                          </Link>
-                        ) : (
-                          <div key={leader.role + leader.name}>{cardInner}</div>
-                        );
-                      })}
+                          return leader.doctorId ? (
+                            <Link key={leader.role + leader.name} href={`/v3/doctors/${leader.doctorId}`} className="block">
+                              {cardInner}
+                            </Link>
+                          ) : (
+                            <div key={leader.role + leader.name}>{cardInner}</div>
+                          );
+                        })}
+                      </div>
+                      {hospital.leadership.length > 4 && (
+                        <div className="flex justify-center pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setShowAllLeaders((prev) => !prev)}
+                            className="inline-flex items-center gap-1.5 bg-[#EAF4FF] hover:bg-sky-100 text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer"
+                          >
+                            {showAllLeaders
+                              ? "Show Fewer Key Personnel"
+                              : `Show All ${hospital.leadership.length} Key Personnel`}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className="bg-[#FFF8E8] border border-[#F4DEAC] rounded-xl p-4 text-xs text-amber-900">
