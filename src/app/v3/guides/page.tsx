@@ -406,13 +406,15 @@ function GuidesLibraryInner() {
                 {filteredBooks.map((book) => (
                   <div
                     key={book.slug}
-                    className="h-full bg-white border border-[#D6E7F3] rounded-[14px] p-4 shadow-[0_4px_14px_rgba(9,43,76,0.07)] flex gap-4 items-stretch"
+                    className="h-full bg-white border border-[#D6E7F3] rounded-[14px] p-4 sm:p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] transition flex gap-4 sm:gap-5 items-stretch"
                   >
-                    {/* Front + Spine + Back Cover Showcase */}
-                    <div className="flex items-center gap-0.5 shrink-0 bg-slate-100 p-1.5 rounded-xl border border-[#DCE7F0] self-start">
-                      <img src={book.front} alt={`${book.title} Front`} className="w-16 sm:w-20 h-28 sm:h-32 object-cover rounded-l-md shadow-xs" />
-                      <div className="w-1.5 h-28 sm:h-32 bg-gradient-to-b from-[#092B4C] via-[#d4af37] to-[#092B4C] rounded-xs" />
-                      <img src={book.back} alt={`${book.title} Back`} className="w-16 sm:w-20 h-28 sm:h-32 object-cover rounded-r-md shadow-xs" />
+                    {/* Large Front Cover Only */}
+                    <div className="shrink-0 self-start">
+                      <img
+                        src={book.front}
+                        alt={`${book.title} Front Cover`}
+                        className="w-28 sm:w-36 h-44 sm:h-52 object-cover rounded-xl border border-[#DCE7F0] shadow-md"
+                      />
                     </div>
 
                     <div className="min-w-0 flex-1 flex flex-col justify-between">
@@ -420,10 +422,12 @@ function GuidesLibraryInner() {
                         <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
                           {book.tag}
                         </span>
-                        <h3 className="font-black text-[#092B4C] text-base mt-1.5 leading-snug">{book.title}</h3>
+                        <h3 className="font-black text-[#092B4C] text-base sm:text-lg mt-1.5 leading-snug">{book.title}</h3>
                         <p className="text-xs text-[#52677D] mt-1 line-clamp-2">{book.subtitle}</p>
-                        <div className="text-xs font-semibold text-[#102A43] mt-1.5">{book.author}</div>
-                        <div className="text-[11px] text-[#52677D] mt-0.5">
+                        <div className="text-sm sm:text-[15px] font-extrabold text-[#0878D1] mt-2">
+                          By {book.author}
+                        </div>
+                        <div className="text-xs text-[#52677D] mt-1">
                           ISBN: {book.isbn} &bull; <strong className="text-[#092B4C]">{book.mrp}</strong>
                         </div>
                       </div>
