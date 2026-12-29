@@ -11,7 +11,7 @@ export default function V2Breadcrumbs() {
   // If we are exactly on /v2, we don't necessarily need breadcrumbs, but the user wants them for SEO.
   // Let's show "Home > V2" on the V2 root, and expand it for subpages.
   
-  if (!pathname || pathname === '/') {
+  if (!pathname || pathname === '/' || pathname.startsWith('/v3')) {
     return null;
   }
 

@@ -36,7 +36,7 @@ export function V3SubNav({
   ] as const;
 
   return (
-    <div className="bg-[#092B4C] text-white border-b border-sky-900/60">
+    <div className="bg-[#092B4C] text-white border-b border-sky-900/60 mt-20 md:mt-24">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           {navItems.map((item) => {
