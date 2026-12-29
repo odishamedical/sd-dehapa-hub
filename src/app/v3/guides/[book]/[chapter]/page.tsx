@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import guidesCatalog from "@/data/guides_catalog.json";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
+import { CollapsibleAdSlot } from "@/components/v3/CollapsibleAdSlot";
 
 type Block = { type: string; text: string };
 
@@ -130,6 +131,75 @@ function parseChapterBlocks(blocks: Block[]): ParsedSections {
 
   return { mainBlocks, mythsFacts, redFlags, faqs, doctorChecklist };
 }
+
+const ALL_LIBRARY_BOOKS = [
+  {
+    slug: "pregnancy-and-motherhood",
+    title: "Pregnancy and Motherhood",
+    subtitle: "The Complete Indian Family Guide from Pre-Conception to Newborn Care",
+    author: "Dr. Pyarilal Tripathy",
+    isbn: "978-81-186300-3-6",
+    mrp: "₹700/-",
+    front: "/kishori/Pregnancy_and_Motherhood_Front_Cover_300DPI_420.jpg",
+    href: "/v3/guides/pregnancy-and-motherhood",
+    chaptersCount: 36,
+  },
+  {
+    slug: "the-complete-fertility-guide",
+    title: "The Complete Fertility Guide",
+    subtitle: "Science-Backed Answers on Ovulation, IVF, Male Factor & Hope",
+    author: "Dr. Pyarilal Tripathy",
+    isbn: "978-81-186300-2-9",
+    mrp: "₹700/-",
+    front: "/kishori/The_Complete_Fertility_Guide_Front_Cover_300DPI_420.jpg",
+    href: "/v3/guides/the-complete-fertility-guide",
+    chaptersCount: 34,
+  },
+  {
+    slug: "the-diabetes-lifestyle-blueprint",
+    title: "The Diabetes Lifestyle Blueprint",
+    subtitle: "Managing Blood Sugar, Indian Kitchen Nutrition & Long-Term Health",
+    author: "DehaPa Medical Series",
+    isbn: "978-81-182270-7-6",
+    mrp: "₹700/-",
+    front: "/v3/books/diabetes_blueprint_front.jpg",
+    href: "/v3/guides",
+    chaptersCount: 27,
+  },
+  {
+    slug: "defeating-diabetes",
+    title: "Defeating Diabetes",
+    subtitle: "Clinical Patient Guide to HbA1c, Medicines, Heart & Kidney Safety",
+    author: "DehaPa Medical Series",
+    isbn: "978-81-182270-8-3",
+    mrp: "₹700/-",
+    front: "/v3/books/defeating_diabetes_front.jpg",
+    href: "/v3/guides",
+    chaptersCount: 27,
+  },
+  {
+    slug: "the-complete-life-gita",
+    title: "The Complete Life Gita",
+    subtitle: "Mindset, Emotional Resilience & Clarity for Patients and Families",
+    author: "Shyam Sundar Dash",
+    isbn: "978-81-186300-1-2",
+    mrp: "₹700/-",
+    front: "/v3/books/life_gita_front.jpg",
+    href: "/v3/guides",
+    chaptersCount: 18,
+  },
+  {
+    slug: "beyond-the-leaf",
+    title: "Beyond the Leaf",
+    subtitle: "Botanical Science, Medicinal Plants & Holistic Wellness Careers",
+    author: "Dr. Anirudha Kumar Khillar",
+    isbn: "978-81-186300-0-5",
+    mrp: "₹700/-",
+    front: "/v3/books/beyond_leaf_front.jpg",
+    href: "/v3/guides/beyond-the-leaf",
+    chaptersCount: 1,
+  },
+];
 
 const BOOK_DEPT: Record<
   string,
@@ -426,34 +496,37 @@ export default function V3GuideChapterReaderPage({
             </article>
           </div>
 
-          {/* RIGHT SIDEBAR (B: Starts at Top with Large Author Prestige Card) */}
+          {/* RIGHT SIDEBAR (B: Author Portrait on Top + Details Below) */}
           <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-4">
             <div className="bg-white border border-[#CDE3F3] rounded-[16px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
-              <div className="flex items-start gap-4">
+              {/* Top Box: Large Centered Author Portrait */}
+              <div className="bg-[#F8FBFE] border border-[#DCEAF5] rounded-2xl p-4 flex justify-center">
                 {deptMeta?.authorPhoto ? (
                   <img
                     src={deptMeta.authorPhoto}
                     alt={book.author}
-                    className="w-[104px] h-[130px] rounded-xl object-cover object-top border border-[#CFE4F5] shrink-0 bg-white shadow-xs"
+                    className="w-44 h-56 rounded-xl object-cover object-top border border-[#CFE4F5] shadow-sm bg-white"
                   />
                 ) : (
-                  <div className="w-[104px] h-[130px] rounded-xl bg-[#092B4C] text-white font-black text-xl flex items-center justify-center shrink-0">
+                  <div className="w-44 h-56 rounded-xl bg-[#092B4C] text-white font-black text-3xl flex items-center justify-center">
                     {String(book.author || "AU").slice(0, 2).toUpperCase()}
                   </div>
                 )}
-                <div className="min-w-0 flex-1">
-                  <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                    Book Author
-                  </span>
-                  <h2 className="font-black text-[#092B4C] text-lg mt-1.5 leading-snug">
-                    {book.author}
-                  </h2>
-                  {deptMeta?.authorRole && (
-                    <p className="text-xs font-semibold text-[#52677D] mt-1 leading-relaxed">
-                      {deptMeta.authorRole}
-                    </p>
-                  )}
-                </div>
+              </div>
+
+              {/* Bottom Box: Full-Width Author Details & Actions */}
+              <div className="text-center space-y-1.5">
+                <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                  Book Author
+                </span>
+                <h2 className="font-black text-[#092B4C] text-xl leading-snug">
+                  {book.author}
+                </h2>
+                {deptMeta?.authorRole && (
+                  <p className="text-xs sm:text-sm font-semibold text-[#52677D] leading-relaxed">
+                    {deptMeta.authorRole}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2 pt-1">
@@ -517,58 +590,71 @@ export default function V3GuideChapterReaderPage({
               </div>
             </div>
 
-            {/* Switch to Other Books (Prestige Cards with Front Cover + Author + Details) */}
-            <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-3">
+            {/* All DEHAPA Books in Library (Large A | B Cards + Collapsible AdSense Slots) */}
+            <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black text-[#092B4C]">Other Books in Library</h3>
+                <h3 className="text-base font-black text-[#092B4C]">DEHAPA Medical Books</h3>
                 <Link href="/v3/guides" className="text-xs font-bold text-[#0878D1] hover:underline">
                   All Books &rarr;
                 </Link>
               </div>
-              <div className="space-y-3">
-                {(guidesCatalog as any[])
-                  .filter((b) => b.slug !== book.slug)
-                  .map((ob) => {
-                    const obMeta = BOOK_DEPT[ob.slug];
-                    return (
-                      <Link
-                        key={ob.slug}
-                        href={`/v3/guides/${ob.slug}`}
-                        className="bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3 flex gap-3.5 items-start transition group"
-                      >
-                        {obMeta?.front ? (
-                          <img
-                            src={obMeta.front}
-                            alt={ob.title}
-                            className="w-20 h-28 object-cover rounded-lg border border-[#DCE7F0] shadow-sm shrink-0"
-                          />
-                        ) : (
-                          <div className="w-20 h-28 rounded-lg bg-[#092B4C] text-white text-[10px] font-black p-2 flex items-center justify-center text-center shrink-0">
+              <div className="space-y-3.5">
+                {ALL_LIBRARY_BOOKS.filter((b) => b.slug !== book.slug).map((ob, idx) => (
+                  <React.Fragment key={ob.slug}>
+                    <div className="bg-[#F8FBFE] hover:bg-[#EAF4FF]/60 border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3.5 flex gap-3.5 items-stretch transition">
+                      {/* A: Large Book Front Cover */}
+                      <Link href={ob.href} className="shrink-0 self-start">
+                        <img
+                          src={ob.front}
+                          alt={ob.title}
+                          className="w-28 h-40 object-cover rounded-lg border border-[#DCE7F0] shadow-md"
+                        />
+                      </Link>
+                      {/* B: Book Information */}
+                      <div className="min-w-0 flex-1 flex flex-col justify-between">
+                        <div>
+                          <Link
+                            href={ob.href}
+                            className="font-black text-[#092B4C] hover:text-[#0878D1] text-sm leading-snug block"
+                          >
                             {ob.title}
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <div className="font-black text-[#092B4C] group-hover:text-[#0878D1] text-sm leading-snug">
-                            {ob.title}
-                          </div>
+                          </Link>
                           <div className="text-xs font-extrabold text-[#0878D1] mt-1">
                             By {ob.author}
                           </div>
-                          {ob.subtitle && (
-                            <p className="text-[11px] text-[#52677D] mt-1 line-clamp-2 leading-snug">
-                              {ob.subtitle}
-                            </p>
-                          )}
+                          <p className="text-[11px] text-[#52677D] mt-1 line-clamp-2 leading-snug">
+                            {ob.subtitle}
+                          </p>
                           <div className="text-[11px] text-[#52677D] mt-1.5 font-semibold">
-                            {ob.chapters?.length || 0} Chapters &bull; ISBN {ob.isbn}
+                            {ob.chaptersCount} Chapters &bull; {ob.mrp}
                           </div>
-                          <span className="inline-block text-xs font-bold text-[#092B4C] group-hover:text-[#0878D1] mt-1.5">
-                            Read Book &rarr;
-                          </span>
                         </div>
-                      </Link>
-                    );
-                  })}
+                        <div className="mt-2.5 flex gap-2">
+                          <Link
+                            href={ob.href}
+                            className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg transition"
+                          >
+                            Read Free &rarr;
+                          </Link>
+                          <Link
+                            href={`/contact?book=${encodeURIComponent(ob.title)}`}
+                            className="bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-[11px] font-bold py-1.5 px-2.5 rounded-lg transition"
+                          >
+                            Order
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Collapsible Ad / AdSense Slot between Book Cards */}
+                    {idx === 1 && (
+                      <CollapsibleAdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_CHAPTER_SLOT_1} />
+                    )}
+                    {idx === 3 && (
+                      <CollapsibleAdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_CHAPTER_SLOT_2} />
+                    )}
+                  </React.Fragment>
+                ))}
               </div>
             </div>
           </aside>
