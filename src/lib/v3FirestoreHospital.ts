@@ -123,3 +123,37 @@ export function mergeHospitalDoctors(staticDoctors: any[], liveDoctors: any[]): 
   liveDoctors.forEach((d) => byId.set(d.id, d));
   return Array.from(byId.values());
 }
+
+export async function fetchAllLiveDoctors(): Promise<any[]> {
+  try {
+    const { collection, getDocs, query: fsQuery } = await import("firebase/firestore");
+    const { db } = await import("@/lib/firebase");
+    const snap = await getDocs(fsQuery(collection(db, "directory")));
+    const liveDoctors: any[] = [];
+
+    snap.docs.forEach((d) => {
+      const data: any = d.data();
+      const cat = (data.category || "").toLowerCase();
+      const role = (data.role || "").toLowerCase();
+      const isLive =
+        data.isPublic !== false &&
+        data.isPublished !== false &&
+        data.adminLocked !== true;
+      if (!isLive) return;
+
+      const isDoc =
+        cat === "doctor" ||
+        role === "doctor" ||
+        cat === "specialist" ||
+        Boolean(data.qualification && (data.subCategory || data.department));
+
+      if (isDoc) {
+        liveDoctors.push({ ...data, id: d.id });
+      }
+    });
+
+    return liveDoctors;
+  } catch {
+    return [];
+  }
+}

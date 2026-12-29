@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, Suspense } from "react";
+import React, { useEffect, useMemo, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Search,
@@ -18,6 +18,7 @@ import { V3_DEPARTMENTS, V3_HOSPITALS } from "@/data/v3Catalog";
 import { getRealPhotoUrl } from "@/lib/avatar";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { V3DoctorCard } from "@/components/v3/V3DoctorCard";
+import { fetchAllLiveDoctors, mergeHospitalDoctors } from "@/lib/v3FirestoreHospital";
 
 const PAGE_SIZE = 12;
 
@@ -37,6 +38,7 @@ function DoctorsDirectoryInner() {
   const [sortBy, setSortBy] = useState<"photos" | "name">("photos");
   const [page, setPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [liveDoctors, setLiveDoctors] = useState<any[]>([]);
   const [openGroups, setOpenGroups] = useState({
     specialty: true,
     hospital: true,
@@ -44,27 +46,42 @@ function DoctorsDirectoryInner() {
     status: true,
   });
 
+  useEffect(() => {
+    let active = true;
+    fetchAllLiveDoctors().then((docs) => {
+      if (active && docs.length > 0) setLiveDoctors(docs);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const allDoctors = useMemo(
+    () => mergeHospitalDoctors(seedDoctors as any[], liveDoctors),
+    [liveDoctors]
+  );
+
   const deptCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     V3_DEPARTMENTS.slice(0, 12).forEach((dept) => {
-      counts[dept.name] = (seedDoctors as any[]).filter((d) => {
+      counts[dept.name] = allDoctors.filter((d) => {
         const sub = `${d.subCategory || ""} ${d.department || ""}`.toLowerCase();
         return dept.match.some((m) => sub.includes(m));
       }).length;
     });
     return counts;
-  }, []);
+  }, [allDoctors]);
 
   const districtOptions = useMemo(() => {
     const set = new Set<string>();
-    (seedDoctors as any[]).forEach((d) => {
+    allDoctors.forEach((d) => {
       if (d.city) {
         const parts = String(d.city).split(",").map((s) => s.trim()).filter(Boolean);
         parts.forEach((p) => set.add(p));
       }
     });
     return Array.from(set).slice(0, 6);
-  }, []);
+  }, [allDoctors]);
 
   const toggleItem = (setter: React.Dispatch<React.SetStateAction<string[]>>, val: string) => {
     setPage(1);
@@ -87,7 +104,7 @@ function DoctorsDirectoryInner() {
     const q = query.trim().toLowerCase();
     const c = cityFilter.trim().toLowerCase();
 
-    const list = (seedDoctors as any[]).filter((d) => {
+    const list = allDoctors.filter((d) => {
       if (q) {
         const hay = `${d.name} ${d.subCategory || ""} ${d.qualification || ""} ${d.designation || ""} ${d.city || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;

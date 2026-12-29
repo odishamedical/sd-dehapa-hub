@@ -9,6 +9,7 @@ export function V3DoctorCard({ docItem }: { docItem: any }) {
   const photo = getRealPhotoUrl(docItem.image || docItem.profileImage);
   const hospitalName =
     docItem.affiliations?.[0]?.entityName ||
+    docItem.clinicName ||
     (docItem.hospitalSlugs?.includes("vimsar")
       ? "VIMSAR, Burla"
       : docItem.hospitalSlugs?.includes("kishori-global")
