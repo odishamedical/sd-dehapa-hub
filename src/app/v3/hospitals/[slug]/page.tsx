@@ -29,6 +29,8 @@ function HospitalProfileInner({ slug }: { slug: string }) {
   const initialTab = searchParams.get("tab") === "departments" ? "departments" : "overview";
   const [activeTab, setActiveTab] = useState<"overview" | "departments" | "doctors" | "facilities" | "contact">(initialTab);
   const [deptQuery, setDeptQuery] = useState("");
+  const [doctorQuery, setDoctorQuery] = useState("");
+  const [selectedDeptFilter, setSelectedDeptFilter] = useState<string>("all");
 
   const hospital = getHospitalBySlug(slug);
   const doctors = useMemo(() => getDoctorsForHospital(slug), [slug]);
@@ -48,6 +50,36 @@ function HospitalProfileInner({ slug }: { slug: string }) {
     if (!q) return deptListWithCounts;
     return deptListWithCounts.filter((d) => d.name.toLowerCase().includes(q));
   }, [deptListWithCounts, deptQuery]);
+
+  const doctorsByDepartment = useMemo(() => {
+    const q = doctorQuery.trim().toLowerCase();
+    const matchingDocs = doctors.filter((d) => {
+      if (!q) return true;
+      const hay = `${d.name || ""} ${d.qualification || ""} ${d.designation || ""} ${d.subCategory || ""} ${d.department || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    const groups: { slug: string; name: string; docs: any[] }[] = [];
+    const assignedIds = new Set<string>();
+
+    for (const dept of V3_DEPARTMENTS) {
+      const deptDocs = matchingDocs.filter((d) => {
+        const sub = `${d.subCategory || ""} ${d.department || ""}`.toLowerCase();
+        return dept.match.some((m) => sub.includes(m));
+      });
+      if (deptDocs.length > 0) {
+        deptDocs.forEach((d) => assignedIds.add(d.id));
+        groups.push({ slug: dept.slug, name: dept.name, docs: deptDocs });
+      }
+    }
+
+    const otherDocs = matchingDocs.filter((d) => !assignedIds.has(d.id));
+    if (otherDocs.length > 0) {
+      groups.push({ slug: "other", name: "Other Specialists", docs: otherDocs });
+    }
+
+    return { matchingDocs, groups };
+  }, [doctors, doctorQuery]);
 
   if (!hospital) {
     return (
@@ -220,6 +252,59 @@ function HospitalProfileInner({ slug }: { slug: string }) {
                   </div>
                 </div>
 
+                {/* Institutional Leadership / Key Personnel */}
+                <div className="pt-2">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-base font-black text-[#092B4C] flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-[#0878D1]" /> Institutional Leadership &amp; Key Personnel
+                    </h3>
+                  </div>
+                  {hospital.leadership && hospital.leadership.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      {hospital.leadership.map((leader) => {
+                        const cardInner = (
+                          <div className="h-full bg-[#F8FBFE] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3.5 flex items-start gap-3 transition">
+                            {leader.photo ? (
+                              <img
+                                src={leader.photo}
+                                alt={leader.name}
+                                className="w-14 h-14 rounded-xl object-cover object-top border border-[#CFE4F5] shrink-0 bg-white"
+                              />
+                            ) : (
+                              <div className="w-14 h-14 rounded-xl bg-[#092B4C] text-white font-black text-sm flex items-center justify-center shrink-0">
+                                {leader.name.slice(0, 2).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-[11px] font-bold px-2 py-0.5 rounded-full">
+                                {leader.role}
+                              </span>
+                              <div className="font-black text-[#092B4C] text-sm mt-1 leading-snug">
+                                {leader.name}
+                              </div>
+                              <div className="text-xs text-[#52677D] mt-0.5 leading-snug">
+                                {leader.creds}
+                              </div>
+                            </div>
+                          </div>
+                        );
+
+                        return leader.doctorId ? (
+                          <Link key={leader.role + leader.name} href={`/v3/doctors/${leader.doctorId}`} className="block">
+                            {cardInner}
+                          </Link>
+                        ) : (
+                          <div key={leader.role + leader.name}>{cardInner}</div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="bg-[#FFF8E8] border border-[#F4DEAC] rounded-xl p-4 text-xs text-amber-900">
+                      Institutional leadership details have not yet been submitted. Hospital administrators can claim this profile to add key leadership.
+                    </div>
+                  )}
+                </div>
+
                 <div className="pt-2">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-base font-black text-[#092B4C]">Top Departments at {hospital.shortName}</h3>
@@ -320,20 +405,114 @@ function HospitalProfileInner({ slug }: { slug: string }) {
             )}
 
             {activeTab === "doctors" && (
-              <section className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
+              <section className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-xl font-black text-[#092B4C] flex items-center gap-2">
-                    <Stethoscope className="w-5 h-5 text-[#0878D1]" /> Doctors at {hospital.shortName} ({doctors.length})
-                  </h2>
+                  <div>
+                    <h2 className="text-xl font-black text-[#092B4C] flex items-center gap-2">
+                      <Stethoscope className="w-5 h-5 text-[#0878D1]" /> Doctors at {hospital.shortName} ({doctorsByDepartment.matchingDocs.length})
+                    </h2>
+                    <p className="text-xs text-[#52677D] mt-0.5">
+                      Browse department-wise or search by doctor name and qualification.
+                    </p>
+                  </div>
                   <Link href={`/v3/doctors?q=${encodeURIComponent(hospital.shortName)}`} className="text-xs font-bold text-[#0878D1] hover:underline">
                     Open in Doctors Directory &rarr;
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {doctors.slice(0, 12).map((docItem) => (
-                    <V3DoctorCard key={docItem.id} docItem={docItem} />
+
+                {/* Search + Department Filter Bar */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={doctorQuery}
+                      onChange={(e) => setDoctorQuery(e.target.value)}
+                      placeholder="Search doctor name, qualification, or specialty..."
+                      className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm border border-[#D6E7F3] rounded-xl focus:outline-none focus:border-[#0878D1]"
+                    />
+                  </div>
+                  <select
+                    value={selectedDeptFilter}
+                    onChange={(e) => setSelectedDeptFilter(e.target.value)}
+                    aria-label="Filter doctors by department"
+                    className="sm:w-64 px-3 py-2.5 text-xs sm:text-sm font-semibold text-[#092B4C] bg-[#F8FBFE] border border-[#D6E7F3] rounded-xl focus:outline-none focus:border-[#0878D1]"
+                  >
+                    <option value="all">All Departments ({doctorsByDepartment.matchingDocs.length})</option>
+                    {doctorsByDepartment.groups.map((g) => (
+                      <option key={g.slug} value={g.slug}>
+                        {g.name} ({g.docs.length})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Department Filter Pills */}
+                <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDeptFilter("all")}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition cursor-pointer ${
+                      selectedDeptFilter === "all"
+                        ? "bg-[#0878D1] text-white border-[#0878D1]"
+                        : "bg-[#F8FBFE] text-[#092B4C] border-[#D6E7F3] hover:border-[#0878D1]"
+                    }`}
+                  >
+                    All ({doctorsByDepartment.matchingDocs.length})
+                  </button>
+                  {doctorsByDepartment.groups.map((g) => (
+                    <button
+                      key={g.slug}
+                      type="button"
+                      onClick={() => setSelectedDeptFilter(g.slug)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition cursor-pointer ${
+                        selectedDeptFilter === g.slug
+                          ? "bg-[#0878D1] text-white border-[#0878D1]"
+                          : "bg-[#F8FBFE] text-[#092B4C] border-[#D6E7F3] hover:border-[#0878D1]"
+                      }`}
+                    >
+                      {g.name} ({g.docs.length})
+                    </button>
                   ))}
                 </div>
+
+                {/* Department-Wise Grouped Doctor Cards */}
+                {doctorsByDepartment.groups.length === 0 ? (
+                  <div className="bg-[#F8FBFE] border border-[#D6E7F3] rounded-xl p-8 text-center">
+                    <p className="text-sm font-bold text-[#092B4C]">No matching doctors found</p>
+                    <p className="text-xs text-[#52677D] mt-1">Try clearing your search or selecting All Departments.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {doctorsByDepartment.groups
+                      .filter((g) => selectedDeptFilter === "all" || g.slug === selectedDeptFilter)
+                      .map((g) => (
+                        <div key={g.slug} className="space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EDF3F8]">
+                            <div className="flex items-center gap-2">
+                              <h3 className="text-base font-black text-[#092B4C]">{g.name}</h3>
+                              <span className="bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-2.5 py-0.5 rounded-full">
+                                {g.docs.length} Doctors
+                              </span>
+                            </div>
+                            {g.slug !== "other" && (
+                              <Link
+                                href={`/v3/hospitals/${hospital.slug}/departments/${g.slug}`}
+                                className="text-xs font-bold text-[#0878D1] hover:underline"
+                              >
+                                Open Department Page &rarr;
+                              </Link>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {g.docs.map((docItem) => (
+                              <V3DoctorCard key={docItem.id} docItem={docItem} />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                )}
               </section>
             )}
 

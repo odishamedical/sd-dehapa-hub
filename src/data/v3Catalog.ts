@@ -11,6 +11,14 @@ export interface V3Department {
   match: string[];
 }
 
+export interface V3HospitalLeader {
+  role: string;
+  name: string;
+  creds: string;
+  photo?: string;
+  doctorId?: string;
+}
+
 export interface V3Hospital {
   slug: string;
   name: string;
@@ -26,6 +34,7 @@ export interface V3Hospital {
   doctorCountLabel: string;
   about: string;
   highlights: string[];
+  leadership?: V3HospitalLeader[];
   legacyUrl?: string;
 }
 
@@ -346,6 +355,27 @@ export const V3_HOSPITALS: V3Hospital[] = [
     doctorCountLabel: "195+ Doctors",
     about: "Western Odisha's premier Government Medical College & Tertiary Referral Hospital serving Sambalpur, Bargarh, Jharsuguda, Sundargarh, Bolangir, and neighboring districts.",
     highlights: ["Tertiary Care", "Trauma & Emergency", "Teaching Hospital", "BSKY / Ayushman"],
+    leadership: [
+      {
+        role: "Dean & Principal",
+        name: "Prof. (Dr.) Pradeep Kumar Mohanty",
+        creds: "MBBS, MD (General Medicine) • VIMSAR, Burla",
+        photo: "/vimsar/faculty_hd/dr_pradeep_kumar_mohanty.jpg",
+        doctorId: "dr-pradip-kumar-mohanty-dean-principal-vimsar",
+      },
+      {
+        role: "Director",
+        name: "Prof. (Dr.) Lal Mohan Nayak",
+        creds: "MBBS, MD (Obs & Gynaecology) • VIMSAR, Burla",
+        photo: "/vimsar/faculty_hd/dr_lal_mohan_nayak.jpg",
+      },
+      {
+        role: "Medical Superintendent",
+        name: "Prof. (Dr.) Dulal Kishun Soren",
+        creds: "MS, Hospital Administration • VIMSAR, Burla",
+        photo: "/vimsar/faculty_hd/dr_dulal_kishun_soren.jpg",
+      },
+    ],
     legacyUrl: "/vimsar",
   },
   {
@@ -363,6 +393,26 @@ export const V3_HOSPITALS: V3Hospital[] = [
     doctorCountLabel: "28+ Doctors",
     about: "Leading NABH-standard multispeciality hospital in Bargarh offering 24×7 ICU, Obstetrics & Gynaecology, IVF & Fertility, Orthopaedics, General Surgery, and Diagnostics.",
     highlights: ["24×7 ICU & Emergency", "IVF & Fertility", "Women & Child Care", "Advanced Surgery"],
+    leadership: [
+      {
+        role: "Chairman",
+        name: "Dr. Pyarilal Tripathy",
+        creds: "Chief Fertility Expert • MBBS, MD (O&G), VIMSAR Burla",
+        photo: "/kishori/Dr._Pyarilal_Tripathy_380.jpg",
+      },
+      {
+        role: "Medical Director",
+        name: "Dr. Nishant Debta",
+        creds: "Medicine Specialist • MBBS, MD (Medicine), IDF Diabetes",
+        photo: "/kishori/Dr._Nishant_Debta_380.jpg",
+      },
+      {
+        role: "Managing Director",
+        name: "Mr. Sai Sumiran Tripathy",
+        creds: "Managing Director, Kishori Global Hospital",
+        photo: "/kishori/Mr._Sai_Sumiran_Tripathy_380.jpg",
+      },
+    ],
     legacyUrl: "/kishori-global",
   },
 ];
