@@ -360,50 +360,50 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
           })}
         </div>
 
-        {/* 3. 68% / 32% Split Body (Single Selected Tab + Persistent Consultation Sidebar) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left 68% Active Tab Content */}
-          <div className="lg:col-span-8 space-y-6 min-w-0">
+        {/* 3. 65% / 35% Split Body (Single Selected Tab + Persistent Consultation Sidebar) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[65fr_35fr] gap-6 items-start">
+          {/* Left 65% Active Tab Content */}
+          <div className="space-y-6 min-w-0">
             {/* Tab 1: Overview */}
             {activeTab === "overview" && (
               <section id="overview" className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)]">
-              <h2 className="text-lg font-black text-[#092B4C] flex items-center gap-2 mb-3">
+              <h2 className="text-xl font-black text-[#092B4C] flex items-center gap-2 mb-3">
                 <Info className="w-5 h-5 text-[#0878D1]" /> About {profile.name}
               </h2>
-              <p className="text-sm text-slate-700 leading-relaxed">
+              <p className="text-[15px] text-[#102A43] leading-relaxed">
                 {profile.about || "Professional introduction has not yet been provided for this profile."}
               </p>
 
               {/* 4 Overview Info Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-5">
-                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-3.5 flex items-start gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 mt-5">
+                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-4 flex items-start gap-2.5 h-full">
                   <Stethoscope className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-[#52677D] uppercase">Specialty</div>
-                    <div className="text-xs font-bold text-[#102A43] mt-0.5">{specialty}</div>
+                    <div className="text-xs font-bold text-[#52677D] uppercase">Specialty</div>
+                    <div className="text-[13px] font-bold text-[#102A43] mt-1">{specialty}</div>
                   </div>
                 </div>
-                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-3.5 flex items-start gap-2.5">
+                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-4 flex items-start gap-2.5 h-full">
                   <GraduationCap className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-[#52677D] uppercase">Qualifications</div>
-                    <div className="text-xs font-bold text-[#102A43] mt-0.5">
+                    <div className="text-xs font-bold text-[#52677D] uppercase">Qualifications</div>
+                    <div className="text-[13px] font-bold text-[#102A43] mt-1">
                       {profile.qualification || "Not yet provided"}
                     </div>
                   </div>
                 </div>
-                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-3.5 flex items-start gap-2.5">
+                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-4 flex items-start gap-2.5 h-full">
                   <Building2 className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-[#52677D] uppercase">Primary Hospital</div>
-                    <div className="text-xs font-bold text-[#102A43] mt-0.5">{primaryHospital}</div>
+                    <div className="text-xs font-bold text-[#52677D] uppercase">Primary Hospital</div>
+                    <div className="text-[13px] font-bold text-[#102A43] mt-1">{primaryHospital}</div>
                   </div>
                 </div>
-                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-3.5 flex items-start gap-2.5">
+                <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-4 flex items-start gap-2.5 h-full">
                   <Video className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold text-[#52677D] uppercase">Consultation Mode</div>
-                    <div className="text-xs font-bold text-[#102A43] mt-0.5">
+                    <div className="text-xs font-bold text-[#52677D] uppercase">Consultation Mode</div>
+                    <div className="text-[13px] font-bold text-[#102A43] mt-1">
                       {PHASE2_VIDEO_ENABLED ? "In-Person OPD & Online" : "In-Person OPD (Online: Phase 2)"}
                     </div>
                   </div>
@@ -758,8 +758,8 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
             )}
           </div>
 
-          {/* Right 32% Consultation & Phase 1/2 Panel */}
-          <aside id="consult-panel" className="lg:col-span-4 space-y-5 lg:sticky lg:top-16">
+          {/* Right 35% Consultation & Phase 1/2 Panel */}
+          <aside id="consult-panel" className="space-y-5 lg:sticky lg:top-16 min-w-0">
             <div id="opd" className="bg-white border border-[#CDE3F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)]">
               <h2 className="text-base font-black text-[#092B4C] flex items-center gap-2 mb-3">
                 <Calendar className="w-4 h-4 text-[#0878D1]" /> Consultation &amp; Availability
