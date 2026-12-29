@@ -16,7 +16,7 @@ export function V3DoctorCard({ docItem }: { docItem: any }) {
       : docItem.city || "Odisha Healthcare Network");
 
   return (
-    <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-4 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] hover:-translate-y-[2px] transition duration-200 flex gap-4 items-stretch min-h-[190px]">
+    <div className="h-full bg-white border border-[#D6E7F3] rounded-[14px] p-4 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] hover:-translate-y-[2px] transition duration-200 flex gap-4 items-stretch min-h-[210px]">
       {/* Portrait (100x125px+) or Dark Initials */}
       <div className="w-[100px] min-h-[125px] sm:w-[110px] sm:min-h-[138px] rounded-xl overflow-hidden border border-[#D6E7F3] bg-[#092B4C] shrink-0 flex items-center justify-center self-start">
         {photo ? (
@@ -46,30 +46,30 @@ export function V3DoctorCard({ docItem }: { docItem: any }) {
               />
             )}
           </div>
-          <div className="text-[13px] font-medium text-[#102A43] mt-1 leading-snug">
+          <div className="text-[13.5px] sm:text-[14px] font-medium text-[#102A43] mt-1 leading-snug">
             {docItem.qualification || "Qualification not yet provided"}
           </div>
           {docItem.designation && (
-            <div className="text-xs font-semibold text-[#52677D] mt-0.5 leading-snug">
+            <div className="text-[13px] font-semibold text-[#52677D] mt-0.5 leading-snug">
               {docItem.designation}
             </div>
           )}
           <div className="mt-2">
-            <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-2.5 py-0.5 rounded-full">
+            <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-2.5 py-0.5 rounded-full leading-snug">
               {docItem.subCategory || docItem.department || "Specialist"}
             </span>
           </div>
-          <div className="text-[13px] font-semibold text-[#52677D] mt-2 flex items-start gap-1.5 leading-snug">
+          <div className="text-[13px] sm:text-[13.5px] font-semibold text-[#52677D] mt-2 flex items-start gap-1.5 leading-snug">
             <Building2 className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
             <span>{hospitalName}</span>
           </div>
-          <div className="inline-flex items-start gap-1.5 bg-[#EAF8F2] border border-[#B8E8D0] text-[#087A56] text-xs font-bold px-2.5 py-1 rounded-md mt-2 leading-snug">
+          <div className="inline-flex items-start gap-1.5 bg-[#EAF8F2] border border-[#B8E8D0] text-[#087A56] text-[12.5px] font-bold px-2.5 py-1 rounded-md mt-2 leading-snug">
             <Calendar className="w-3.5 h-3.5 shrink-0 mt-0.5" />
             <span>{docItem.opdTimings || "OPD schedule not yet provided"}</span>
           </div>
         </div>
 
-        <div className="mt-3.5">
+        <div className="mt-4 pt-1">
           <Link
             href={`/v3/doctors/${docItem.id}`}
             className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-sm font-bold py-2.5 px-4 rounded-[10px] transition"

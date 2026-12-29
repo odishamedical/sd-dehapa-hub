@@ -167,13 +167,13 @@ function DoctorsDirectoryInner() {
         {openGroups.specialty && (
           <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
             {V3_DEPARTMENTS.slice(0, 12).map((dept) => (
-              <label key={dept.slug} className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#102A43] cursor-pointer">
+              <label key={dept.slug} className="flex items-center justify-between gap-2 py-0.5 text-[13.5px] font-medium text-[#102A43] cursor-pointer">
                 <span className="flex items-center gap-2.5 min-w-0">
                   <input
                     type="checkbox"
                     checked={selectedDepts.includes(dept.name)}
                     onChange={() => toggleItem(setSelectedDepts, dept.name)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+                    className="w-4 h-4 rounded border-slate-300 text-[#0878D1] shrink-0"
                   />
                   <span className="truncate">{dept.name}</span>
                 </span>
@@ -197,12 +197,12 @@ function DoctorsDirectoryInner() {
         {openGroups.hospital && (
           <div className="space-y-2.5">
             {V3_HOSPITALS.map((h) => (
-              <label key={h.slug} className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
+              <label key={h.slug} className="flex items-center gap-2.5 py-0.5 text-[13.5px] font-medium text-[#102A43] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={selectedHospitals.includes(h.slug)}
                   onChange={() => toggleItem(setSelectedHospitals, h.slug)}
-                  className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+                  className="w-4 h-4 rounded border-slate-300 text-[#0878D1] shrink-0"
                 />
                 <span>{h.name}</span>
               </label>
@@ -224,12 +224,12 @@ function DoctorsDirectoryInner() {
         {openGroups.district && (
           <div className="space-y-2.5">
             {districtOptions.map((dist) => (
-              <label key={dist} className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
+              <label key={dist} className="flex items-center gap-2.5 py-0.5 text-[13.5px] font-medium text-[#102A43] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={selectedDistricts.includes(dist)}
                   onChange={() => toggleItem(setSelectedDistricts, dist)}
-                  className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+                  className="w-4 h-4 rounded border-slate-300 text-[#0878D1] shrink-0"
                 />
                 <span>{dist}</span>
               </label>
@@ -250,7 +250,7 @@ function DoctorsDirectoryInner() {
         </button>
         {openGroups.status && (
           <div className="space-y-2.5">
-            <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
+            <label className="flex items-center gap-2.5 py-0.5 text-[13.5px] font-medium text-[#102A43] cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyWithPhoto}
@@ -258,11 +258,11 @@ function DoctorsDirectoryInner() {
                   setPage(1);
                   setOnlyWithPhoto(e.target.checked);
                 }}
-                className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+                className="w-4 h-4 rounded border-slate-300 text-[#0878D1] shrink-0"
               />
               <span>Profiles with Photos</span>
             </label>
-            <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
+            <label className="flex items-center gap-2.5 py-0.5 text-[13.5px] font-medium text-[#102A43] cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyWithOpd}
@@ -270,11 +270,11 @@ function DoctorsDirectoryInner() {
                   setPage(1);
                   setOnlyWithOpd(e.target.checked);
                 }}
-                className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+                className="w-4 h-4 rounded border-slate-300 text-[#0878D1] shrink-0"
               />
               <span>Published OPD Schedule</span>
             </label>
-            <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
+            <label className="flex items-center gap-2.5 py-0.5 text-[13.5px] font-medium text-[#102A43] cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyVerified}
@@ -282,7 +282,7 @@ function DoctorsDirectoryInner() {
                   setPage(1);
                   setOnlyVerified(e.target.checked);
                 }}
-                className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+                className="w-4 h-4 rounded border-slate-300 text-[#0878D1] shrink-0"
               />
               <span>Verified by Doctor</span>
             </label>
@@ -403,9 +403,14 @@ function DoctorsDirectoryInner() {
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
                 </button>
-                <span className="text-base font-black text-[#092B4C]">
-                  {filtered.length} Doctors Found
-                </span>
+                <div>
+                  <h2 className="text-base sm:text-lg font-black text-[#092B4C]">
+                    Explore {filtered.length} Healthcare Professionals
+                  </h2>
+                  <p className="text-xs text-[#52677D] mt-0.5">
+                    Find doctors by specialty, hospital and location.
+                  </p>
+                </div>
               </div>
 
               <label className="flex items-center gap-2 text-xs font-semibold text-[#52677D]">
