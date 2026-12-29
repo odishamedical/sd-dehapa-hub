@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import guidesCatalog from "@/data/guides_catalog.json";
+import { V3_TIER1_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 
 const BOOK_META: Record<
@@ -325,49 +326,36 @@ export default function V3GuideBookOverviewPage({
                 </Link>
               </div>
               <div className="space-y-3">
-                {(guidesCatalog as any[])
-                  .filter((b) => b.slug !== book.slug)
-                  .map((ob) => {
-                    const obMeta = BOOK_META[ob.slug];
-                    return (
-                      <Link
-                        key={ob.slug}
-                        href={`/v3/guides/${ob.slug}`}
-                        className="bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3 flex gap-3.5 items-start transition group"
-                      >
-                        {obMeta?.front ? (
-                          <img
-                            src={obMeta.front}
-                            alt={ob.title}
-                            className="w-20 h-28 object-cover rounded-lg border border-[#DCE7F0] shadow-sm shrink-0"
-                          />
-                        ) : (
-                          <div className="w-20 h-28 rounded-lg bg-[#092B4C] text-white text-[10px] font-black p-2 flex items-center justify-center text-center shrink-0">
-                            {ob.title}
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <div className="font-black text-[#092B4C] group-hover:text-[#0878D1] text-sm leading-snug">
-                            {ob.title}
-                          </div>
-                          <div className="text-xs font-extrabold text-[#0878D1] mt-1">
-                            By {ob.author}
-                          </div>
-                          {ob.subtitle && (
-                            <p className="text-[11px] text-[#52677D] mt-1 line-clamp-2 leading-snug">
-                              {ob.subtitle}
-                            </p>
-                          )}
-                          <div className="text-[11px] text-[#52677D] mt-1.5 font-semibold">
-                            {ob.chapters?.length || 0} Chapters &bull; ISBN {ob.isbn}
-                          </div>
-                          <span className="inline-block text-xs font-bold text-[#092B4C] group-hover:text-[#0878D1] mt-1.5">
-                            Read Book &rarr;
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })}
+                {V3_TIER1_BOOKS.filter((b) => b.slug !== book.slug).map((ob) => (
+                  <Link
+                    key={ob.slug}
+                    href={ob.href}
+                    className="bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3 flex gap-3.5 items-start transition group"
+                  >
+                    <img
+                      src={ob.front}
+                      alt={ob.title}
+                      className="w-24 h-36 object-cover rounded-lg border border-[#DCE7F0] shadow-sm shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="font-black text-[#092B4C] group-hover:text-[#0878D1] text-sm leading-snug">
+                        {ob.title}
+                      </div>
+                      <div className="text-xs font-extrabold text-[#0878D1] mt-1">
+                        By {ob.author}
+                      </div>
+                      <p className="text-[11px] text-[#52677D] mt-1 line-clamp-2 leading-snug">
+                        {ob.subtitle}
+                      </p>
+                      <div className="text-[11px] text-[#52677D] mt-1.5 font-semibold">
+                        {ob.chaptersCount} Chapters &bull; ISBN {ob.isbn}
+                      </div>
+                      <span className="inline-block text-xs font-bold text-[#092B4C] group-hover:text-[#0878D1] mt-1.5">
+                        {ob.hasOnlineReader ? "Read Book →" : "Order / Inquire →"}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
           </aside>

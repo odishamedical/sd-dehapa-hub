@@ -16,6 +16,7 @@ import {
   FileText,
 } from "lucide-react";
 import guidesCatalog from "@/data/guides_catalog.json";
+import { V3_TIER1_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 
 interface LibraryBook {
@@ -157,6 +158,8 @@ const HEALTH_SUBJECTS = [
 const SUBJECT_TAGS = [
   "Maternity & Obstetrics",
   "Fertility & Reproductive",
+  "Cardiology & Heart",
+  "Neurology & Spine",
   "Diabetes & Metabolic",
   "Wisdom & Healing",
   "Botanical & Wellness",
@@ -181,13 +184,13 @@ function GuidesLibraryInner() {
 
   const filteredBooks = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return LIBRARY_BOOKS.filter((b) => {
+    return V3_TIER1_BOOKS.filter((b) => {
       if (q) {
         const hay = `${b.title} ${b.subtitle} ${b.tag} ${b.author} ${b.isbn}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       if (selectedTags.length > 0 && !selectedTags.includes(b.tag)) return false;
-      if (onlyFreeOnline && b.href === "/guides") return false;
+      if (onlyFreeOnline && !b.hasOnlineReader) return false;
       return true;
     });
   }, [query, selectedTags, onlyFreeOnline]);

@@ -16,6 +16,7 @@ import {
   PhoneCall,
 } from "lucide-react";
 import guidesCatalog from "@/data/guides_catalog.json";
+import { V3_TIER1_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { CollapsibleAdSlot } from "@/components/v3/CollapsibleAdSlot";
 
@@ -599,7 +600,7 @@ export default function V3GuideChapterReaderPage({
                 </Link>
               </div>
               <div className="space-y-3.5">
-                {ALL_LIBRARY_BOOKS.filter((b) => b.slug !== book.slug).map((ob, idx) => (
+                {V3_TIER1_BOOKS.filter((b) => b.slug !== book.slug).map((ob, idx) => (
                   <React.Fragment key={ob.slug}>
                     <div className="bg-[#F8FBFE] hover:bg-[#EAF4FF]/60 border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3.5 flex gap-3.5 items-stretch transition">
                       {/* A: Large Book Front Cover */}
@@ -634,7 +635,7 @@ export default function V3GuideChapterReaderPage({
                             href={ob.href}
                             className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg transition"
                           >
-                            Read Free &rarr;
+                            {ob.hasOnlineReader ? "Read Free →" : "Inquire →"}
                           </Link>
                           <Link
                             href={`/contact?book=${encodeURIComponent(ob.title)}`}
@@ -652,6 +653,9 @@ export default function V3GuideChapterReaderPage({
                     )}
                     {idx === 3 && (
                       <CollapsibleAdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_CHAPTER_SLOT_2} />
+                    )}
+                    {idx === 5 && (
+                      <CollapsibleAdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_CHAPTER_SLOT_3} />
                     )}
                   </React.Fragment>
                 ))}
