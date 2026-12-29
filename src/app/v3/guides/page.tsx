@@ -45,7 +45,7 @@ const LIBRARY_BOOKS: LibraryBook[] = [
     mrp: "₹700/-",
     front: "/kishori/Pregnancy_and_Motherhood_Front_Cover_300DPI_420.jpg",
     back: "/kishori/Pregnancy_and_Motherhood_Back_Cover_300DPI_420.jpg",
-    href: "/guides/pregnancy-and-motherhood",
+    href: "/v3/guides/pregnancy-and-motherhood",
     deptHref: "/v3/departments/obstetrics-gynaecology",
     deptLabel: "Obs & Gynae Doctors",
     chaptersCount: 36,
@@ -60,7 +60,7 @@ const LIBRARY_BOOKS: LibraryBook[] = [
     mrp: "₹700/-",
     front: "/kishori/The_Complete_Fertility_Guide_Front_Cover_300DPI_420.jpg",
     back: "/kishori/The_Complete_Fertility_Guide_Back_Cover_300DPI_420.jpg",
-    href: "/guides/the-complete-fertility-guide",
+    href: "/v3/guides/the-complete-fertility-guide",
     deptHref: "/v3/departments/ivf-fertility",
     deptLabel: "IVF & Fertility Doctors",
     chaptersCount: 34,
@@ -120,7 +120,7 @@ const LIBRARY_BOOKS: LibraryBook[] = [
     mrp: "₹700/-",
     front: "/v3/books/beyond_leaf_front.jpg",
     back: "/v3/books/beyond_leaf_back.jpg",
-    href: "/guides/beyond-the-leaf",
+    href: "/v3/guides/beyond-the-leaf",
     deptHref: "/v3/departments/community-medicine",
     deptLabel: "Preventive Health",
     chaptersCount: 1,
@@ -471,7 +471,7 @@ function GuidesLibraryInner() {
                 {featuredChapters.map((ch) => (
                   <Link
                     key={ch.bookSlug + ch.slug}
-                    href={`/guides/${ch.bookSlug}/${ch.slug}`}
+                    href={`/v3/guides/${ch.bookSlug}/${ch.slug}`}
                     className="bg-[#F8FBFE] hover:bg-[#EAF4FF] border border-[#D6E7F3] rounded-xl p-3.5 transition flex flex-col justify-between gap-1.5"
                   >
                     <span className="text-[10px] font-black uppercase tracking-wider text-[#00A99D]">{ch.bookTitle}</span>
