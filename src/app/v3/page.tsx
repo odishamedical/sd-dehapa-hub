@@ -130,9 +130,9 @@ const QUICK_NAV = [
   { label: "Doctors", href: "#featured-doctors" },
   { label: "Hospitals", href: "#explore-hospitals" },
   { label: "Departments", href: "#departments" },
-  { label: "Diagnostics", href: "/search/labs" },
+  { label: "Diagnostics", href: "/v3/diagnostics" },
   { label: "Online Consultation", href: "#consultations" },
-  { label: "Emergency", href: "/search/ambulances", isEmergency: true },
+  { label: "Emergency", href: "/v3/emergency", isEmergency: true },
   { label: "Dashboard", href: "/portal" },
 ];
 
@@ -347,7 +347,7 @@ export default function V3HomepagePreview() {
               </Link>
 
               <Link
-                href="/search/labs"
+                href="/v3/diagnostics"
                 className="bg-white/95 rounded-2xl p-3.5 shadow-sm border border-white hover:border-indigo-400 hover:shadow-md transition flex items-center gap-3"
               >
                 <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -677,14 +677,16 @@ export default function V3HomepagePreview() {
             </h2>
             <p className="text-sm text-slate-600 mt-1">Find specialists in leading medical specialties.</p>
           </div>
-          <SectionViewAllButton href="/vimsar#doctors" label="All 27+ Departments" />
+          <SectionViewAllButton href="/v3/departments" label="All 33+ Departments" />
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {BASE_DEPARTMENTS.map((dept) => (
+          {BASE_DEPARTMENTS.map((dept) => {
+            const deptSlug = dept.name.toLowerCase().replace(/&/g, "").replace(/\s+/g, "-").replace(/--+/g, "-");
+            return (
             <Link
               key={dept.name}
-              href={`/search/doctors?q=${encodeURIComponent(dept.name)}`}
+              href={`/v3/departments/${deptSlug}`}
               className="bg-white border border-[#DCE7F0] rounded-[14px] overflow-hidden shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] hover:border-[#0878D1] transition duration-200 group text-center flex flex-col"
             >
               <img src={dept.image} alt={dept.name} className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-300" />
@@ -697,7 +699,8 @@ export default function V3HomepagePreview() {
                 </span>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -758,7 +761,7 @@ export default function V3HomepagePreview() {
                 Find diagnostic centres, compare tests and book lab visits.
               </p>
               <Link
-                href="/search/labs"
+                href="/v3/diagnostics"
                 className="mt-4 inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition"
               >
                 Book a Test &rarr;
@@ -1000,7 +1003,7 @@ export default function V3HomepagePreview() {
         <Link href="/search/doctors?mode=instant" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-600">
           <Video className="w-4 h-4" /> Consult
         </Link>
-        <Link href="/search/ambulances" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-[#DC3545]">
+        <Link href="/v3/emergency" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-[#DC3545]">
           <Ambulance className="w-4 h-4" /> Emergency
         </Link>
         <Link href="/portal" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-600">
