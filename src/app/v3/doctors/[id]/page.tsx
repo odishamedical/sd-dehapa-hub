@@ -605,9 +605,9 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
                             )}
                           </div>
                         </div>
-                        {hospMeta?.legacyUrl ? (
+                        {hospMeta ? (
                           <Link
-                            href={hospMeta.legacyUrl}
+                            href={`/v3/hospitals/${hospMeta.slug}`}
                             className="inline-flex items-center justify-center gap-1 bg-white hover:bg-[#F0F8FF] text-[#0878D1] border border-[#DCEAF5] text-xs font-bold px-4 py-2 rounded-lg shrink-0 transition"
                           >
                             View Hospital &rarr;

@@ -571,13 +571,13 @@ export default function V3HomepagePreview() {
                 Leading hospitals in your region with multi-specialty care and experienced medical teams.
               </p>
             </div>
-            <SectionViewAllButton href="/search/hospitals" label="All Hospitals" />
+            <SectionViewAllButton href="/v3/hospitals" label="All Hospitals" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Equal Card 1: VIMSAR */}
             <Link
-              href="/vimsar"
+              href="/v3/hospitals/vimsar"
               className="bg-[#092B4C] text-white rounded-[14px] overflow-hidden shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.14)] hover:-translate-y-[3px] transition duration-200 flex flex-col justify-between group"
             >
               <img
@@ -607,7 +607,7 @@ export default function V3HomepagePreview() {
 
             {/* Equal Card 2: Kishori Global Hospital */}
             <Link
-              href="/kishori-global"
+              href="/v3/hospitals/kishori-global"
               className="bg-white border border-[#DCE7F0] rounded-[14px] overflow-hidden shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex flex-col justify-between group"
             >
               <img
@@ -637,7 +637,7 @@ export default function V3HomepagePreview() {
 
             {/* Equal Card 3: Regional Partner Hospitals */}
             <Link
-              href="/search/hospitals"
+              href="/v3/hospitals"
               className="bg-white border border-[#DCE7F0] rounded-[14px] overflow-hidden shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex flex-col justify-between group"
             >
               <img
