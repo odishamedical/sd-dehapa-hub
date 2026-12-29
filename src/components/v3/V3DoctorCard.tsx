@@ -16,14 +16,14 @@ export function V3DoctorCard({ docItem }: { docItem: any }) {
       : docItem.city || "Odisha Healthcare Network");
 
   return (
-    <div className="bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[2px] transition duration-200 flex gap-3.5 items-stretch overflow-hidden">
-      {/* Passport Portrait or Dark Initials */}
-      <div className="w-24 sm:w-28 h-36 sm:h-40 rounded-xl overflow-hidden border border-[#DCE7F0] bg-[#092B4C] shrink-0 flex items-center justify-center">
+    <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-4 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] hover:-translate-y-[2px] transition duration-200 flex gap-4 items-stretch min-h-[190px]">
+      {/* Portrait (100x125px+) or Dark Initials */}
+      <div className="w-[100px] min-h-[125px] sm:w-[110px] sm:min-h-[138px] rounded-xl overflow-hidden border border-[#D6E7F3] bg-[#092B4C] shrink-0 flex items-center justify-center self-start">
         {photo ? (
           <img
             src={photo}
             alt={docItem.name}
-            className="w-full h-full object-cover object-top"
+            className="w-full h-[125px] sm:h-[138px] object-cover object-top"
           />
         ) : (
           <span className="text-2xl font-black text-white tracking-wider">
@@ -32,45 +32,47 @@ export function V3DoctorCard({ docItem }: { docItem: any }) {
         )}
       </div>
 
-      {/* Details & Action */}
+      {/* Details & Action (Natural Wrapping, No Truncated Names/OPD) */}
       <div className="min-w-0 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-start justify-between gap-1.5">
-            <h3 className="font-black text-[#092B4C] text-base leading-snug line-clamp-2">
+            <h3 className="font-black text-[#092B4C] text-[16px] sm:text-[17px] leading-snug">
               {docItem.name}
             </h3>
             {docItem.verifiedByDoctor && (
               <CheckCircle2
-                className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5"
+                className="w-4 h-4 text-[#0878D1] shrink-0 mt-1"
                 aria-label="Verified Doctor"
               />
             )}
           </div>
-          <div className="text-xs text-slate-600 mt-1 line-clamp-1">
-            {docItem.qualification || "MBBS / MD"}
+          <div className="text-[13px] font-medium text-[#102A43] mt-1 leading-snug">
+            {docItem.qualification || "Qualification not yet provided"}
           </div>
           {docItem.designation && (
-            <div className="text-[11px] font-medium text-slate-500 line-clamp-1 mt-0.5">
+            <div className="text-xs font-semibold text-[#52677D] mt-0.5 leading-snug">
               {docItem.designation}
             </div>
           )}
-          <span className="inline-block bg-[#eaf5ff] text-[#0878D1] border border-[#D5E6F5] text-xs font-bold px-2.5 py-0.5 rounded-full mt-2 max-w-full truncate">
-            {docItem.subCategory || docItem.department || "Specialist"}
-          </span>
-          <div className="text-xs font-semibold text-slate-700 mt-2 flex items-center gap-1.5 truncate">
-            <Building2 className="w-3.5 h-3.5 text-[#0878D1] shrink-0" />
-            <span className="truncate">{hospitalName}</span>
+          <div className="mt-2">
+            <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-2.5 py-0.5 rounded-full">
+              {docItem.subCategory || docItem.department || "Specialist"}
+            </span>
           </div>
-          <div className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-md mt-2 max-w-full">
-            <Calendar className="w-3 h-3 shrink-0" />
-            <span className="truncate">{docItem.opdTimings || "OPD Schedule"}</span>
+          <div className="text-[13px] font-semibold text-[#52677D] mt-2 flex items-start gap-1.5 leading-snug">
+            <Building2 className="w-4 h-4 text-[#0878D1] shrink-0 mt-0.5" />
+            <span>{hospitalName}</span>
+          </div>
+          <div className="inline-flex items-start gap-1.5 bg-[#EAF8F2] border border-[#B8E8D0] text-[#087A56] text-xs font-bold px-2.5 py-1 rounded-md mt-2 leading-snug">
+            <Calendar className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <span>{docItem.opdTimings || "OPD schedule not yet provided"}</span>
           </div>
         </div>
 
-        <div className="mt-3">
+        <div className="mt-3.5">
           <Link
             href={`/v3/doctors/${docItem.id}`}
-            className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[10px] transition"
+            className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-sm font-bold py-2.5 px-4 rounded-[10px] transition"
           >
             View Profile &rarr;
           </Link>

@@ -10,6 +10,8 @@ import {
   Building2,
   CalendarCheck,
   X,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import seedDoctors from "@/data/seed_doctors.json";
 import { V3_DEPARTMENTS, V3_HOSPITALS } from "@/data/v3Catalog";
@@ -28,10 +30,19 @@ function DoctorsDirectoryInner() {
   const [cityFilter, setCityFilter] = useState(initialCity);
   const [selectedDepts, setSelectedDepts] = useState<string[]>([]);
   const [selectedHospitals, setSelectedHospitals] = useState<string[]>([]);
+  const [selectedDistricts, setSelectedDistricts] = useState<string[]>([]);
   const [onlyWithPhoto, setOnlyWithPhoto] = useState(false);
+  const [onlyWithOpd, setOnlyWithOpd] = useState(false);
+  const [onlyVerified, setOnlyVerified] = useState(false);
   const [sortBy, setSortBy] = useState<"photos" | "name">("photos");
   const [page, setPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState({
+    specialty: true,
+    hospital: true,
+    district: true,
+    status: true,
+  });
 
   const deptCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -44,18 +55,20 @@ function DoctorsDirectoryInner() {
     return counts;
   }, []);
 
-  const toggleDept = (name: string) => {
-    setPage(1);
-    setSelectedDepts((prev) =>
-      prev.includes(name) ? prev.filter((x) => x !== name) : [...prev, name]
-    );
-  };
+  const districtOptions = useMemo(() => {
+    const set = new Set<string>();
+    (seedDoctors as any[]).forEach((d) => {
+      if (d.city) {
+        const parts = String(d.city).split(",").map((s) => s.trim()).filter(Boolean);
+        parts.forEach((p) => set.add(p));
+      }
+    });
+    return Array.from(set).slice(0, 6);
+  }, []);
 
-  const toggleHospital = (slug: string) => {
+  const toggleItem = (setter: React.Dispatch<React.SetStateAction<string[]>>, val: string) => {
     setPage(1);
-    setSelectedHospitals((prev) =>
-      prev.includes(slug) ? prev.filter((x) => x !== slug) : [...prev, slug]
-    );
+    setter((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
   };
 
   const clearFilters = () => {
@@ -63,7 +76,10 @@ function DoctorsDirectoryInner() {
     setCityFilter("");
     setSelectedDepts([]);
     setSelectedHospitals([]);
+    setSelectedDistricts([]);
     setOnlyWithPhoto(false);
+    setOnlyWithOpd(false);
+    setOnlyVerified(false);
     setPage(1);
   };
 
@@ -92,9 +108,13 @@ function DoctorsDirectoryInner() {
         const slugs: string[] = Array.isArray(d.hospitalSlugs) ? d.hospitalSlugs : [];
         if (!selectedHospitals.some((s) => slugs.includes(s))) return false;
       }
-      if (onlyWithPhoto && !getRealPhotoUrl(d.image || d.profileImage)) {
-        return false;
+      if (selectedDistricts.length > 0) {
+        const loc = `${d.city || ""}`.toLowerCase();
+        if (!selectedDistricts.some((dist) => loc.includes(dist.toLowerCase()))) return false;
       }
+      if (onlyWithPhoto && !getRealPhotoUrl(d.image || d.profileImage)) return false;
+      if (onlyWithOpd && !d.opdTimings) return false;
+      if (onlyVerified && !d.verifiedByDoctor) return false;
       return true;
     });
 
@@ -107,13 +127,22 @@ function DoctorsDirectoryInner() {
       });
     }
     return [...list].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-  }, [query, cityFilter, selectedDepts, selectedHospitals, onlyWithPhoto, sortBy]);
+  }, [query, cityFilter, selectedDepts, selectedHospitals, selectedDistricts, onlyWithPhoto, onlyWithOpd, onlyVerified, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pagedDoctors = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
+  const hasActiveFilters =
+    Boolean(query.trim() || cityFilter.trim()) ||
+    selectedDepts.length > 0 ||
+    selectedHospitals.length > 0 ||
+    selectedDistricts.length > 0 ||
+    onlyWithPhoto ||
+    onlyWithOpd ||
+    onlyVerified;
+
   const FilterPanel = (
-    <div className="bg-white border border-[#DCE7F0] rounded-2xl p-5 shadow-[0_3px_10px_rgba(9,43,76,0.05)] space-y-5">
+    <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-5">
       <div className="flex items-center justify-between border-b border-slate-100 pb-3">
         <h2 className="font-black text-[#092B4C] text-base">Filter Doctors</h2>
         <button
@@ -125,66 +154,146 @@ function DoctorsDirectoryInner() {
         </button>
       </div>
 
+      {/* Collapsible: Specialty */}
       <div>
-        <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-2.5">
-          Specialty / Department
-        </h3>
-        <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-          {V3_DEPARTMENTS.slice(0, 12).map((dept) => (
-            <label key={dept.slug} className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-              <span className="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          onClick={() => setOpenGroups((g) => ({ ...g, specialty: !g.specialty }))}
+          className="w-full flex items-center justify-between text-xs font-black uppercase tracking-wider text-[#092B4C] mb-3 cursor-pointer"
+        >
+          <span>Specialty / Department</span>
+          {openGroups.specialty ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+        {openGroups.specialty && (
+          <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+            {V3_DEPARTMENTS.slice(0, 12).map((dept) => (
+              <label key={dept.slug} className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#102A43] cursor-pointer">
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={selectedDepts.includes(dept.name)}
+                    onChange={() => toggleItem(setSelectedDepts, dept.name)}
+                    className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+                  />
+                  <span className="truncate">{dept.name}</span>
+                </span>
+                <span className="text-xs text-[#52677D] shrink-0">({deptCounts[dept.name] || 0})</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Collapsible: Hospital */}
+      <div className="border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          onClick={() => setOpenGroups((g) => ({ ...g, hospital: !g.hospital }))}
+          className="w-full flex items-center justify-between text-xs font-black uppercase tracking-wider text-[#092B4C] mb-3 cursor-pointer"
+        >
+          <span>Hospital / Affiliation</span>
+          {openGroups.hospital ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+        {openGroups.hospital && (
+          <div className="space-y-2.5">
+            {V3_HOSPITALS.map((h) => (
+              <label key={h.slug} className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={selectedDepts.includes(dept.name)}
-                  onChange={() => toggleDept(dept.name)}
-                  className="rounded border-slate-300 text-[#0878D1]"
+                  checked={selectedHospitals.includes(h.slug)}
+                  onChange={() => toggleItem(setSelectedHospitals, h.slug)}
+                  className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
                 />
-                <span className="truncate">{dept.name}</span>
-              </span>
-              <span className="text-[11px] text-slate-400 shrink-0">({deptCounts[dept.name] || 0})</span>
-            </label>
-          ))}
-        </div>
+                <span>{h.name}</span>
+              </label>
+            ))}
+          </div>
+        )}
       </div>
 
+      {/* Collapsible: District / City */}
       <div className="border-t border-slate-100 pt-4">
-        <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-2.5">
-          Hospital / Affiliation
-        </h3>
-        <div className="space-y-2">
-          {V3_HOSPITALS.map((h) => (
-            <label key={h.slug} className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+        <button
+          type="button"
+          onClick={() => setOpenGroups((g) => ({ ...g, district: !g.district }))}
+          className="w-full flex items-center justify-between text-xs font-black uppercase tracking-wider text-[#092B4C] mb-3 cursor-pointer"
+        >
+          <span>City / District (Odisha)</span>
+          {openGroups.district ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+        {openGroups.district && (
+          <div className="space-y-2.5">
+            {districtOptions.map((dist) => (
+              <label key={dist} className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selectedDistricts.includes(dist)}
+                  onChange={() => toggleItem(setSelectedDistricts, dist)}
+                  className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+                />
+                <span>{dist}</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Collapsible: Profile & OPD */}
+      <div className="border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          onClick={() => setOpenGroups((g) => ({ ...g, status: !g.status }))}
+          className="w-full flex items-center justify-between text-xs font-black uppercase tracking-wider text-[#092B4C] mb-3 cursor-pointer"
+        >
+          <span>OPD &amp; Profile Status</span>
+          {openGroups.status ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+        {openGroups.status && (
+          <div className="space-y-2.5">
+            <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
               <input
                 type="checkbox"
-                checked={selectedHospitals.includes(h.slug)}
-                onChange={() => toggleHospital(h.slug)}
-                className="rounded border-slate-300 text-[#0878D1]"
+                checked={onlyWithPhoto}
+                onChange={(e) => {
+                  setPage(1);
+                  setOnlyWithPhoto(e.target.checked);
+                }}
+                className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
               />
-              <span className="truncate">{h.name}</span>
+              <span>Profiles with Photos</span>
             </label>
-          ))}
-        </div>
-      </div>
-
-      <div className="border-t border-slate-100 pt-4">
-        <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={onlyWithPhoto}
-            onChange={(e) => {
-              setPage(1);
-              setOnlyWithPhoto(e.target.checked);
-            }}
-            className="rounded border-slate-300 text-[#0878D1]"
-          />
-          <span>Profiles with Photos Only</span>
-        </label>
+            <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={onlyWithOpd}
+                onChange={(e) => {
+                  setPage(1);
+                  setOnlyWithOpd(e.target.checked);
+                }}
+                className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+              />
+              <span>Published OPD Schedule</span>
+            </label>
+            <label className="flex items-center gap-2.5 text-[13px] font-medium text-[#102A43] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={onlyVerified}
+                onChange={(e) => {
+                  setPage(1);
+                  setOnlyVerified(e.target.checked);
+                }}
+                className="w-4 h-4 rounded border-slate-300 text-[#0878D1]"
+              />
+              <span>Verified by Doctor</span>
+            </label>
+          </div>
+        )}
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F5FAFD] text-slate-900 pb-20 md:pb-12">
+    <div className="min-h-screen bg-[#F3F8FC] text-[#102A43] pb-20 md:pb-12 overflow-x-hidden w-full">
       <V3SubNav active="doctors" breadcrumbs={[{ label: "Doctors" }]} />
 
       {/* Sky-Blue Directory Hero */}
@@ -192,10 +301,10 @@ function DoctorsDirectoryInner() {
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-7">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-5">
-              <h1 className="text-3xl md:text-4xl font-black text-[#092B4C] leading-tight">
+              <h1 className="text-3xl md:text-5xl font-black text-[#092B4C] leading-tight">
                 <span className="text-[#0878D1]">Doctors</span> Directory
               </h1>
-              <p className="text-sm text-slate-700 mt-2 leading-relaxed">
+              <p className="text-sm md:text-[15px] text-[#52677D] mt-2.5 leading-relaxed">
                 Find and connect with doctors from medical colleges, multispecialty hospitals, and regional healthcare centres across Odisha.
               </p>
             </div>
@@ -213,29 +322,35 @@ function DoctorsDirectoryInner() {
                 <ShieldCheck className="w-5 h-5 text-[#00A99D] shrink-0" />
                 <div>
                   <div className="text-xs font-black text-[#092B4C]">Verified &amp; Institutional</div>
-                  <div className="text-[11px] text-slate-500">Medical college &amp; hospital listings</div>
+                  <div className="text-xs text-[#52677D]">Medical college &amp; hospital listings</div>
                 </div>
               </div>
               <div className="bg-white/95 rounded-xl px-3.5 py-2.5 border border-white shadow-xs flex items-center gap-2.5">
                 <CalendarCheck className="w-5 h-5 text-[#0878D1] shrink-0" />
                 <div>
                   <div className="text-xs font-black text-[#092B4C]">OPD &amp; Helpdesk</div>
-                  <div className="text-[11px] text-slate-500">Published OPD &amp; inquiry support</div>
+                  <div className="text-xs text-[#52677D]">Published OPD &amp; inquiry support</div>
                 </div>
               </div>
               <div className="bg-white/95 rounded-xl px-3.5 py-2.5 border border-white shadow-xs flex items-center gap-2.5">
                 <Building2 className="w-5 h-5 text-indigo-600 shrink-0" />
                 <div>
                   <div className="text-xs font-black text-[#092B4C]">Multi-Hospital Network</div>
-                  <div className="text-[11px] text-slate-500">227+ listed doctors across Odisha</div>
+                  <div className="text-xs text-[#52677D]">227+ listed doctors across Odisha</div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Unified Search Input */}
-          <div className="mt-4 bg-white border border-slate-200 rounded-2xl p-2 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-2">
-            <div className="md:col-span-7 relative flex items-center">
+          {/* Unified Search Input with Prominent Blue Search Button */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setPage(1);
+            }}
+            className="mt-4 bg-white border border-[#C9E2F5] rounded-2xl p-2 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-2"
+          >
+            <div className="md:col-span-6 relative flex items-center">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5" />
               <input
                 type="text"
@@ -245,10 +360,10 @@ function DoctorsDirectoryInner() {
                   setPage(1);
                 }}
                 placeholder="Search doctor by name, specialty, qualification..."
-                className="w-full pl-10 pr-3 py-2.5 text-sm rounded-xl focus:outline-none"
+                className="w-full pl-10 pr-3 py-2.5 text-sm text-[#102A43] rounded-xl focus:outline-none"
               />
             </div>
-            <div className="md:col-span-5 relative flex items-center border-t md:border-t-0 md:border-l border-slate-200">
+            <div className="md:col-span-4 relative flex items-center border-t md:border-t-0 md:border-l border-slate-200">
               <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5" />
               <input
                 type="text"
@@ -257,11 +372,17 @@ function DoctorsDirectoryInner() {
                   setCityFilter(e.target.value);
                   setPage(1);
                 }}
-                placeholder="City / District (e.g. Burla, Sambalpur, Bargarh)"
-                className="w-full pl-10 pr-3 py-2.5 text-sm rounded-xl focus:outline-none"
+                placeholder="City / District (e.g. Burla, Sambalpur)"
+                className="w-full pl-10 pr-3 py-2.5 text-sm text-[#102A43] rounded-xl focus:outline-none"
               />
             </div>
-          </div>
+            <button
+              type="submit"
+              className="md:col-span-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-sm py-2.5 px-5 rounded-xl transition cursor-pointer shadow-sm"
+            >
+              Search
+            </button>
+          </form>
         </div>
       </section>
 
@@ -272,27 +393,27 @@ function DoctorsDirectoryInner() {
           <aside className="hidden lg:block lg:col-span-3 sticky top-4">{FilterPanel}</aside>
 
           {/* Results Column */}
-          <div className="lg:col-span-9 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#DCE7F0] rounded-xl px-4 py-3">
+          <div className="lg:col-span-9 space-y-4 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#D6E7F3] rounded-[14px] px-4 py-3 shadow-[0_4px_14px_rgba(9,43,76,0.05)]">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="lg:hidden inline-flex items-center gap-1.5 bg-[#eaf5ff] text-[#0878D1] text-xs font-bold px-3 py-2 rounded-lg"
+                  className="lg:hidden inline-flex items-center gap-1.5 bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-3 py-2 rounded-lg"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
                 </button>
-                <span className="text-sm sm:text-base font-black text-[#092B4C]">
+                <span className="text-base font-black text-[#092B4C]">
                   {filtered.length} Doctors Found
                 </span>
               </div>
 
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[#52677D]">
                 <span>Sort By:</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as "photos" | "name")}
-                  className="border border-[#DCE7F0] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#092B4C] bg-white"
+                  className="border border-[#D6E7F3] rounded-lg px-3 py-1.5 text-xs font-bold text-[#092B4C] bg-white"
                 >
                   <option value="photos">Profiles with Photos First</option>
                   <option value="name">Name (A–Z)</option>
@@ -300,10 +421,56 @@ function DoctorsDirectoryInner() {
               </label>
             </div>
 
+            {/* Active Removable Filter Chips */}
+            {hasActiveFilters && (
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedDepts.map((dept) => (
+                  <button
+                    key={dept}
+                    type="button"
+                    onClick={() => toggleItem(setSelectedDepts, dept)}
+                    className="inline-flex items-center gap-1 bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-3 py-1 rounded-full cursor-pointer"
+                  >
+                    {dept} <X className="w-3.5 h-3.5" />
+                  </button>
+                ))}
+                {selectedHospitals.map((slug) => {
+                  const hName = V3_HOSPITALS.find((h) => h.slug === slug)?.name || slug;
+                  return (
+                    <button
+                      key={slug}
+                      type="button"
+                      onClick={() => toggleItem(setSelectedHospitals, slug)}
+                      className="inline-flex items-center gap-1 bg-[#EAF8F5] text-[#00A99D] border border-[#BCE8DF] text-xs font-bold px-3 py-1 rounded-full cursor-pointer"
+                    >
+                      {hName} <X className="w-3.5 h-3.5" />
+                    </button>
+                  );
+                })}
+                {selectedDistricts.map((dist) => (
+                  <button
+                    key={dist}
+                    type="button"
+                    onClick={() => toggleItem(setSelectedDistricts, dist)}
+                    className="inline-flex items-center gap-1 bg-[#EEF3FF] text-[#092B4C] border border-[#D4DFFC] text-xs font-bold px-3 py-1 rounded-full cursor-pointer"
+                  >
+                    {dist} <X className="w-3.5 h-3.5" />
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-xs font-bold text-[#0878D1] hover:underline px-2 cursor-pointer"
+                >
+                  Clear All
+                </button>
+              </div>
+            )}
+
             {pagedDoctors.length === 0 ? (
-              <div className="bg-white border border-[#DCE7F0] rounded-2xl p-10 text-center">
+              <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-10 text-center shadow-[0_4px_14px_rgba(9,43,76,0.05)]">
                 <p className="text-base font-bold text-[#092B4C]">No matching doctors found</p>
-                <p className="text-xs text-slate-500 mt-1">Try clearing filters or searching another specialty.</p>
+                <p className="text-xs text-[#52677D] mt-1">Try clearing filters or searching another specialty.</p>
                 <button
                   type="button"
                   onClick={clearFilters}
@@ -313,7 +480,8 @@ function DoctorsDirectoryInner() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              /* 2 wider cards per row on desktop (1 per row on mobile) so names, qualifications & OPD never truncate */
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
                 {pagedDoctors.map((docItem) => (
                   <V3DoctorCard key={docItem.id} docItem={docItem} />
                 ))}
@@ -327,18 +495,18 @@ function DoctorsDirectoryInner() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-3.5 py-2 rounded-lg border border-[#DCE7F0] bg-white text-xs font-bold text-[#092B4C] disabled:opacity-40 cursor-pointer"
+                  className="px-4 py-2 rounded-[10px] border border-[#D6E7F3] bg-white text-xs font-bold text-[#092B4C] disabled:opacity-40 cursor-pointer"
                 >
                   &larr; Prev
                 </button>
-                <span className="text-xs font-bold text-slate-600 px-2">
+                <span className="text-xs font-bold text-[#52677D] px-2">
                   Page {page} of {totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-3.5 py-2 rounded-lg border border-[#DCE7F0] bg-white text-xs font-bold text-[#092B4C] disabled:opacity-40 cursor-pointer"
+                  className="px-4 py-2 rounded-[10px] border border-[#D6E7F3] bg-white text-xs font-bold text-[#092B4C] disabled:opacity-40 cursor-pointer"
                 >
                   Next &rarr;
                 </button>
@@ -351,7 +519,7 @@ function DoctorsDirectoryInner() {
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex justify-end lg:hidden">
-          <div className="w-full max-w-xs bg-[#F5FAFD] h-full overflow-y-auto p-4 space-y-4">
+          <div className="w-full max-w-xs bg-[#F3F8FC] h-full overflow-y-auto p-4 space-y-4">
             <div className="flex items-center justify-between">
               <span className="font-black text-[#092B4C]">Filters</span>
               <button
@@ -374,7 +542,7 @@ function DoctorsDirectoryInner() {
 
 export default function V3DoctorsDirectoryPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F5FAFD]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#F3F8FC]" />}>
       <DoctorsDirectoryInner />
     </Suspense>
   );
