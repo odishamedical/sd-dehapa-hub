@@ -372,9 +372,14 @@ function GuidesLibraryInner() {
             <h2 className="text-lg sm:text-xl font-black text-[#092B4C] flex items-center gap-2">
               <HeartPulse className="w-5 h-5 text-[#00A99D]" /> Browse by Health Subject
             </h2>
-            <Link href="/v3/departments" className="text-xs font-bold text-[#0878D1] hover:underline">
-              Explore All 33+ Specialties &rarr;
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/v3/conditions" className="text-xs font-bold text-[#00A99D] hover:underline">
+                Browse A–Z Condition Guides &rarr;
+              </Link>
+              <Link href="/v3/departments" className="text-xs font-bold text-[#0878D1] hover:underline">
+                Explore All 33+ Specialties &rarr;
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {HEALTH_SUBJECTS.map((subj) => (
