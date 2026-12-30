@@ -16,7 +16,7 @@ import {
   PhoneCall,
 } from "lucide-react";
 import guidesCatalog from "@/data/guides_catalog.json";
-import { V3_TIER1_BOOKS } from "@/data/v3Books";
+import { ALL_V3_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { CollapsibleAdSlot } from "@/components/v3/CollapsibleAdSlot";
 
@@ -249,7 +249,7 @@ export default function V3GuideChapterReaderPage({
     [bookSlug]
   );
   const deptMeta = useMemo(
-    () => V3_TIER1_BOOKS.find((b) => b.slug === bookSlug),
+    () => ALL_V3_BOOKS.find((b) => b.slug === bookSlug),
     [bookSlug]
   );
 
@@ -345,15 +345,50 @@ export default function V3GuideChapterReaderPage({
                     Book: {book.title}
                   </Link>
                   <div className="text-xs text-[#52677D] mt-1">
-                    ISBN: {book.isbn} &bull; Published by Shyam Dash Creation
+                    {book.isbn ? `ISBN: ${book.isbn} • ` : ""}Published by Shyam Dash Creation
                   </div>
                 </div>
               </div>
             </section>
 
+            {/* Mayo/Healthline "At a Glance" Summary + Sticky Section Jump Bar */}
+            <div className="bg-[#EDF6FF] border border-[#CFE4F5] rounded-[14px] p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-black uppercase tracking-wider text-[#0878D1]">
+                  At a Glance • Chapter Summary
+                </span>
+                <span className="text-xs font-bold text-[#092B4C] bg-white px-2.5 py-0.5 rounded-full border border-[#CFE4F5]">
+                  {deptMeta?.audience === "professional" ? "Clinical Reference" : deptMeta?.audience === "wellness" ? "Wellness & Mindset" : "Patient & Family Guide"}
+                </span>
+              </div>
+              {chapter.excerpt && (
+                <p className="text-sm text-[#102A43] leading-relaxed font-medium">{chapter.excerpt}</p>
+              )}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <a href="#chapter-overview" className="text-xs font-bold bg-white hover:bg-sky-50 text-[#092B4C] border border-[#CFE4F5] px-3 py-1.5 rounded-lg transition">
+                  Overview
+                </a>
+                {parsed.mythsFacts.length > 0 && (
+                  <a href="#myth-fact" className="text-xs font-bold bg-white hover:bg-sky-50 text-[#092B4C] border border-[#CFE4F5] px-3 py-1.5 rounded-lg transition">
+                    Myth vs. Fact
+                  </a>
+                )}
+                {parsed.redFlags.length > 0 && (
+                  <a href="#red-flags" className="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg transition">
+                    Emergency Red Flags
+                  </a>
+                )}
+                {parsed.faqs.length > 0 && (
+                  <a href="#chapter-faq" className="text-xs font-bold bg-white hover:bg-sky-50 text-[#092B4C] border border-[#CFE4F5] px-3 py-1.5 rounded-lg transition">
+                    FAQs ({parsed.faqs.length})
+                  </a>
+                )}
+              </div>
+            </div>
+
             <article className="space-y-6">
             {/* Main Editorial Narrative */}
-            <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-8 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-6">
+            <div id="chapter-overview" className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-8 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-6">
               {parsed.mainBlocks.map((grp, gi) => (
                 <div
                   key={gi}
@@ -387,7 +422,7 @@ export default function V3GuideChapterReaderPage({
 
             {/* Myth vs. Fact Cards */}
             {parsed.mythsFacts.length > 0 && (
-              <section className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
+              <section id="myth-fact" className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
                 <h2 className="text-lg sm:text-xl font-black text-[#092B4C]">Myth vs. Fact</h2>
                 <div className="space-y-3">
                   {parsed.mythsFacts.map((mf, i) => (
@@ -414,7 +449,7 @@ export default function V3GuideChapterReaderPage({
 
             {/* Red Flags Alert Card */}
             {parsed.redFlags.length > 0 && (
-              <section className="bg-[#FFF1F2] border-2 border-rose-200 rounded-[14px] p-5 sm:p-6 space-y-3">
+              <section id="red-flags" className="bg-[#FFF1F2] border-2 border-rose-200 rounded-[14px] p-5 sm:p-6 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-lg font-black text-rose-800 flex items-center gap-2">
                     <AlertTriangle className="w-5 h-5 text-rose-600" /> Emergency Red Flags
@@ -439,7 +474,7 @@ export default function V3GuideChapterReaderPage({
 
             {/* Formatted FAQ Cards */}
             {parsed.faqs.length > 0 && (
-              <section className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
+              <section id="chapter-faq" className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 sm:p-6 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-4">
                 <h2 className="text-lg sm:text-xl font-black text-[#092B4C] flex items-center gap-2">
                   <HelpCircle className="w-5 h-5 text-[#0878D1]" /> Frequently Asked Questions (FAQ)
                 </h2>

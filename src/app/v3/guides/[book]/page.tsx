@@ -14,7 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import guidesCatalog from "@/data/guides_catalog.json";
-import { V3_TIER1_BOOKS } from "@/data/v3Books";
+import { ALL_V3_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { CollapsibleAdSlot } from "@/components/v3/CollapsibleAdSlot";
 
@@ -32,7 +32,7 @@ export default function V3GuideBookOverviewPage({
     [bookSlug]
   );
   const meta = useMemo(
-    () => V3_TIER1_BOOKS.find((b) => b.slug === bookSlug),
+    () => ALL_V3_BOOKS.find((b) => b.slug === bookSlug),
     [bookSlug]
   );
 

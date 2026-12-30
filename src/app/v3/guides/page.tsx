@@ -16,7 +16,7 @@ import {
   FileText,
 } from "lucide-react";
 import guidesCatalog from "@/data/guides_catalog.json";
-import { V3_TIER1_BOOKS } from "@/data/v3Books";
+import { ALL_V3_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 
 interface LibraryBook {
@@ -161,6 +161,11 @@ const SUBJECT_TAGS = [
   "Cardiology & Heart",
   "Neurology & Spine",
   "Diabetes & Metabolic",
+  "General Surgery",
+  "Kidney & Renal",
+  "Oncology & Cancer",
+  "Eye Care",
+  "Clinical & Nursing",
   "Wisdom & Healing",
   "Botanical & Wellness",
 ];
@@ -168,6 +173,7 @@ const SUBJECT_TAGS = [
 function GuidesLibraryInner() {
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("q") || "");
+  const [audienceTab, setAudienceTab] = useState<"all" | "patient" | "professional" | "wellness">("all");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [onlyFreeOnline, setOnlyFreeOnline] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -178,13 +184,16 @@ function GuidesLibraryInner() {
 
   const clearFilters = () => {
     setQuery("");
+    setAudienceTab("all");
     setSelectedTags([]);
     setOnlyFreeOnline(false);
   };
 
   const filteredBooks = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return V3_TIER1_BOOKS.filter((b) => {
+    return ALL_V3_BOOKS.filter((b) => {
+      const aud = b.audience || "patient";
+      if (audienceTab !== "all" && aud !== audienceTab) return false;
       if (q) {
         const hay = `${b.title} ${b.subtitle} ${b.tag} ${b.author} ${b.isbn}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -193,7 +202,7 @@ function GuidesLibraryInner() {
       if (onlyFreeOnline && !b.hasOnlineReader) return false;
       return true;
     });
-  }, [query, selectedTags, onlyFreeOnline]);
+  }, [query, audienceTab, selectedTags, onlyFreeOnline]);
 
   const featuredChapters = useMemo(() => {
     const list: { bookSlug: string; bookTitle: string; slug: string; title: string; excerpt: string }[] = [];
@@ -377,23 +386,52 @@ function GuidesLibraryInner() {
           <aside className="hidden lg:block lg:col-span-3 sticky top-4">{FilterPanel}</aside>
 
           <div className="lg:col-span-9 space-y-6 min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#D6E7F3] rounded-[14px] px-4 py-3 shadow-[0_4px_14px_rgba(9,43,76,0.05)]">
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setMobileFiltersOpen(true)}
-                  className="lg:hidden inline-flex items-center gap-1.5 bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-3 py-2 rounded-lg"
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
-                </button>
-                <div>
-                  <h2 className="text-base sm:text-lg font-black text-[#092B4C]">
-                    Official ISBN Medical Books ({filteredBooks.length})
-                  </h2>
-                  <p className="text-xs text-[#52677D] mt-0.5">
-                    Read chapters free online or order printed paperback editions.
-                  </p>
+            <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-4 shadow-[0_4px_14px_rgba(9,43,76,0.05)] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setMobileFiltersOpen(true)}
+                    className="lg:hidden inline-flex items-center gap-1.5 bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-3 py-2 rounded-lg"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
+                  </button>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-black text-[#092B4C]">
+                      DEHAPA Digital Health &amp; Clinical Library ({filteredBooks.length})
+                    </h2>
+                    <p className="text-xs text-[#52677D] mt-0.5">
+                      Free patient survival guides, clinical handbooks for doctors &amp; nurses, and wellness books.
+                    </p>
+                  </div>
                 </div>
+              </div>
+
+              {/* Dual-Audience Tabs */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+                {[
+                  { id: "all", label: `All Guides (${ALL_V3_BOOKS.length})` },
+                  { id: "patient", label: `For Patients & Families (${ALL_V3_BOOKS.filter((b) => (b.audience || "patient") === "patient").length})` },
+                  { id: "professional", label: `For Doctors & Nurses (${ALL_V3_BOOKS.filter((b) => b.audience === "professional").length})` },
+                  { id: "wellness", label: `Wellness & Philosophy (${ALL_V3_BOOKS.filter((b) => b.audience === "wellness").length})` },
+                ].map((tab) => {
+                  const active = audienceTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setAudienceTab(tab.id as any)}
+                      style={active ? { background: "linear-gradient(135deg, #0878D1, #005BA8)" } : undefined}
+                      className={`px-3.5 py-2 rounded-[10px] text-xs font-bold whitespace-nowrap border transition cursor-pointer ${
+                        active
+                          ? "text-white border-transparent shadow-xs"
+                          : "bg-[#F4F9FD] text-[#092B4C] border-[#D6E7F3] hover:bg-sky-50"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
