@@ -15,7 +15,7 @@ import {
   AlertCircle,
   PhoneCall,
 } from "lucide-react";
-import { ALL_V3_BOOKS } from "@/data/v3Books";
+import { ALL_V3_BOOKS, V3_TIER1_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { CollapsibleAdSlot } from "@/components/v3/CollapsibleAdSlot";
 

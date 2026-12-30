@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import guidesCatalog from "@/data/guides_catalog.json";
-import { V3_TIER1_BOOKS } from "@/data/v3Books";
+import { ALL_V3_BOOKS } from "@/data/v3Books";
 
 export async function generateMetadata({
   params,
@@ -9,7 +9,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { book: bookSlug } = await params;
   const book = (guidesCatalog as any[]).find((b) => b.slug === bookSlug);
-  const meta = V3_TIER1_BOOKS.find((b) => b.slug === bookSlug);
+  const meta = ALL_V3_BOOKS.find((b) => b.slug === bookSlug);
 
   if (!book) {
     return { title: "DEHAPA Health Library | Free Medical Guides" };
