@@ -107,9 +107,9 @@ export default function V2Header() {
             Find Care <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
           </button>
           <div className="absolute top-12 left-0 w-56 bg-white/95 backdrop-blur-xl border border-white/80 shadow-2xl rounded-2xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all transform origin-top group-hover:translate-y-0 translate-y-2">
-            <Link href="/search/doctors" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Doctors</Link>
-            <Link href="/search/hospitals" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Hospitals</Link>
-            <Link href="/search/labs" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Labs</Link>
+            <Link href="/v3/doctors" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Doctors</Link>
+            <Link href="/v3/hospitals" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Hospitals</Link>
+            <Link href="/v3/diagnostics" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Labs &amp; Diagnostics</Link>
             <Link href="/search/pharmacies" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600">Pharmacies</Link>
           </div>
         </div>
@@ -120,12 +120,12 @@ export default function V2Header() {
             Telehealth <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />
           </button>
           <div className="absolute top-12 left-0 w-60 bg-white/95 backdrop-blur-xl border border-white/80 shadow-2xl rounded-2xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all transform origin-top group-hover:translate-y-0 translate-y-2">
-            <Link href="/search/doctors?mode=instant" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Instant Video Call</Link>
-            <Link href="/search/doctors?mode=schedule" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Schedule Consultation</Link>
+            <Link href="/v3/online-consultation" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Online Consultation (Phase 2)</Link>
+            <Link href="/v3/doctors" className="block px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-600">Find In-Person OPD</Link>
           </div>
         </div>
 
-        <Link href="/join" className="text-sm font-bold text-slate-700 hover:text-teal-700 bg-white/40 hover:bg-white/60 border border-white/60 px-4 py-2 rounded-full transition-all shadow-sm">
+        <Link href="/v3/providers" className="text-sm font-bold text-slate-700 hover:text-teal-700 bg-white/40 hover:bg-white/60 border border-white/60 px-4 py-2 rounded-full transition-all shadow-sm">
           For Providers
         </Link>
       </nav>
@@ -289,19 +289,19 @@ export default function V2Header() {
           
           <div className="py-3 border-b border-slate-100 flex flex-col gap-2">
             <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">Find Care</span>
-            <Link href="/search/doctors" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-blue-600">Doctors</Link>
-            <Link href="/search/hospitals" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-blue-600">Hospitals</Link>
-            <Link href="/search/labs" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-blue-600">Labs</Link>
+            <Link href="/v3/doctors" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-blue-600">Doctors</Link>
+            <Link href="/v3/hospitals" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-blue-600">Hospitals</Link>
+            <Link href="/v3/diagnostics" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-blue-600">Labs &amp; Diagnostics</Link>
             <Link href="/search/pharmacies" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-blue-600">Pharmacies</Link>
           </div>
 
           <div className="py-3 border-b border-slate-100 flex flex-col gap-2">
             <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">Telehealth</span>
-            <Link href="/search/doctors?mode=instant" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-indigo-600">Instant Video Call</Link>
-            <Link href="/search/doctors?mode=schedule" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-indigo-600">Schedule Consultation</Link>
+            <Link href="/v3/online-consultation" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-indigo-600">Online Consultation (Phase 2)</Link>
+            <Link href="/v3/doctors" onClick={() => setIsMobileMenuOpen(false)} className="pl-4 py-2 text-base font-bold text-slate-700 hover:text-indigo-600">Find In-Person OPD</Link>
           </div>
 
-          <Link href="/join" onClick={() => setIsMobileMenuOpen(false)} className="py-3 text-lg font-bold text-slate-800 flex items-center gap-2 mt-2">
+          <Link href="/v3/providers" onClick={() => setIsMobileMenuOpen(false)} className="py-3 text-lg font-bold text-slate-800 flex items-center gap-2 mt-2">
             For Providers
           </Link>
         </div>
