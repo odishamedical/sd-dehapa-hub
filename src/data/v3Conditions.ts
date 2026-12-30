@@ -132,7 +132,7 @@ export const V3_CONDITION_GUIDES: V3ConditionGuide[] = [
     ],
     treatmentAndCare: [
       "No eye drops can dissolve a mature cataract—modern micro-incision (Phaco) surgery with foldable IOL implantation is the only permanent cure",
-      "Covered under Ayushman Bharat / BSKY / state eye programs in empaneled hospitals",
+      "Covered under Ayushman Bharat / GJAY (Gopabandhu Jan Arogya Yojana) / state eye programs in empaneled hospitals",
       "Wear UV-protective sunglasses outdoors and control blood sugar before surgery",
     ],
     redFlags: [

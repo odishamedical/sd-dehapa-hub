@@ -231,7 +231,7 @@ export default async function V3ConditionDetailPage({
                 </table>
               </div>
               <p className="text-xs text-slate-500">
-                * Approximate private lab rates across India/Odisha. Many tests are free or subsidized at Government Medical Colleges, CHCs, and under Ayushman Bharat / BSKY.
+                * Approximate private lab rates across India/Odisha. Many tests are free or subsidized at Government Medical Colleges, CHCs, and under Ayushman Bharat / GJAY (Gopabandhu Jan Arogya Yojana).
               </p>
             </section>
 

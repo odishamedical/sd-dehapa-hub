@@ -355,7 +355,7 @@ export const V3_HOSPITALS: V3Hospital[] = [
     deptCountLabel: "27+ Depts",
     doctorCountLabel: "195+ Doctors",
     about: "Western Odisha's premier Government Medical College & Tertiary Referral Hospital serving Sambalpur, Bargarh, Jharsuguda, Sundargarh, Bolangir, and neighboring districts.",
-    highlights: ["Tertiary Care", "Trauma & Emergency", "Teaching Hospital", "BSKY / Ayushman"],
+    highlights: ["Tertiary Care", "Trauma & Emergency", "Teaching Hospital", "GJAY / Ayushman"],
     leadership: [
       {
         role: "Dean & Principal",
