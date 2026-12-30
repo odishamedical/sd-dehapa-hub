@@ -535,16 +535,18 @@ export default function ChapterReaderClient({
                     className="w-44 h-56 rounded-xl object-cover object-top border border-[#CFE4F5] shadow-sm bg-white"
                   />
                 ) : (
-                  <div className="w-44 h-56 rounded-xl bg-[#092B4C] text-white font-black text-3xl flex items-center justify-center">
-                    {String(book.author || "AU").slice(0, 2).toUpperCase()}
-                  </div>
+                  <img
+                    src="/logo.png"
+                    alt="DEHAPA Medical Editorial"
+                    className="w-40 h-40 rounded-xl object-contain p-4 border border-[#CFE4F5] shadow-sm bg-white"
+                  />
                 )}
               </div>
 
               {/* Bottom Box: Full-Width Author Details & Actions */}
               <div className="text-center space-y-1.5">
                 <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                  Book Author
+                  {deptMeta?.authorPhoto ? "Book Author" : "DEHAPA Editorial Board"}
                 </span>
                 <h2 className="font-black text-[#092B4C] text-xl leading-snug">
                   {book.author}
@@ -552,6 +554,11 @@ export default function ChapterReaderClient({
                 {deptMeta?.authorRole && (
                   <p className="text-xs sm:text-sm font-semibold text-[#52677D] leading-relaxed">
                     {deptMeta.authorRole}
+                  </p>
+                )}
+                {!deptMeta?.authorPhoto && (
+                  <p className="text-xs text-[#52677D] leading-relaxed pt-1">
+                    Curated with senior clinicians &amp; educators by Shyam Dash Creation and DEHAPA Medical Editorial.
                   </p>
                 )}
               </div>
@@ -573,13 +580,23 @@ export default function ChapterReaderClient({
                     Browse {deptMeta.deptLabel} &rarr;
                   </Link>
                 )}
+                {!deptMeta?.authorPhoto && (
+                  <Link
+                    href="/v3/providers"
+                    className="block text-center text-[11px] font-bold text-[#0878D1] hover:underline pt-1"
+                  >
+                    Senior Specialist? Co-Author This Edition &rarr;
+                  </Link>
+                )}
               </div>
             </div>
 
             <div className="bg-white border border-[#D6E7F3] rounded-[14px] p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] space-y-3">
               <h3 className="text-sm font-black text-[#092B4C]">Order Official Paperback</h3>
               <p className="text-xs text-[#52677D]">
-                <strong>{book.title}</strong> &bull; ISBN {book.isbn} &bull; {book.mrp}
+                <strong>{book.title}</strong>
+                {book.isbn ? ` • ISBN ${book.isbn}` : ""}
+                {book.mrp ? ` • ${book.mrp}` : ""}
               </p>
               <Link
                 href={`/contact?book=${encodeURIComponent(book.title)}`}

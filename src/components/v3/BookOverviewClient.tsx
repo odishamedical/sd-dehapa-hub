@@ -137,7 +137,7 @@ export default function BookOverviewClient({
                   )}
 
                   <div className="mt-2.5 text-xs font-bold text-[#52677D]">
-                    Published by Shyam Dash Creation &bull; MRP <strong className="text-[#092B4C]">{book.mrp}</strong>
+                    Published by Shyam Dash Creation{book.mrp ? <> &bull; MRP <strong className="text-[#092B4C]">{book.mrp}</strong></> : null}
                   </div>
 
                   <div className="mt-3.5 flex flex-wrap gap-2 text-xs font-bold">
@@ -233,15 +233,17 @@ export default function BookOverviewClient({
                     className="w-44 h-56 rounded-xl object-cover object-top border border-[#CFE4F5] shadow-sm bg-white"
                   />
                 ) : (
-                  <div className="w-44 h-56 rounded-xl bg-[#092B4C] text-white font-black text-3xl flex items-center justify-center">
-                    {String(book.author || "AU").slice(0, 2).toUpperCase()}
-                  </div>
+                  <img
+                    src="/logo.png"
+                    alt="DEHAPA Medical Editorial"
+                    className="w-40 h-40 rounded-xl object-contain p-4 border border-[#CFE4F5] shadow-sm bg-white"
+                  />
                 )}
               </div>
 
               <div className="text-center space-y-1.5">
                 <span className="inline-block bg-[#EAF4FF] text-[#0878D1] border border-[#CFE4F5] text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                  Book Author
+                  {meta?.authorPhoto ? "Book Author" : "DEHAPA Editorial Board"}
                 </span>
                 <h2 className="font-black text-[#092B4C] text-xl leading-snug">
                   {book.author}
@@ -249,6 +251,11 @@ export default function BookOverviewClient({
                 {meta?.authorRole && (
                   <p className="text-xs sm:text-sm font-semibold text-[#52677D] leading-relaxed">
                     {meta.authorRole}
+                  </p>
+                )}
+                {!meta?.authorPhoto && (
+                  <p className="text-xs text-[#52677D] leading-relaxed pt-1">
+                    Curated with senior clinicians &amp; educators by Shyam Dash Creation and DEHAPA Medical Editorial.
                   </p>
                 )}
               </div>
@@ -268,6 +275,14 @@ export default function BookOverviewClient({
                     className="inline-flex items-center justify-center w-full bg-[#EAF4FF] hover:bg-sky-100 text-[#0878D1] border border-[#CFE4F5] text-xs font-bold py-2.5 rounded-[10px] transition"
                   >
                     Browse {meta.deptLabel} &rarr;
+                  </Link>
+                )}
+                {!meta?.authorPhoto && (
+                  <Link
+                    href="/v3/providers"
+                    className="block text-center text-[11px] font-bold text-[#0878D1] hover:underline pt-1"
+                  >
+                    Senior Specialist? Co-Author This Edition &rarr;
                   </Link>
                 )}
               </div>

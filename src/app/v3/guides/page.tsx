@@ -483,7 +483,14 @@ function GuidesLibraryInner() {
                           By {book.author}
                         </div>
                         <div className="text-xs text-[#52677D] mt-1">
-                          ISBN: {book.isbn} &bull; <strong className="text-[#092B4C]">{book.mrp}</strong>
+                          {book.isbn ? (
+                            <>
+                              ISBN: {book.isbn}
+                              {book.mrp ? <> &bull; <strong className="text-[#092B4C]">{book.mrp}</strong></> : null}
+                            </>
+                          ) : (
+                            <span>Free Online Digital Edition</span>
+                          )}
                         </div>
                       </div>
 
