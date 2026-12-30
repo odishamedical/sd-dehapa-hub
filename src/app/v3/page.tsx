@@ -719,7 +719,7 @@ export default function V3HomepagePreview() {
                 Consult with verified doctors from the comfort of your home.
               </p>
               <Link
-                href="/search/doctors?mode=instant"
+                href="/v3/online-consultation"
                 className="mt-4 inline-flex items-center gap-1.5 bg-[#00A99D] hover:bg-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition"
               >
                 Consult Online &rarr;
@@ -997,10 +997,10 @@ export default function V3HomepagePreview() {
         <Link href="/v3" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-[#0878D1]">
           <Home className="w-4 h-4" /> Home
         </Link>
-        <Link href="/search/doctors" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-600">
+        <Link href="/v3/doctors" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-600">
           <Stethoscope className="w-4 h-4" /> Doctors
         </Link>
-        <Link href="/search/doctors?mode=instant" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-600">
+        <Link href="/v3/online-consultation" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-slate-600">
           <Video className="w-4 h-4" /> Consult
         </Link>
         <Link href="/v3/emergency" className="flex flex-col items-center gap-0.5 text-[10px] font-bold text-[#DC3545]">

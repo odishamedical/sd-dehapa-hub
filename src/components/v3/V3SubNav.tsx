@@ -31,7 +31,7 @@ export function V3SubNav({
     { key: "hospitals", label: "Hospitals", href: "/v3/hospitals", icon: Building2 },
     { key: "departments", label: "Departments", href: "/v3/departments", icon: LayoutGrid },
     { key: "diagnostics", label: "Diagnostics", href: "/v3/diagnostics", icon: FlaskConical },
-    { key: "consult", label: "Online Consultation", href: "/v3#consultations", icon: Video },
+    { key: "consult", label: "Online Consultation", href: "/v3/online-consultation", icon: Video },
     { key: "emergency", label: "Emergency", href: "/v3/emergency", icon: Ambulance, isEmergency: true },
   ] as const;
 

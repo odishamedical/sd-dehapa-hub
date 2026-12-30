@@ -300,15 +300,21 @@ function DiagnosticsDirectoryInner() {
 
                   <div className="px-5 pb-5 flex gap-2.5">
                     <Link
-                      href={`/contact?diagnostic=${encodeURIComponent(unit.name)}`}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#0878D1] hover:bg-sky-700 text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[10px] transition"
+                      href={`/v3/diagnostics/${unit.id}`}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#092B4C] hover:bg-slate-900 text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[10px] transition"
                     >
-                      <MessageSquare className="w-4 h-4" /> Send Inquiry
+                      View Center &rarr;
+                    </Link>
+                    <Link
+                      href={`/contact?diagnostic=${encodeURIComponent(unit.name)}`}
+                      className="inline-flex items-center justify-center gap-1.5 bg-[#0878D1] hover:bg-sky-700 text-white text-xs sm:text-sm font-bold py-2.5 px-3.5 rounded-[10px] transition"
+                    >
+                      <MessageSquare className="w-4 h-4" /> Inquiry
                     </Link>
                     {unit.hospitalSlug && (
                       <Link
                         href={`/v3/hospitals/${unit.hospitalSlug}`}
-                        className="inline-flex items-center justify-center bg-[#EAF4FF] hover:bg-sky-100 text-[#0878D1] border border-[#CFE4F5] text-xs sm:text-sm font-bold py-2.5 px-3.5 rounded-[10px] transition"
+                        className="inline-flex items-center justify-center bg-[#EAF4FF] hover:bg-sky-100 text-[#0878D1] border border-[#CFE4F5] text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[10px] transition"
                       >
                         Hospital &rarr;
                       </Link>
