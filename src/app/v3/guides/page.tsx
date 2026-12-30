@@ -15,7 +15,6 @@ import {
   Sparkles,
   FileText,
 } from "lucide-react";
-import guidesCatalog from "@/data/guides_catalog.json";
 import { ALL_V3_BOOKS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 
@@ -204,21 +203,36 @@ function GuidesLibraryInner() {
     });
   }, [query, audienceTab, selectedTags, onlyFreeOnline]);
 
-  const featuredChapters = useMemo(() => {
-    const list: { bookSlug: string; bookTitle: string; slug: string; title: string; excerpt: string }[] = [];
-    (guidesCatalog as any[]).slice(0, 2).forEach((book) => {
-      (book.chapters || []).slice(0, 3).forEach((ch: any) => {
-        list.push({
-          bookSlug: book.slug,
-          bookTitle: book.title,
-          slug: ch.slug,
-          title: ch.title,
-          excerpt: ch.excerpt || "",
-        });
-      });
-    });
-    return list;
-  }, []);
+  const featuredChapters = [
+    {
+      bookSlug: "pregnancy-and-motherhood",
+      bookTitle: "Pregnancy and Motherhood",
+      slug: "chapter-01-who-should-read-this-book",
+      title: "Who Should Read This Book?",
+      excerpt: "A calm, practical companion for Indian expectant mothers and families.",
+    },
+    {
+      bookSlug: "a-patients-guide-to-heart-health",
+      bookTitle: "A Patient's Guide to Heart Health",
+      slug: "chapter-07-cath-lab-clarity",
+      title: "Cath Lab Clarity: Angiography, FFR, OCT & IVUS",
+      excerpt: "Understanding modern coronary imaging and stent decisions clearly.",
+    },
+    {
+      bookSlug: "surgery-made-simple",
+      bookTitle: "Surgery Made Simple",
+      slug: "chapter-01-who-should-read-this-book",
+      title: "Who Should Read This Book?",
+      excerpt: "Replacing pre-surgery fear with clear preparation and recovery guidance.",
+    },
+    {
+      bookSlug: "clinical-survival-guide-doctors",
+      bookTitle: "The Clinical Survival Guide for Young Doctors",
+      slug: "chapter-01-the-first-ward-round",
+      title: "The First Ward Round & Clinical Priorities",
+      excerpt: "Practical ward survival protocols for interns and young physicians.",
+    },
+  ];
 
   const hasActiveFilters = Boolean(query.trim() || selectedTags.length > 0 || onlyFreeOnline);
 
