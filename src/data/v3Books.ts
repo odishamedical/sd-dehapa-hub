@@ -19,6 +19,10 @@ export interface V3BookItem {
   audience?: "patient" | "professional" | "wellness";
 }
 
+export const HIDDEN_BOOK_SLUGS = new Set<string>([
+  "beyond-the-leaf", // Temporarily hidden pending author's subject & content edits
+]);
+
 export const V3_TIER1_BOOKS: V3BookItem[] = [
   {
     slug: "pregnancy-and-motherhood",
@@ -337,4 +341,6 @@ export const V3_TIER2_BOOKS: V3BookItem[] = [
   },
 ];
 
-export const ALL_V3_BOOKS: V3BookItem[] = [...V3_TIER1_BOOKS, ...V3_TIER2_BOOKS];
+export const ALL_V3_BOOKS: V3BookItem[] = [...V3_TIER1_BOOKS, ...V3_TIER2_BOOKS].filter(
+  (b) => !HIDDEN_BOOK_SLUGS.has(b.slug)
+);

@@ -1,6 +1,8 @@
 import guidesCatalog from "@/data/guides_catalog.json";
+import { HIDDEN_BOOK_SLUGS } from "@/data/v3Books";
 
 export function getGuideBookSummary(bookSlug: string) {
+  if (HIDDEN_BOOK_SLUGS.has(bookSlug)) return null;
   const book = (guidesCatalog as any[]).find((b) => b.slug === bookSlug);
   if (!book) return null;
   return {
@@ -20,6 +22,7 @@ export function getGuideBookSummary(bookSlug: string) {
 }
 
 export function getGuideChapterPayload(bookSlug: string, chapterSlug: string) {
+  if (HIDDEN_BOOK_SLUGS.has(bookSlug)) return null;
   const book = (guidesCatalog as any[]).find((b) => b.slug === bookSlug);
   if (!book) return null;
   const chapters = book.chapters || [];

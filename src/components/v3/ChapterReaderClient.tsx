@@ -15,7 +15,7 @@ import {
   AlertCircle,
   PhoneCall,
 } from "lucide-react";
-import { ALL_V3_BOOKS, V3_TIER1_BOOKS } from "@/data/v3Books";
+import { ALL_V3_BOOKS, V3_TIER1_BOOKS, HIDDEN_BOOK_SLUGS } from "@/data/v3Books";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { CollapsibleAdSlot } from "@/components/v3/CollapsibleAdSlot";
 
@@ -643,7 +643,7 @@ export default function ChapterReaderClient({
                 </Link>
               </div>
               <div className="space-y-3.5">
-                {V3_TIER1_BOOKS.filter((b) => b.slug !== book.slug).map((ob, idx) => (
+                {V3_TIER1_BOOKS.filter((b) => b.slug !== book.slug && !HIDDEN_BOOK_SLUGS.has(b.slug)).map((ob, idx) => (
                   <React.Fragment key={ob.slug}>
                     <div className="bg-[#F8FBFE] hover:bg-[#EAF4FF]/60 border border-[#D6E7F3] hover:border-[#0878D1] rounded-xl p-3.5 flex gap-3.5 items-stretch transition">
                       {/* A: Large Book Front Cover */}

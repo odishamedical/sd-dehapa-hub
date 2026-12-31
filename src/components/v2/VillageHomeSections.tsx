@@ -41,15 +41,16 @@ const FEATURED_BOOKS = [
     tag: "Mindset & Healing",
     href: "/contact",
   },
-  {
-    title: "Beyond the Leaf",
-    author: "Dr. Anirudha Kumar Khillar",
-    isbn: "978-81-186300-0-5",
-    pages: "210 Pages",
-    mrp: "₹700/-",
-    tag: "Botany & Careers",
-    href: "/contact",
-  },
+  // Temporarily hidden pending author's subject & content edits:
+  // {
+  //   title: "Beyond the Leaf",
+  //   author: "Dr. Anirudha Kumar Khillar",
+  //   isbn: "978-81-186300-0-5",
+  //   pages: "210 Pages",
+  //   mrp: "₹700/-",
+  //   tag: "Botany & Careers",
+  //   href: "/contact",
+  // },
 ];
 
 export default function VillageHomeSections() {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { getRealPhotoUrl, getInitials } from "@/lib/avatar";
+import { HIDDEN_BOOK_SLUGS } from "@/data/v3Books";
 import {
   Search,
   MapPin,
@@ -927,7 +928,9 @@ export default function V3HomepagePreview() {
             ref={booksCarouselRef}
             className="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2 no-scrollbar"
           >
-            {books.map((book) => (
+            {books
+              .filter((book) => !HIDDEN_BOOK_SLUGS.has(book.slug))
+              .map((book) => (
               <div
                 key={book.slug}
                 className="min-w-0 flex-[0_0_100%] lg:flex-[0_0_calc((100%-20px)/2)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 items-stretch overflow-hidden"
