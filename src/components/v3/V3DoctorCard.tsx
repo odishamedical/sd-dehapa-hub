@@ -17,25 +17,25 @@ export function V3DoctorCard({ docItem }: { docItem: any }) {
       : docItem.city || "Odisha Healthcare Network");
 
   return (
-    <div className="h-full bg-white border border-[#D6E7F3] rounded-[14px] p-4 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] hover:-translate-y-[2px] transition duration-200 flex gap-4 items-stretch min-h-[210px]">
-      {/* Portrait (100x125px+) or Dark Initials */}
-      <div className="w-[100px] min-h-[125px] sm:w-[110px] sm:min-h-[138px] rounded-xl overflow-hidden border border-[#D6E7F3] bg-[#092B4C] shrink-0 flex items-center justify-center self-start">
-        {photo ? (
-          <img
-            src={photo}
-            alt={docItem.name}
-            className="w-full h-[125px] sm:h-[138px] object-cover object-top"
-          />
-        ) : (
-          <span className="text-2xl font-black text-white tracking-wider">
-            {getInitials(docItem.name)}
-          </span>
-        )}
-      </div>
+    <div className="h-full bg-white border border-[#D6E7F3] rounded-[14px] p-4 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] hover:-translate-y-[2px] transition duration-200 flex flex-col justify-between gap-3.5">
+      <div className="flex gap-3.5 sm:gap-4 items-start">
+        {/* Large 3:4 Portrait or Dark Initials */}
+        <div className="w-[120px] sm:w-[136px] aspect-[3/4] rounded-xl overflow-hidden border border-[#D6E7F3] bg-[#092B4C] shrink-0 flex items-center justify-center">
+          {photo ? (
+            <img
+              src={photo}
+              alt={docItem.name}
+              className="w-full h-full object-cover object-top"
+            />
+          ) : (
+            <span className="text-2xl font-black text-white tracking-wider">
+              {getInitials(docItem.name)}
+            </span>
+          )}
+        </div>
 
-      {/* Details & Action (Natural Wrapping, No Truncated Names/OPD) */}
-      <div className="min-w-0 flex-1 flex flex-col justify-between">
-        <div>
+        {/* Details (Natural Wrapping, No Truncated Names/OPD) */}
+        <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-1.5">
             <h3 className="font-black text-[#092B4C] text-[16px] sm:text-[17px] leading-snug">
               {docItem.name}
@@ -69,16 +69,14 @@ export function V3DoctorCard({ docItem }: { docItem: any }) {
             <span>{docItem.opdTimings || "OPD schedule not yet provided"}</span>
           </div>
         </div>
-
-        <div className="mt-4 pt-1">
-          <Link
-            href={`/v3/doctors/${docItem.id}`}
-            className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-sm font-bold py-2.5 px-4 rounded-[10px] transition"
-          >
-            View Profile &rarr;
-          </Link>
-        </div>
       </div>
+
+      <Link
+        href={`/v3/doctors/${docItem.id}`}
+        className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-sm font-bold py-2.5 px-4 rounded-[10px] transition"
+      >
+        View Profile &rarr;
+      </Link>
     </div>
   );
 }

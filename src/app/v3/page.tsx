@@ -283,7 +283,7 @@ export default function V3HomepagePreview() {
             <Link
               key={item.label}
               href={item.href}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+              className={`px-4 py-2 rounded-full text-sm sm:text-[14.5px] font-bold whitespace-nowrap transition ${
                 item.isEmergency
                   ? "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
                   : "text-slate-700 hover:bg-slate-100 hover:text-[#092B4C]"
@@ -495,26 +495,26 @@ export default function V3HomepagePreview() {
               return (
                 <div
                   key={docItem.id}
-                  className="min-w-0 flex-[0_0_100%] sm:flex-[0_0_calc((100%-16px)/2)] lg:flex-[0_0_calc((100%-32px)/3)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-3.5 items-stretch overflow-hidden"
+                  className="min-w-0 flex-[0_0_100%] sm:flex-[0_0_calc((100%-16px)/2)] lg:flex-[0_0_calc((100%-32px)/3)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex flex-col justify-between gap-3.5 overflow-hidden"
                 >
-                  {/* A: Larger Full Passport-Ratio Portrait */}
-                  <div className="w-24 sm:w-28 h-36 sm:h-40 rounded-xl overflow-hidden border border-slate-200 bg-[#092B4C] shrink-0 flex items-center justify-center">
-                    {photo ? (
-                      <img
-                        src={photo}
-                        alt={docItem.name}
-                        className="w-full h-full object-cover object-top"
-                      />
-                    ) : (
-                      <span className="text-2xl font-black text-white tracking-wider">
-                        {getInitials(docItem.name)}
-                      </span>
-                    )}
-                  </div>
+                  <div className="flex gap-3.5 items-start">
+                    {/* Large 3:4 Portrait */}
+                    <div className="w-[120px] sm:w-[136px] aspect-[3/4] rounded-xl overflow-hidden border border-slate-200 bg-[#092B4C] shrink-0 flex items-center justify-center">
+                      {photo ? (
+                        <img
+                          src={photo}
+                          alt={docItem.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      ) : (
+                        <span className="text-2xl font-black text-white tracking-wider">
+                          {getInitials(docItem.name)}
+                        </span>
+                      )}
+                    </div>
 
-                  {/* B + C: Readable Details + Green OPD Pill + View Profile Button */}
-                  <div className="min-w-0 flex-1 flex flex-col justify-between">
-                    <div>
+                    {/* Readable Details + Green OPD Pill */}
+                    <div className="min-w-0 flex-1">
                       <h3 className="font-black text-[#092B4C] text-base leading-snug line-clamp-2">
                         {docItem.name}
                       </h3>
@@ -535,16 +535,14 @@ export default function V3HomepagePreview() {
                         <span className="truncate">{docItem.opdTimings || "OPD: Mon–Sat"}</span>
                       </div>
                     </div>
-
-                    <div className="mt-3">
-                      <Link
-                        href={`/v3/doctors/${docItem.id}`}
-                        className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-sm font-bold py-2.5 px-3 rounded-xl transition"
-                      >
-                        View Profile &rarr;
-                      </Link>
-                    </div>
                   </div>
+
+                  <Link
+                    href={`/v3/doctors/${docItem.id}`}
+                    className="inline-flex items-center justify-center w-full bg-[#092B4C] hover:bg-[#0878D1] text-white text-sm font-bold py-2.5 px-3 rounded-xl transition"
+                  >
+                    View Profile &rarr;
+                  </Link>
                 </div>
               );
             })}
@@ -934,20 +932,14 @@ export default function V3HomepagePreview() {
               .map((book) => (
               <div
                 key={book.slug}
-                className="min-w-0 flex-[0_0_100%] lg:flex-[0_0_calc((100%-20px)/2)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 items-stretch overflow-hidden"
+                className="min-w-0 flex-[0_0_100%] lg:flex-[0_0_calc((100%-20px)/2)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 sm:p-5 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 sm:gap-5 items-stretch overflow-hidden"
               >
-                {/* Front + Spine + Back Cover Showcase */}
-                <div className="flex items-center gap-0.5 shrink-0 bg-slate-100 p-1.5 rounded-xl border border-[#DCE7F0]">
+                {/* Tall 2:3 Front Cover Only */}
+                <div className="w-[132px] sm:w-[168px] aspect-[2/3] shrink-0 rounded-xl overflow-hidden border border-[#DCE7F0] shadow-md bg-slate-100 self-center">
                   <img
                     src={book.front}
                     alt={`${book.title} Front Cover`}
-                    className="w-20 h-32 object-cover rounded-l-md shadow-xs"
-                  />
-                  <div className="w-1.5 h-32 bg-gradient-to-b from-[#092B4C] via-[#d4af37] to-[#092B4C] rounded-xs" title="Book Spine" />
-                  <img
-                    src={book.back}
-                    alt={`${book.title} Back Cover`}
-                    className="w-20 h-32 object-cover rounded-r-md shadow-xs"
+                    className="w-full h-full object-cover"
                   />
                 </div>
 
@@ -957,25 +949,25 @@ export default function V3HomepagePreview() {
                     <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
                       {book.tag}
                     </span>
-                    <h3 className="font-black text-[#092B4C] text-base md:text-lg mt-1.5 line-clamp-2 leading-snug">
+                    <h3 className="font-black text-[#092B4C] text-base sm:text-xl mt-2 leading-snug">
                       {book.title}
                     </h3>
-                    <div className="text-xs font-semibold text-slate-600 mt-1 truncate">{book.author}</div>
-                    <div className="text-xs text-slate-500 mt-1">
+                    <div className="text-xs sm:text-sm font-bold text-[#0878D1] mt-1.5">{book.author}</div>
+                    <div className="text-xs text-slate-500 mt-1.5">
                       ISBN: {book.isbn} &bull; <strong className="text-[#092B4C]">{book.mrp}</strong>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex gap-2.5">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     <Link
                       href={book.href}
-                      className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs font-bold py-2.5 px-3 rounded-[9px] transition"
+                      className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[9px] transition whitespace-nowrap"
                     >
                       Read Free &rarr;
                     </Link>
                     <Link
                       href="/contact"
-                      className="bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-xs font-bold py-2.5 px-3.5 rounded-[9px] transition whitespace-nowrap"
+                      className="bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-xs sm:text-sm font-bold py-2.5 px-3.5 rounded-[9px] transition whitespace-nowrap"
                     >
                       Order Book
                     </Link>

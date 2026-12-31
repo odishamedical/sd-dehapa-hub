@@ -37,8 +37,8 @@ export function V3SubNav({
 
   return (
     <div className="bg-[#092B4C] text-white border-b border-sky-900/60 mt-20 md:mt-24">
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = active === item.key;
@@ -47,15 +47,15 @@ export function V3SubNav({
               <Link
                 key={item.key}
                 href={item.href}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm sm:text-[14.5px] font-bold whitespace-nowrap transition ${
                   isEmergency
                     ? "bg-rose-50 text-[#DC3545] hover:bg-rose-100"
                     : isActive
                     ? "bg-[#0878D1] text-white shadow-xs"
-                    : "text-slate-200 hover:bg-white/10 hover:text-white"
+                    : "text-slate-100 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4 shrink-0" />
                 {item.label}
               </Link>
             );

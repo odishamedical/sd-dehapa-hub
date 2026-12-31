@@ -468,12 +468,12 @@ function GuidesLibraryInner() {
                     key={book.slug}
                     className="h-full bg-white border border-[#D6E7F3] rounded-[14px] p-4 sm:p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] transition flex gap-4 sm:gap-5 items-stretch"
                   >
-                    {/* Large Front Cover Only */}
-                    <div className="shrink-0 self-start">
+                    {/* Large 2:3 Front Cover Only */}
+                    <div className="w-[132px] sm:w-[164px] aspect-[2/3] shrink-0 self-center rounded-xl overflow-hidden border border-[#DCE7F0] shadow-md bg-slate-100">
                       <img
                         src={book.front}
                         alt={`${book.title} Front Cover`}
-                        className="w-28 sm:w-36 h-44 sm:h-52 object-cover rounded-xl border border-[#DCE7F0] shadow-md"
+                        className="w-full h-full object-cover"
                       />
                     </div>
 
