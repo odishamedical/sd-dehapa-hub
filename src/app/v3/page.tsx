@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { db } from "@/lib/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { getRealPhotoUrl, getInitials } from "@/lib/avatar";
-import { HIDDEN_BOOK_SLUGS } from "@/data/v3Books";
+import { HIDDEN_BOOK_SLUGS, V3_TIER1_BOOKS } from "@/data/v3Books";
 import {
   Search,
   MapPin,
@@ -929,52 +929,68 @@ export default function V3HomepagePreview() {
           >
             {books
               .filter((book) => !HIDDEN_BOOK_SLUGS.has(book.slug))
-              .map((book) => (
+              .map((book) => {
+                const meta = V3_TIER1_BOOKS.find((b) => b.slug === book.slug);
+                const bookHref = meta?.href || book.href;
+                const bookAuthor = meta?.author || book.author;
+                const bookSubtitle = meta?.subtitle || "Doctor-authored patient & clinical guide from DEHAPA Medical Series.";
+                return (
               <div
                 key={book.slug}
-                className="min-w-0 flex-[0_0_100%] lg:flex-[0_0_calc((100%-20px)/2)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 sm:p-5 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex gap-4 sm:gap-5 items-stretch overflow-hidden"
+                className="min-w-0 flex-[0_0_100%] lg:flex-[0_0_calc((100%-20px)/2)] snap-start bg-white border border-[#DCE7F0] rounded-[14px] p-4 sm:p-5 shadow-[0_3px_10px_rgba(9,43,76,0.06)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.10)] hover:-translate-y-[3px] transition duration-200 flex flex-col justify-between gap-3.5 overflow-hidden"
               >
-                {/* Tall 2:3 Front Cover Only */}
-                <div className="w-[132px] sm:w-[168px] aspect-[2/3] shrink-0 rounded-xl overflow-hidden border border-[#DCE7F0] shadow-md bg-slate-100 self-center">
-                  <img
-                    src={book.front}
-                    alt={`${book.title} Front Cover`}
-                    className="w-full h-full object-cover"
-                  />
+                {/* Zone 1: Full-Width Tag & Bold Book Title */}
+                <div>
+                  <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
+                    {book.tag}
+                  </span>
+                  <h3 className="font-black text-[#092B4C] text-lg sm:text-xl mt-1.5 leading-snug">
+                    {book.title}
+                  </h3>
                 </div>
 
-                {/* Book Metadata & Actions */}
-                <div className="min-w-0 flex-1 flex flex-col justify-between">
-                  <div>
-                    <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
-                      {book.tag}
-                    </span>
-                    <h3 className="font-black text-[#092B4C] text-base sm:text-xl mt-2 leading-snug">
-                      {book.title}
-                    </h3>
-                    <div className="text-xs sm:text-sm font-bold text-[#0878D1] mt-1.5">{book.author}</div>
-                    <div className="text-xs text-slate-500 mt-1.5">
-                      ISBN: {book.isbn} &bull; <strong className="text-[#092B4C]">{book.mrp}</strong>
+                {/* Zone 2: Tall 2:3 Front Cover (Left) + Bold Subtitle & Author (Right) */}
+                <div className="flex gap-4 sm:gap-5 items-start flex-1">
+                  <div className="w-[136px] sm:w-[164px] aspect-[2/3] shrink-0 rounded-xl overflow-hidden border border-[#DCE7F0] shadow-md bg-slate-100">
+                    <img
+                      src={book.front}
+                      alt={`${book.title} Front Cover`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1 space-y-2.5">
+                    <p className="text-xs sm:text-sm font-semibold text-[#102A43] leading-relaxed">
+                      {bookSubtitle}
+                    </p>
+                    <div className="text-xs sm:text-sm font-extrabold text-[#0878D1]">
+                      By {bookAuthor}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      ISBN: {book.isbn}
+                      {book.mrp ? <> &bull; <strong className="text-[#092B4C]">{book.mrp}</strong></> : null}
                     </div>
                   </div>
+                </div>
 
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Link
-                      href={book.href}
-                      className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[9px] transition whitespace-nowrap"
-                    >
-                      Read Free &rarr;
-                    </Link>
-                    <Link
-                      href="/contact"
-                      className="bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-xs sm:text-sm font-bold py-2.5 px-3.5 rounded-[9px] transition whitespace-nowrap"
-                    >
-                      Order Book
-                    </Link>
-                  </div>
+                {/* Zone 3: Full-Width 2-Tab Action Bar */}
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <Link
+                    href={bookHref}
+                    className="text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[9px] transition whitespace-nowrap"
+                  >
+                    Read Free &rarr;
+                  </Link>
+                  <Link
+                    href={`/contact?book=${encodeURIComponent(book.title)}`}
+                    className="text-center bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[9px] transition whitespace-nowrap"
+                  >
+                    Order Book
+                  </Link>
                 </div>
               </div>
-            ))}
+                );
+              })}
           </div>
 
           <button

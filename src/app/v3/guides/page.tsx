@@ -466,28 +466,34 @@ function GuidesLibraryInner() {
                 {filteredBooks.map((book) => (
                   <div
                     key={book.slug}
-                    className="h-full bg-white border border-[#D6E7F3] rounded-[14px] p-4 sm:p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] transition flex gap-4 sm:gap-5 items-stretch"
+                    className="h-full bg-white border border-[#D6E7F3] rounded-[14px] p-4 sm:p-5 shadow-[0_4px_14px_rgba(9,43,76,0.07)] hover:shadow-[0_8px_22px_rgba(9,43,76,0.11)] transition flex flex-col justify-between gap-3.5"
                   >
-                    {/* Large 2:3 Front Cover Only */}
-                    <div className="w-[132px] sm:w-[164px] aspect-[2/3] shrink-0 self-center rounded-xl overflow-hidden border border-[#DCE7F0] shadow-md bg-slate-100">
-                      <img
-                        src={book.front}
-                        alt={`${book.title} Front Cover`}
-                        className="w-full h-full object-cover"
-                      />
+                    {/* Zone 1: Full-Width Tag & Bold Book Title */}
+                    <div>
+                      <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
+                        {book.tag}
+                      </span>
+                      <h3 className="font-black text-[#092B4C] text-lg sm:text-xl mt-1.5 leading-snug">{book.title}</h3>
                     </div>
 
-                    <div className="min-w-0 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span className="inline-block bg-teal-50 text-[#00A99D] text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full">
-                          {book.tag}
-                        </span>
-                        <h3 className="font-black text-[#092B4C] text-base sm:text-lg mt-1.5 leading-snug">{book.title}</h3>
-                        <p className="text-xs text-[#52677D] mt-1 line-clamp-2">{book.subtitle}</p>
-                        <div className="text-sm sm:text-[15px] font-extrabold text-[#0878D1] mt-2">
+                    {/* Zone 2: Tall 2:3 Front Cover (Left) + Bold Subtitle & Author (Right) */}
+                    <div className="flex gap-4 sm:gap-5 items-start flex-1">
+                      <div className="w-[136px] sm:w-[164px] aspect-[2/3] shrink-0 rounded-xl overflow-hidden border border-[#DCE7F0] shadow-md bg-slate-100">
+                        <img
+                          src={book.front}
+                          alt={`${book.title} Front Cover`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        <p className="text-xs sm:text-sm font-semibold text-[#102A43] leading-relaxed">
+                          {book.subtitle}
+                        </p>
+                        <div className="text-xs sm:text-sm font-extrabold text-[#0878D1]">
                           By {book.author}
                         </div>
-                        <div className="text-xs text-[#52677D] mt-1">
+                        <div className="text-xs text-[#52677D]">
                           {book.isbn ? (
                             <>
                               ISBN: {book.isbn}
@@ -497,27 +503,26 @@ function GuidesLibraryInner() {
                             <span>Free Online Digital Edition</span>
                           )}
                         </div>
-                      </div>
-
-                      <div className="mt-3 space-y-2">
-                        <div className="flex gap-2">
-                          <Link
-                            href={book.href}
-                            className="flex-1 text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs font-bold py-2 px-3 rounded-[9px] transition"
-                          >
-                            Read Free &rarr;
-                          </Link>
-                          <Link
-                            href={`/contact?book=${encodeURIComponent(book.title)}`}
-                            className="bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-xs font-bold py-2 px-3 rounded-[9px] transition whitespace-nowrap"
-                          >
-                            Order Book
-                          </Link>
-                        </div>
-                        <Link href={book.deptHref} className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0878D1] hover:underline">
-                          <Stethoscope className="w-3 h-3" /> Find {book.deptLabel} &rarr;
+                        <Link href={book.deptHref} className="inline-flex items-center gap-1 text-xs font-bold text-[#0878D1] hover:underline pt-1">
+                          <Stethoscope className="w-3.5 h-3.5" /> Find {book.deptLabel} &rarr;
                         </Link>
                       </div>
+                    </div>
+
+                    {/* Zone 3: Full-Width 2-Tab Action Bar */}
+                    <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <Link
+                        href={book.href}
+                        className="text-center bg-[#092B4C] hover:bg-[#0878D1] text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[9px] transition whitespace-nowrap"
+                      >
+                        Read Free &rarr;
+                      </Link>
+                      <Link
+                        href={`/contact?book=${encodeURIComponent(book.title)}`}
+                        className="text-center bg-white hover:bg-amber-50 text-[#092B4C] border border-amber-400 text-xs sm:text-sm font-bold py-2.5 px-3 rounded-[9px] transition whitespace-nowrap"
+                      >
+                        Order Book
+                      </Link>
                     </div>
                   </div>
                 ))}
