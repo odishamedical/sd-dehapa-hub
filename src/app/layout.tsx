@@ -17,6 +17,15 @@ if (typeof window !== 'undefined') {
 export const metadata: Metadata = {
   title: "Dehapa | Your Health, Our Mission",
   description: "India's most trusted healthcare network. Instantly find and book verified top-rated doctors, premium hospitals, pharmacies, and emergency services near you.",
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/icon-192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "DehaPa",
+    statusBarStyle: "default",
+  },
   openGraph: {
     title: "Dehapa | Your Health, Our Mission",
     description: "India's most trusted healthcare network. Instantly find and book verified top-rated doctors, premium hospitals, pharmacies, and emergency services near you.",
@@ -36,6 +45,7 @@ import GlobalTelemedicineFAB from "@/components/GlobalTelemedicineFAB";
 import DoctorCommandDock from "@/components/DoctorCommandDock";
 import UserPresenceProvider from "@/components/UserPresenceProvider";
 import GlobalFooter from "@/components/GlobalFooter";
+import InstallAppBanner from "@/components/InstallAppBanner";
 
 export default function RootLayout({
   children,
@@ -73,6 +83,7 @@ export default function RootLayout({
             </div>
 
             <GlobalFooter />
+            <InstallAppBanner />
             <GlobalScannerController />
             <GlobalTelemedicineFAB />
             <DoctorCommandDock />
