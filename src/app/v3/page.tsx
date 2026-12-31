@@ -127,13 +127,14 @@ const ISBN_BOOKS = [
 ];
 
 const QUICK_NAV = [
-  { label: "Home", href: "/v3" },
-  { label: "Doctors", href: "#featured-doctors" },
-  { label: "Hospitals", href: "#explore-hospitals" },
-  { label: "Departments", href: "#departments" },
+  { label: "Home", href: "/" },
+  { label: "Doctors", href: "/v3/doctors" },
+  { label: "Hospitals", href: "/v3/hospitals" },
+  { label: "Departments", href: "/v3/departments" },
   { label: "Diagnostics", href: "/v3/diagnostics" },
-  { label: "Online Consultation", href: "#consultations" },
+  { label: "Online Consultation", href: "/v3/online-consultation" },
   { label: "Emergency", href: "/v3/emergency", isEmergency: true },
+  { label: "Health Library", href: "/v3/guides" },
   { label: "Dashboard", href: "/portal" },
 ];
 
@@ -422,12 +423,12 @@ export default function V3HomepagePreview() {
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 pb-2">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
           {[
-            { label: "Doctors", value: "227+ Verified", href: "/search/doctors", icon: Stethoscope, iconColor: "text-[#0878D1]", emergency: false },
-            { label: "Hospitals", value: "5+ Partner Hubs", href: "#explore-hospitals", icon: Building2, iconColor: "text-[#0878D1]", emergency: false },
-            { label: "Departments", value: "27+ Specialties", href: "#departments", icon: LayoutGrid, iconColor: "text-[#0878D1]", emergency: false },
-            { label: "Diagnostics", value: "Book Tests & Scans", href: "/search/labs", icon: FlaskConical, iconColor: "text-indigo-600", emergency: false },
-            { label: "Telehealth", value: "Video Consultation", href: "#consultations", icon: Video, iconColor: "text-purple-600", emergency: false },
-            { label: "Emergency", value: "24×7 Ambulance", href: "/search/ambulances", icon: Ambulance, iconColor: "text-[#DC3545]", emergency: true },
+            { label: "Doctors", value: "227+ Verified", href: "/v3/doctors", icon: Stethoscope, iconColor: "text-[#0878D1]", emergency: false },
+            { label: "Hospitals", value: "5+ Partner Hubs", href: "/v3/hospitals", icon: Building2, iconColor: "text-[#0878D1]", emergency: false },
+            { label: "Departments", value: "27+ Specialties", href: "/v3/departments", icon: LayoutGrid, iconColor: "text-[#0878D1]", emergency: false },
+            { label: "Diagnostics", value: "Book Tests & Scans", href: "/v3/diagnostics", icon: FlaskConical, iconColor: "text-indigo-600", emergency: false },
+            { label: "Telehealth", value: "Video Consultation", href: "/v3/online-consultation", icon: Video, iconColor: "text-purple-600", emergency: false },
+            { label: "Emergency", value: "24×7 Ambulance", href: "/v3/emergency", icon: Ambulance, iconColor: "text-[#DC3545]", emergency: true },
           ].map((pill) => {
             const Icon = pill.icon;
             return (
