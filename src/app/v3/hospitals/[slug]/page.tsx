@@ -24,6 +24,7 @@ import { fetchLiveHospitalAndDoctors, mergeHospitalDoctors } from "@/lib/v3Fires
 import { PHASE1_BANNER_TEXT } from "@/lib/phaseFlags";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { V3DoctorCard } from "@/components/v3/V3DoctorCard";
+import { V3VerificationBadge, V3UnverifiedModal } from "@/components/v3/V3VerificationModal";
 
 function HospitalProfileInner({ slug }: { slug: string }) {
   const searchParams = useSearchParams();
@@ -33,6 +34,7 @@ function HospitalProfileInner({ slug }: { slug: string }) {
   const [doctorQuery, setDoctorQuery] = useState("");
   const [selectedDeptFilter, setSelectedDeptFilter] = useState<string>("all");
   const [showAllLeaders, setShowAllLeaders] = useState(false);
+  const [unverifiedModalAction, setUnverifiedModalAction] = useState<string | null>(null);
 
   const staticHospital = getHospitalBySlug(slug);
   const [liveHospital, setLiveHospital] = useState<V3Hospital | null>(null);
@@ -175,9 +177,7 @@ function HospitalProfileInner({ slug }: { slug: string }) {
                   <span className="inline-flex items-center gap-1 bg-white text-[#0878D1] border border-[#CFE4F5] text-xs font-bold px-2.5 py-1 rounded-full">
                     <Building2 className="w-3.5 h-3.5" /> {hospital.type}
                   </span>
-                  <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full">
-                    <AlertCircle className="w-3.5 h-3.5" /> Unclaimed Institutional Listing
-                  </span>
+                  <V3VerificationBadge isVerified={Boolean((hospital as any).verified)} />
                 </div>
 
                 <h1 className="text-2xl sm:text-3xl font-black text-[#092B4C] leading-tight">{hospital.name}</h1>
@@ -208,12 +208,22 @@ function HospitalProfileInner({ slug }: { slug: string }) {
               >
                 <LayoutGrid className="w-4 h-4" /> Browse Departments
               </button>
-              <Link
-                href={`/contact?hospital=${encodeURIComponent(hospital.name)}`}
-                className="inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
-              >
-                <MessageSquare className="w-4 h-4" /> Send Inquiry via DEHAPA
-              </Link>
+              {(hospital as any).verified ? (
+                <Link
+                  href={`/contact?hospital=${encodeURIComponent(hospital.name)}`}
+                  className="inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
+                >
+                  <MessageSquare className="w-4 h-4" /> Book OPD / Send Inquiry
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setUnverifiedModalAction("Hospital OPD Booking")}
+                  className="inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition cursor-pointer"
+                >
+                  <Calendar className="w-4 h-4" /> Book OPD / Visit
+                </button>
+              )}
             </div>
           </div>
         </section>
@@ -677,6 +687,17 @@ function HospitalProfileInner({ slug }: { slug: string }) {
       </main>
 
       <V3MobileBottomNav active="hospitals" />
+
+      <V3UnverifiedModal
+        open={Boolean(unverifiedModalAction)}
+        onClose={() => setUnverifiedModalAction(null)}
+        entityName={hospital.name}
+        entityType="hospital"
+        entityId={hospital.slug}
+        actionLabel={unverifiedModalAction || undefined}
+        browseVerifiedHref="/v3/doctors?verified=1"
+        browseVerifiedLabel="Browse Verified Doctors & Hospitals"
+      />
     </div>
   );
 }

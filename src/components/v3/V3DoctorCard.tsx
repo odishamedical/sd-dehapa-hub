@@ -2,8 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { Building2, Calendar, CheckCircle2 } from "lucide-react";
+import { Building2, Calendar } from "lucide-react";
 import { getRealPhotoUrl, getInitials } from "@/lib/avatar";
+import { V3VerificationBadge } from "@/components/v3/V3VerificationModal";
 
 export function V3DoctorCard({ docItem }: { docItem: any }) {
   const photo = getRealPhotoUrl(docItem.image || docItem.profileImage);
@@ -40,12 +41,7 @@ export function V3DoctorCard({ docItem }: { docItem: any }) {
             <h3 className="font-black text-[#092B4C] text-[16px] sm:text-[17px] leading-snug">
               {docItem.name}
             </h3>
-            {docItem.verifiedByDoctor && (
-              <CheckCircle2
-                className="w-4 h-4 text-[#0878D1] shrink-0 mt-1"
-                aria-label="Verified Doctor"
-              />
-            )}
+            <V3VerificationBadge isVerified={Boolean(docItem.verifiedByDoctor)} size="xs" />
           </div>
           <div className="text-[13.5px] sm:text-[14px] font-medium text-[#102A43] mt-1 leading-snug">
             {docItem.qualification || "Qualification not yet provided"}

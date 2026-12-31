@@ -31,6 +31,7 @@ import { PHASE2_BOOKING_ENABLED, PHASE2_VIDEO_ENABLED, PHASE1_BANNER_TEXT } from
 import { getRealPhotoUrl, getInitials } from "@/lib/avatar";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { V3DoctorCard } from "@/components/v3/V3DoctorCard";
+import { V3VerificationBadge, V3UnverifiedModal } from "@/components/v3/V3VerificationModal";
 
 function EmptySectionState({
   icon: Icon,
@@ -81,6 +82,7 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
   >("overview");
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [unverifiedModalAction, setUnverifiedModalAction] = useState<string | null>(null);
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -227,15 +229,7 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
               {/* Identity & Distinct Verification Badges */}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  {!isUnclaimed ? (
-                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Profile Verified
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full">
-                      <AlertCircle className="w-3.5 h-3.5" /> Unclaimed Profile
-                    </span>
-                  )}
+                  <V3VerificationBadge isVerified={!isUnclaimed} />
                   {affiliations.length > 0 && (
                     <span className="inline-flex items-center gap-1 bg-[#eaf5ff] text-[#0878D1] border border-[#D5E6F5] text-xs font-bold px-2.5 py-1 rounded-full">
                       <Building2 className="w-3.5 h-3.5" /> Hospital Affiliation Listed
@@ -280,21 +274,44 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
 
             {/* Right Action Cluster */}
             <div className="flex flex-col gap-2.5 w-full lg:w-72 shrink-0">
-              <Link
-                href={`/contact?doctor=${encodeURIComponent(profile.name)}&id=${encodeURIComponent(profile.id)}`}
-                className="inline-flex items-center justify-center gap-2 bg-[#092B4C] hover:bg-[#0878D1] text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
-              >
-                <MessageSquare className="w-4 h-4" />
-                {PHASE2_BOOKING_ENABLED ? "Book OPD Appointment" : "Send Inquiry via DEHAPA"}
-              </Link>
-              <a
-                href="#consult-panel"
-                onClick={() => setConsultTab("online")}
-                className="inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
-              >
-                <Video className="w-4 h-4" />
-                {PHASE2_VIDEO_ENABLED ? "Consult Online (Video)" : "Online Consult (Phase 2)"}
-              </a>
+              {isUnclaimed ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setUnverifiedModalAction("Clinic Visit Booking")}
+                    className="inline-flex items-center justify-center gap-2 bg-[#092B4C] hover:bg-[#0878D1] text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition cursor-pointer"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    Book Clinic Visit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUnverifiedModalAction("Video Consultation")}
+                    className="inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition cursor-pointer"
+                  >
+                    <Video className="w-4 h-4" />
+                    Video Consultation
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href={`/contact?doctor=${encodeURIComponent(profile.name)}&id=${encodeURIComponent(profile.id)}`}
+                    className="inline-flex items-center justify-center gap-2 bg-[#092B4C] hover:bg-[#0878D1] text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    {PHASE2_BOOKING_ENABLED ? "Book OPD Appointment" : "Book Clinic Visit"}
+                  </Link>
+                  <a
+                    href="#consult-panel"
+                    onClick={() => setConsultTab("online")}
+                    className="inline-flex items-center justify-center gap-2 bg-[#0878D1] hover:bg-sky-700 text-white font-bold text-sm px-5 py-3 rounded-[10px] shadow-sm transition"
+                  >
+                    <Video className="w-4 h-4" />
+                    {PHASE2_VIDEO_ENABLED ? "Consult Online (Video)" : "Video Consultation"}
+                  </a>
+                </>
+              )}
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
@@ -864,6 +881,17 @@ export default function V3DoctorProfilePage({ params }: { params: Promise<{ id: 
       </main>
 
       <V3MobileBottomNav active="doctors" />
+
+      <V3UnverifiedModal
+        open={Boolean(unverifiedModalAction)}
+        onClose={() => setUnverifiedModalAction(null)}
+        entityName={profile.name}
+        entityType="doctor"
+        entityId={profile.id}
+        actionLabel={unverifiedModalAction || undefined}
+        browseVerifiedHref={`/v3/doctors?verified=1&q=${encodeURIComponent(specialty)}`}
+        browseVerifiedLabel={`Find Verified ${specialty} Doctors`}
+      />
     </div>
   );
 }

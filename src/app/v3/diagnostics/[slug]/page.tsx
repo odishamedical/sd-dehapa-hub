@@ -18,6 +18,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
+import { V3VerificationBadge, V3UnverifiedModal } from "@/components/v3/V3VerificationModal";
 import { PHASE1_BANNER_TEXT } from "@/lib/phaseFlags";
 
 interface DiagnosticProfile {
@@ -88,6 +89,7 @@ function DiagnosticProfileInner({ slug }: { slug: string }) {
   const [activeTab, setActiveTab] = useState<"overview" | "tests" | "equipment" | "contact">("overview");
   const [profile, setProfile] = useState<DiagnosticProfile | null>(PARTNER_PROFILES[slug] || null);
   const [loading, setLoading] = useState(!PARTNER_PROFILES[slug]);
+  const [unverifiedModalAction, setUnverifiedModalAction] = useState<string | null>(null);
 
   useEffect(() => {
     if (PARTNER_PROFILES[slug]) return;
@@ -185,9 +187,7 @@ function DiagnosticProfileInner({ slug }: { slug: string }) {
               <span className="inline-flex items-center gap-1 bg-[#EAF4FF] border border-[#CFE4F5] text-[#0878D1] text-xs font-extrabold px-3 py-1 rounded-full">
                 <FlaskConical className="w-3.5 h-3.5" /> {profile.category}
               </span>
-              <span className="inline-flex items-center gap-1 bg-[#E7F7EF] border border-[#B8E8D0] text-[#087A56] text-xs font-bold px-3 py-1 rounded-full">
-                <ShieldCheck className="w-3.5 h-3.5" /> DEHAPA Directory Listing
-              </span>
+              <V3VerificationBadge isVerified={Boolean(profile.isClaimed)} />
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-black text-[#092B4C] leading-tight">
@@ -353,12 +353,22 @@ function DiagnosticProfileInner({ slug }: { slug: string }) {
                 <div className="text-xs font-black uppercase tracking-wider text-[#087A56]">Walk-In &amp; Lab Desk</div>
                 <div className="text-sm font-bold text-[#092B4C]">{profile.timings}</div>
                 <p className="text-xs text-[#52677D]">{profile.address}</p>
-                <Link
-                  href={`/contact?diagnostic=${encodeURIComponent(profile.name)}`}
-                  className="mt-2 w-full inline-flex items-center justify-center gap-1.5 bg-[#0878D1] hover:bg-sky-700 text-white text-sm font-bold py-2.5 px-4 rounded-[10px] transition"
-                >
-                  <MessageSquare className="w-4 h-4" /> Send Inquiry via DEHAPA
-                </Link>
+                {profile.isClaimed ? (
+                  <Link
+                    href={`/contact?diagnostic=${encodeURIComponent(profile.name)}`}
+                    className="mt-2 w-full inline-flex items-center justify-center gap-1.5 bg-[#0878D1] hover:bg-sky-700 text-white text-sm font-bold py-2.5 px-4 rounded-[10px] transition"
+                  >
+                    <MessageSquare className="w-4 h-4" /> Book Diagnostic Test
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setUnverifiedModalAction("Diagnostic Test Booking")}
+                    className="mt-2 w-full inline-flex items-center justify-center gap-1.5 bg-[#0878D1] hover:bg-sky-700 text-white text-sm font-bold py-2.5 px-4 rounded-[10px] transition cursor-pointer"
+                  >
+                    <FlaskConical className="w-4 h-4" /> Book Diagnostic Test
+                  </button>
+                )}
               </div>
 
               <div className="bg-[#F1EEFF] border border-[#DDD5FF] rounded-[12px] p-4 space-y-1">
@@ -382,6 +392,17 @@ function DiagnosticProfileInner({ slug }: { slug: string }) {
       </main>
 
       <V3MobileBottomNav active="home" />
+
+      <V3UnverifiedModal
+        open={Boolean(unverifiedModalAction)}
+        onClose={() => setUnverifiedModalAction(null)}
+        entityName={profile.name}
+        entityType="lab"
+        entityId={profile.id}
+        actionLabel={unverifiedModalAction || undefined}
+        browseVerifiedHref="/v3/diagnostics"
+        browseVerifiedLabel="Browse All Diagnostic Centers"
+      />
     </div>
   );
 }
