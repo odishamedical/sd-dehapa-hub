@@ -5,12 +5,18 @@ import { NextRequest } from "next/server";
 import { initializeApp, getApps, cert, applicationDefault, App } from "firebase-admin/app";
 import { getAuth, Auth } from "firebase-admin/auth";
 import { getFirestore, Firestore, FieldValue } from "firebase-admin/firestore";
+import { getVercelOidcTokenSync } from "@vercel/oidc";
 import { V3AdminRole, isDashboardRole } from "./v3AdminRoles";
 
 const ADMIN_APP_NAME = "dehapa-v3-admin";
 
 function syncWifCredentialsFile(wifProvider: string, runtimeSaEmail: string, projectId: string): string {
-  const oidcToken = (process.env.VERCEL_OIDC_TOKEN || "").trim();
+  let oidcToken = "";
+  try {
+    oidcToken = (getVercelOidcTokenSync() || "").trim();
+  } catch {
+    oidcToken = (process.env.VERCEL_OIDC_TOKEN || "").trim();
+  }
   if (!oidcToken) {
     throw new Error(
       `[V3 WIF GUARD] Missing VERCEL_OIDC_TOKEN for keyless authentication on '${projectId}'.`
