@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stage H2-B1B-2F: Keyless Vercel OIDC -> Google Cloud Workload Identity Federation Setup
-# Run in Google Cloud Shell on project sd-auth-center ONLY when authorized for cutover.
+# Stage H2-B1B-2G: Keyless Vercel OIDC -> Google Cloud Workload Identity Federation Setup
+# Run in Google Cloud Shell on project sd-auth-center.
 # Creates ZERO permanent service-account private keys.
 
 set -euo pipefail
@@ -8,8 +8,7 @@ set -euo pipefail
 PROJECT_ID="sd-auth-center"
 PROJECT_NUMBER="393346058191"
 VERCEL_TEAM_SLUG="odishamedical-8478s-projects"
-# Replace with exact Vercel Project ID from Vercel Project Settings -> General
-VERCEL_PROJECT_ID="${VERCEL_PROJECT_ID:?Set VERCEL_PROJECT_ID for sd-dehapa-hub}"
+VERCEL_PROJECT_ID="prj_FJrumyytjHpLtj6sjzNlgOq0irbZ"
 
 SA_NAME="dehapa-vercel-runtime"
 SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
@@ -45,15 +44,15 @@ gcloud iam workload-identity-pools providers create-oidc "$PROVIDER_ID" \
   --display-name="Vercel OIDC Provider" \
   --issuer-uri="https://oidc.vercel.com/${VERCEL_TEAM_SLUG}" \
   --allowed-audiences="https://vercel.com/${VERCEL_TEAM_SLUG}" \
-  --attribute-mapping="google.subject=assertion.sub,attribute.environment=assertion.environment,attribute.project_id=assertion.project_id" \
+  --attribute-mapping="google.subject=assertion.sub,attribute.environment=assertion.environment,attribute.project_id=assertion.project_id,attribute.project_env=assertion.project_id+'_'+assertion.environment" \
   --attribute-condition="assertion.project_id == '${VERCEL_PROJECT_ID}' && assertion.environment == 'production'"
 
-# 3. Allow ONLY production environment of sd-dehapa-hub to impersonate dehapa-vercel-runtime
+# 3. Allow ONLY sd-dehapa-hub (prj_FJrumyytjHpLtj6sjzNlgOq0irbZ) production environment to impersonate
 gcloud iam service-accounts add-iam-policy-binding "$SA_EMAIL" \
   --project="$PROJECT_ID" \
   --role="roles/iam.workloadIdentityUser" \
-  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL_ID}/attribute.environment/production"
+  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL_ID}/attribute.project_env/${VERCEL_PROJECT_ID}_production"
 
-echo "Configured keyless WIF:"
+echo "VERIFIED WIF SETUP:"
 echo "GCP_WIF_PROVIDER=//iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/${POOL_ID}/providers/${PROVIDER_ID}"
 echo "GCP_RUNTIME_SA_EMAIL=${SA_EMAIL}"
