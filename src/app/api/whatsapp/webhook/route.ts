@@ -1,97 +1,105 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/firebase';
-import { doc, setDoc } from 'firebase/firestore';
-import { BotService } from '@/services/bot.service';
-import { WhatsAppService } from '@/services/whatsapp.service';
+import crypto from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { getAdminDb } from "@/lib/v3AdminServer";
+import { BotService } from "@/services/bot.service";
+import { WhatsAppService } from "@/services/whatsapp.service";
 
-const VERIFY_TOKEN = 'DEHAPA_WHATSAPP_SECRET_2026';
+const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || "DEHAPA_WHATSAPP_SECRET_2026";
+
+function verifyWebhookSignature(rawBody: string, signatureHeader: string | null): boolean {
+  const appSecret = process.env.WHATSAPP_APP_SECRET;
+  if (!appSecret || !signatureHeader) return false;
+  const expected =
+    "sha256=" + crypto.createHmac("sha256", appSecret).update(rawBody, "utf8").digest("hex");
+  const sigBuf = Buffer.from(signatureHeader);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length) return false;
+  return crypto.timingSafeEqual(sigBuf, expBuf);
+}
 
 // GET request is used by Meta for Webhook Verification
 export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
-  
-  const mode = searchParams.get('hub.mode');
-  const token = searchParams.get('hub.verify_token');
-  const challenge = searchParams.get('hub.challenge');
+  const mode = searchParams.get("hub.mode");
+  const token = searchParams.get("hub.verify_token");
+  const challenge = searchParams.get("hub.challenge");
 
-  // Check if a request is for verification
   if (mode && token) {
-    // Check the mode and token sent are correct
-    if (mode === 'subscribe' && token === VERIFY_TOKEN) {
-      console.log('WEBHOOK_VERIFIED');
-      // Respond with the challenge token from the request
+    if (mode === "subscribe" && token === VERIFY_TOKEN) {
       return new NextResponse(challenge, { status: 200 });
-    } else {
-      // Responds with '403 Forbidden' if verify tokens do not match
-      return new NextResponse('Forbidden', { status: 403 });
     }
+    return new NextResponse("Forbidden", { status: 403 });
   }
-
-  return new NextResponse('Bad Request', { status: 400 });
+  return new NextResponse("Bad Request", { status: 400 });
 }
 
 // POST request is used by Meta to send actual WhatsApp messages/events
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    const signature = req.headers.get("x-hub-signature-256");
 
-    // Check if this is an event from a WhatsApp API
-    if (body.object === 'whatsapp_business_account') {
-      
-      // Process each entry (there may be multiple if batched)
-      for (const entry of body.entry) {
-        // Process each change in the entry
-        for (const change of entry.changes) {
-          
-          // Log the raw payload to Firebase unconditionally!
+    if (!verifyWebhookSignature(rawBody, signature)) {
+      return NextResponse.json(
+        { error: "Unauthorized: Invalid or missing X-Hub-Signature-256 webhook signature." },
+        { status: 401 }
+      );
+    }
+
+    const body = JSON.parse(rawBody);
+    const db = getAdminDb();
+    const isStaging =
+      (process.env.DEHAPA_RUNTIME_ENV || process.env.NEXT_PUBLIC_DEHAPA_ENV || "").toLowerCase() ===
+      "staging";
+
+    if (body.object === "whatsapp_business_account") {
+      for (const entry of body.entry || []) {
+        for (const change of entry.changes || []) {
           try {
-            const debugRef = doc(db, 'whatsapp_debug_logs', Date.now().toString() + '_WEBHOOK');
-            await setDoc(debugRef, { payload: JSON.stringify(change.value) });
-          } catch(e) { console.error("Firebase log error:", e); }
+            await db
+              .collection("whatsapp_debug_logs")
+              .doc(`${Date.now()}_WEBHOOK`)
+              .set({ payload: JSON.stringify(change.value) });
+          } catch (e) {
+            console.error("Firebase log error:", e);
+          }
 
-          // Check if it's a message event
           if (change.value && change.value.messages) {
-            const phone_number_id = change.value.metadata.phone_number_id;
-            const from = change.value.messages[0].from; // The user's phone number
-            const msg_body = change.value.messages[0].text?.body; // The message text
-
-            console.log(`Received message from ${from}: ${change.value.messages[0].type}`);
-
+            const from = change.value.messages[0].from;
             try {
               await BotService.handleIncomingMessage(from, change.value.messages[0]);
             } catch (err: any) {
               console.error("Bot Service Error:", err);
-              // Send error to WhatsApp so user can see it
-              await WhatsAppService.sendTextMessage(from, "Bot Crashed: " + err.message);
+              if (!isStaging && process.env.WHATSAPP_LIVE_DISPATCH_ENABLED === "true") {
+                await WhatsAppService.sendTextMessage(from, "Bot Crashed: " + err.message);
+              }
             }
           } else if (change.value && change.value.statuses) {
-            // Delivery receipts (sent, delivered, read, failed)
             const statusObj = change.value.statuses[0];
-            const recipient_id = statusObj.recipient_id; // Phone number
+            const recipientId = statusObj.recipient_id;
             const status = statusObj.status;
-            
             try {
-              // We'll update the outreach_leads document with the delivery status
-              const leadRef = doc(db, 'outreach_leads', recipient_id);
-              await setDoc(leadRef, {
-                deliveryStatus: status,
-                deliveryTimestamp: statusObj.timestamp
-              }, { merge: true });
-            } catch(e) {
+              await db
+                .collection("outreach_leads")
+                .doc(recipientId)
+                .set(
+                  {
+                    deliveryStatus: status,
+                    deliveryTimestamp: statusObj.timestamp,
+                  },
+                  { merge: true }
+                );
+            } catch (e) {
               console.error("Failed to update delivery status in DB:", e);
             }
           }
         }
       }
-
-      // Return a '200 OK' response to all requests
-      return NextResponse.json({ status: 'success' }, { status: 200 });
-    } else {
-      // Return a '404 Not Found' if event is not from a WhatsApp API
-      return new NextResponse('Not Found', { status: 404 });
+      return NextResponse.json({ status: "success" }, { status: 200 });
     }
+    return new NextResponse("Not Found", { status: 404 });
   } catch (error) {
-    console.error('Error processing webhook:', error);
-    return new NextResponse('Internal Server Error', { status: 500 });
+    console.error("Error processing webhook:", error);
+    return new NextResponse("Internal Server Error", { status: 500 });
   }
 }

@@ -124,34 +124,26 @@ function JoinV2Content() {
             ]
           : [];
 
-        await setDoc(
-          doc(db, "directory", docId),
-          {
-            id: docId,
-            customSlug: docId,
-            name: formState.name.trim(),
-            type: "doctor",
-            category: "Doctor",
-            doctorTier,
-            subCategory: formState.specialization,
-            department: formState.specialization,
-            designation: doctorTier === "super-specialist" ? `Super-Specialist (${formState.specialization})` : `Specialist (${formState.specialization})`,
-            ...(initialMemberRole ? { memberRole: initialMemberRole } : {}),
-            ...(initialInst ? { institution: instName, institutionSlug: initialInst, hospitalSlugs: [initialInst], currentHospital: instName } : { hospitalSlugs: [] }),
-            affiliations: initialAffiliations,
-            city: formState.city.trim() || "India",
-            state: "Odisha",
-            privatePhone: formState.phone.trim(),
-            email: auth.currentUser?.email || "",
-            ownerUid: auth.currentUser?.uid || "",
-            verifiedByDoctor: true,
-            verified: false,
-            rating: "4.8",
-            reviews: "0",
-            updatedAt: serverTimestamp(),
-          },
-          { merge: true }
-        );
+        if (auth.currentUser?.uid) {
+          await setDoc(
+            doc(db, "profile_claims", `join_${docId}`),
+            {
+              providerId: docId,
+              applicantUid: auth.currentUser.uid,
+              applicantEmail: auth.currentUser.email || "",
+              providerName: formState.name.trim(),
+              specialization: formState.specialization,
+              city: formState.city.trim() || "India",
+              phone: formState.phone.trim(),
+              doctorTier,
+              ...(initialInst ? { institution: instName, institutionSlug: initialInst } : {}),
+              affiliations: initialAffiliations,
+              status: "pending",
+              createdAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+        }
 
         await addDoc(collection(db, "dehapa_inquiries"), {
           inquiryType: "doctor_onboarding",

@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore, collection, addDoc, onSnapshot, query, where, getDocs } from "firebase/firestore";
+import { collection, addDoc, onSnapshot, query, where, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import GlobalAvatarWidget from "./GlobalAvatarWidget";
 import DoctorStatusToggle from "./DoctorStatusToggle";
 import GlobalNotifications from "./GlobalNotifications";
@@ -10,14 +10,7 @@ import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBz0OIk4xmOZras83es5HmJc03Ae60sMg8",
-  authDomain: "sd-auth-center.firebaseapp.com",
-  projectId: "sd-auth-center",
-  storageBucket: "sd-auth-center.firebasestorage.app",
-  messagingSenderId: "393346058191",
-  appId: "1:393346058191:web:a5e96e1c481a72f86db4ba"
-};
+// Uses environment-aware Firebase instance from @/lib/firebase
 
 const logReferralTraffic = async (referrerId: string, inviteName: string, originHub: string) => {
   try {
@@ -37,9 +30,6 @@ const logReferralTraffic = async (referrerId: string, inviteName: string, origin
       console.warn("GeoIP lookup failed, recording fallback...", e);
     }
 
-    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    const db = getFirestore(app, "default");
-    
     await addDoc(collection(db, "referral_traffic"), {
       referrerId,
       inviteName,
@@ -181,15 +171,11 @@ export default function GlobalHeader({ activeProject }: GlobalHeaderProps) {
   const pageLoadTimeRef = useRef(Date.now());
   useEffect(() => {
     if (!userEmail) return;
-    const app2 = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    const db2 = getFirestore(app2, "default");
-    // ── FIX: No orderBy — avoids composite index requirement.
-    // Use docChanges() to skip pre-existing docs and only react to NEW additions.
-    let isInitialLoad = true;
     const q = query(
-      collection(db2, "signout_broadcast"),
+      collection(db, "signout_broadcast"),
       where("email", "==", userEmail)
     );
+    let isInitialLoad = true;
     const unsub = onSnapshot(q, (snap) => {
       if (isInitialLoad) { isInitialLoad = false; return; }
       snap.docChanges().forEach((change) => {
@@ -211,11 +197,9 @@ export default function GlobalHeader({ activeProject }: GlobalHeaderProps) {
   useEffect(() => {
     if (!userEmail) return;
     const checkProviderRole = async () => {
-      const app2 = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-      const db2 = getFirestore(app2, "default");
       try {
         const q = query(
-          collection(db2, "directory"),
+          collection(db, "directory"),
           where("ownerEmail", "==", userEmail)
         );
         const snap = await getDocs(q);
@@ -253,13 +237,11 @@ export default function GlobalHeader({ activeProject }: GlobalHeaderProps) {
     const email = localStorage.getItem("sd_current_user_email");
     if (!email) return;
     
-    const app2 = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    const db2 = getFirestore(app2, "default");
-    
     // We need to dynamically import doc because it might not be imported at the top
     import("firebase/firestore").then(({ collection, query, where, onSnapshot }) => {
-      const q = query(collection(db2, "users"), where("email", "==", email));
-      const unsub = onSnapshot(q, (snap) => {
+      const q = query(collection(db, "users"), where("email", "==", email));
+      let isInitialLoad = true;
+    const unsub = onSnapshot(q, (snap) => {
         if (!snap.empty) {
           const data = snap.docs[0].data();
           const currentRole = localStorage.getItem("sd_current_user_role");

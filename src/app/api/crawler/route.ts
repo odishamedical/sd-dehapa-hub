@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { AdminAuthError, verifyAdminRequest } from '@/lib/v3AdminServer';
 
 const GOOGLE_PLACES_API_KEY = process.env.GOOGLE_PLACES_API_KEY;
 
@@ -19,15 +20,31 @@ async function resolvePhotoUri(photoName: string, maxDim: number): Promise<strin
 
 export async function POST(req: NextRequest) {
   try {
+    const ctx = await verifyAdminRequest(req, [
+      'super_admin',
+      'platform_admin',
+      'district_manager',
+    ]);
+
+    const body = await req.json();
+    const { state, district, locality, city, pin, category, subCategory, query, pageToken } = body;
+
+    if (ctx.role === 'district_manager') {
+      const targetDistrict = String(district || '').trim();
+      if (!targetDistrict || !ctx.assignedDistricts.includes(targetDistrict)) {
+        return NextResponse.json(
+          { error: 'Forbidden: District Manager can only query assigned districts.' },
+          { status: 403 }
+        );
+      }
+    }
+
     if (!GOOGLE_PLACES_API_KEY) {
       return NextResponse.json(
         { error: 'Google Places API Key is not configured in the backend.' },
         { status: 500 }
       );
     }
-
-    const body = await req.json();
-    const { state, district, locality, city, pin, category, subCategory, query, pageToken } = body;
 
     // Construct the text search query
     const searchTerms = [];
@@ -203,6 +220,9 @@ export async function POST(req: NextRequest) {
     });
 
   } catch (error: any) {
+    if (error instanceof AdminAuthError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error("Crawler Error:", error);
     return NextResponse.json(
       { error: 'An internal server error occurred while crawling.' },

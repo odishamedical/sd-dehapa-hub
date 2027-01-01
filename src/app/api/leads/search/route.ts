@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { AdminAuthError, verifyAdminRequest } from '@/lib/v3AdminServer';
 
 export async function GET(req: NextRequest) {
   try {
+    await verifyAdminRequest(req, [
+      'super_admin',
+      'platform_admin',
+      'district_manager',
+      'support_agent',
+    ]);
     const query = req.nextUrl.searchParams.get('query');
     
     if (!query) {
@@ -62,7 +69,10 @@ export async function GET(req: NextRequest) {
     const validLeads = leads.filter(lead => lead.phone !== null);
 
     return NextResponse.json({ leads: validLeads });
-  } catch (error) {
+  } catch (error: any) {
+    if (error instanceof AdminAuthError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error('Search API error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }

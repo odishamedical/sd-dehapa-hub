@@ -1,54 +1,101 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { WhatsAppService } from '@/services/whatsapp.service';
-import { db } from '@/lib/firebase';
-import { collection, doc, setDoc, getDoc } from 'firebase/firestore';
+import { NextRequest, NextResponse } from "next/server";
+import { WhatsAppService } from "@/services/whatsapp.service";
+import {
+  AdminAuthError,
+  getAdminDb,
+  verifyAdminRequest,
+  writeAuditEvent,
+} from "@/lib/v3AdminServer";
 
 export async function POST(req: NextRequest) {
   try {
+    const ctx = await verifyAdminRequest(req, [
+      "super_admin",
+      "platform_admin",
+      "support_agent",
+    ]);
     const { phone, businessName } = await req.json();
 
     if (!phone || !businessName) {
-      return NextResponse.json({ error: 'Missing phone or businessName' }, { status: 400 });
+      return NextResponse.json({ error: "Missing phone or businessName" }, { status: 400 });
     }
 
-    // Clean phone number (remove spaces, dashes, ensure country code)
-    let cleanPhone = phone.replace(/\D/g, '');
-    
-    // Add 91 if it's an Indian 10-digit number
+    let cleanPhone = String(phone).replace(/\D/g, "");
     if (cleanPhone.length === 10) {
-      cleanPhone = '91' + cleanPhone;
+      cleanPhone = "91" + cleanPhone;
+    }
+    if (cleanPhone.length < 10) {
+      return NextResponse.json({ error: "Invalid phone number." }, { status: 400 });
     }
 
-    // Prevent spamming the same business
-    const outreachDoc = await getDoc(doc(db, 'outreach_leads', cleanPhone));
-    if (outreachDoc.exists()) {
-      return NextResponse.json({ error: 'Already reached out to this number' }, { status: 400 });
+    const db = getAdminDb();
+    const outreachRef = db.collection("outreach_leads").doc(cleanPhone);
+    const outreachDoc = await outreachRef.get();
+    if (outreachDoc.exists) {
+      return NextResponse.json({ error: "Already reached out to this number" }, { status: 400 });
     }
 
-    // Call WhatsApp API using the template the user just configured
-    // Note: The template name in the screenshot was 'claim_your_dehapa_profile'
+    const isStaging =
+      (process.env.DEHAPA_RUNTIME_ENV || process.env.NEXT_PUBLIC_DEHAPA_ENV || "").toLowerCase() ===
+      "staging";
+
+    if (isStaging || process.env.WHATSAPP_LIVE_DISPATCH_ENABLED !== "true") {
+      await outreachRef.set({
+        businessName: String(businessName).trim(),
+        phone: cleanPhone,
+        status: "simulated_invited",
+        simulated: true,
+        sentBy: ctx.email,
+        sentAt: new Date().toISOString(),
+      });
+      await writeAuditEvent({
+        actorUid: ctx.uid,
+        actorEmail: ctx.email,
+        actorRole: ctx.role,
+        action: "LEGACY_LEAD_OUTREACH_SIMULATED",
+        targetType: "outreach_leads",
+        targetId: cleanPhone,
+        reason: `Simulated outreach to ${businessName}`,
+      });
+      return NextResponse.json({ success: true, simulated: true });
+    }
+
     const result = await WhatsAppService.sendTemplateMessage(
       cleanPhone,
-      'claim_your_dehapa_profile',
-      'en',
-      [businessName], // Body variables (Hi {{1}})
-      cleanPhone // Button URL variable (https://www.dehapa.com/claim?phone={{1}})
+      "claim_your_dehapa_profile",
+      "en",
+      [businessName],
+      cleanPhone
     );
 
     if (result && !result.error) {
-      // Log success in Firebase so we don't message them again
-      await setDoc(doc(db, 'outreach_leads', cleanPhone), {
-        businessName,
+      await outreachRef.set({
+        businessName: String(businessName).trim(),
         phone: cleanPhone,
-        status: 'invited',
-        sentAt: new Date().toISOString()
+        status: "invited",
+        sentBy: ctx.email,
+        sentAt: new Date().toISOString(),
+      });
+      await writeAuditEvent({
+        actorUid: ctx.uid,
+        actorEmail: ctx.email,
+        actorRole: ctx.role,
+        action: "LEGACY_LEAD_OUTREACH_SENT",
+        targetType: "outreach_leads",
+        targetId: cleanPhone,
+        reason: `Sent outreach to ${businessName}`,
       });
       return NextResponse.json({ success: true });
-    } else {
-      return NextResponse.json({ error: 'Failed to send WhatsApp message', details: result }, { status: 500 });
     }
+    return NextResponse.json(
+      { error: "Failed to send WhatsApp message", details: result },
+      { status: 500 }
+    );
   } catch (error: any) {
-    console.error('Outreach error:', error);
-    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
+    if (error instanceof AdminAuthError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    console.error("Outreach error:", error);
+    return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 });
   }
 }

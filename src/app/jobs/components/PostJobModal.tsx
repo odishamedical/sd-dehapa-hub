@@ -175,8 +175,23 @@ export default function PostJobModal({ onClose, profile, onSuccess }: PostJobMod
         createdAt: serverTimestamp() as any
       };
 
-      const newDocRef = doc(jobsCollection);
-      await setDoc(newDocRef, jobData);
+      const { auth } = await import('@/lib/firebase');
+      const token = auth.currentUser ? await auth.currentUser.getIdToken() : '';
+      const res = await fetch('/api/jobs/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          ...jobData,
+          createdAt: undefined,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Failed to post job');
+      }
 
       onSuccess();
     } catch (e) {

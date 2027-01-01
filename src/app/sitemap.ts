@@ -4,6 +4,8 @@ import guidesCatalog from '@/data/guides_catalog.json';
 
 const BASE_URL = 'https://www.dehapa.com';
 
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 1. Static Pages
   const staticRoutes: MetadataRoute.Sitemap = [

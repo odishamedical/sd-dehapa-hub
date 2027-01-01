@@ -154,9 +154,11 @@ export default function MedicalSeekerWizard({ userUid, userEmail, onSuccess }: {
       await uploadBytes(imageRef, profileImageFile!);
       const imageUrl = await getDownloadURL(imageRef);
       
-      // 2. Upload CV
-      const cvRef = ref(storage, `dehapa_ats/cvs/${userUid}_${Date.now()}_cv`);
-      await uploadBytes(cvRef, cvFile!);
+      // 2. Upload CV (applicant-scoped path + metadata)
+      const cvRef = ref(storage, `dehapa_ats/cvs/${userUid}/${Date.now()}_cv`);
+      await uploadBytes(cvRef, cvFile!, {
+        customMetadata: { applicantUid: userUid || "" },
+      });
       const cvUrl = await getDownloadURL(cvRef);
 
       // 3. Save Data
