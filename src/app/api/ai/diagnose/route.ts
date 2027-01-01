@@ -1,7 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { AdminAuthError, verifySignedInUser } from "@/lib/v3AdminServer";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
+    await verifySignedInUser(req);
     const { patientNotes, vitals, currentMeds } = await req.json();
     
     if (!process.env.GEMINI_API_KEY) {
@@ -49,6 +51,9 @@ Please provide:
 
     return NextResponse.json({ analysis: generatedText });
   } catch (error: any) {
+    if (error instanceof AdminAuthError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error("AI Diagnosis Error:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

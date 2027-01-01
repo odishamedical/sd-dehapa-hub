@@ -106,23 +106,51 @@ export default function AdminDashboard() {
   // Claims State Removed (Moved to AdminVerificationCRM)
 
   useEffect(() => {
-    let role = localStorage.getItem("sd_current_user_role") || "none";
-    const email = localStorage.getItem("sd_current_user_email");
-    if (email === 'odishamedical@gmail.com') role = 'super_admin';
-    
-    // Accept any admin role
-    if (["super_admin", "data_entry", "verification_officer", "auditor"].includes(role)) {
-      setAccessGranted(true);
-      setUserRole(role);
-      
-      // Auto-set the active tab based on role if they enter with "overview" but don't have access
-      if (role === "data_entry") setActiveTab("data-crm");
-      if (role === "verification_officer") setActiveTab("verification");
-      if (role === "auditor") setActiveTab("audit");
-    } else {
-      setAccessGranted(false);
-    }
-    setLoading(false);
+    let active = true;
+    const checkServerAdmin = async () => {
+      try {
+        const { onAuthStateChanged } = await import("firebase/auth");
+        const { auth } = await import("@/lib/firebase");
+        onAuthStateChanged(auth, async (user) => {
+          if (!active) return;
+          if (!user) {
+            setAccessGranted(false);
+            setLoading(false);
+            return;
+          }
+          try {
+            const idToken = await user.getIdToken();
+            const res = await fetch("/api/v3/admin/me", {
+              headers: { Authorization: `Bearer ${idToken}` },
+            });
+            if (!res.ok) {
+              setAccessGranted(false);
+              setLoading(false);
+              return;
+            }
+            const data = await res.json();
+            const role = data.role || "none";
+            setAccessGranted(true);
+            setUserRole(role);
+            if (role === "district_manager") setActiveTab("data-crm");
+            if (role === "verification_officer") setActiveTab("verification");
+          } catch {
+            setAccessGranted(false);
+          } finally {
+            if (active) setLoading(false);
+          }
+        });
+      } catch {
+        if (active) {
+          setAccessGranted(false);
+          setLoading(false);
+        }
+      }
+    };
+    checkServerAdmin();
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (loading) {

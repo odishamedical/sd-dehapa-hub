@@ -1,0 +1,129 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return isSignedIn() && request.auth.token.role != null
+        ? request.auth.token.role
+        : "none";
+    }
+
+    function isPlatformAdmin() {
+      return role() in ["super_admin", "platform_admin"];
+    }
+
+    function isVerificationOfficer() {
+      return role() in ["super_admin", "platform_admin", "verification_officer"];
+    }
+
+    function isRecruitmentStaff() {
+      return role() in ["super_admin", "platform_admin", "recruitment_officer"];
+    }
+
+    function isAdsManager() {
+      return role() in ["super_admin", "platform_admin", "ads_manager"];
+    }
+
+    function isValidImage() {
+      return request.resource != null
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    function isValidDocument() {
+      return request.resource != null
+        && request.resource.size < 15 * 1024 * 1024
+        && (request.resource.contentType.matches('application/pdf')
+            || request.resource.contentType.matches('image/.*'));
+    }
+
+    // Public directory, profile, gallery, ad, and job logo images
+    match /directory/{providerId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if (isPlatformAdmin() || isVerificationOfficer()) && isValidImage();
+    }
+
+    match /profiles/{providerId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isSignedIn()
+        && (request.auth.uid == providerId || isPlatformAdmin())
+        && isValidImage();
+    }
+
+    match /doctor-galleries/{providerId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if isSignedIn()
+        && (request.auth.uid == providerId || isPlatformAdmin())
+        && isValidImage();
+    }
+
+    match /ads/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdsManager() && isValidImage();
+    }
+
+    match /dehapa_job_logos/{allPaths=**} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidImage();
+    }
+
+    match /dehapa_ats/profiles/{allPaths=**} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidImage();
+    }
+
+    // Private Medical Vault (Bound to Firestore patient_health_records + active patient_consents)
+    match /medical-vault/{ownerOrProvider}/{targetId}/{allPaths=**} {
+      allow read: if isSignedIn()
+        && resource != null
+        && resource.metadata.recordId != null
+        && firestore.exists(/databases/(default)/documents/patient_health_records/$(resource.metadata.recordId))
+        && (
+          firestore.get(/databases/(default)/documents/patient_health_records/$(resource.metadata.recordId)).data.patientUid == request.auth.uid
+          || (
+            resource.metadata.consentId != null
+            && firestore.exists(/databases/(default)/documents/patient_consents/$(resource.metadata.consentId))
+            && firestore.get(/databases/(default)/documents/patient_consents/$(resource.metadata.consentId)).data.clinicianUid == request.auth.uid
+            && firestore.get(/databases/(default)/documents/patient_consents/$(resource.metadata.consentId)).data.patientUid == firestore.get(/databases/(default)/documents/patient_health_records/$(resource.metadata.recordId)).data.patientUid
+            && firestore.get(/databases/(default)/documents/patient_consents/$(resource.metadata.consentId)).data.status == "active"
+            && (
+              firestore.get(/databases/(default)/documents/patient_consents/$(resource.metadata.consentId)).data.recordId == resource.metadata.recordId
+              || firestore.get(/databases/(default)/documents/patient_consents/$(resource.metadata.consentId)).data.scope == "all_records"
+            )
+          )
+        );
+      allow create: if isSignedIn()
+        && request.resource != null
+        && request.resource.metadata.recordId != null
+        && firestore.exists(/databases/(default)/documents/patient_health_records/$(request.resource.metadata.recordId))
+        && firestore.get(/databases/(default)/documents/patient_health_records/$(request.resource.metadata.recordId)).data.patientUid == request.auth.uid
+        && request.resource.metadata.uploadedByUid == request.auth.uid
+        && isValidDocument();
+      allow update, delete: if false;
+    }
+
+    // Private Applicant CVs (Applicant-scoped folder + metadata, no cross-user overwrite)
+    match /dehapa_ats/cvs/{applicantUid}/{fileName} {
+      allow read: if isRecruitmentStaff()
+        || (isSignedIn()
+            && request.auth.uid == applicantUid
+            && resource != null
+            && resource.metadata.applicantUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.auth.uid == applicantUid
+        && request.resource != null
+        && request.resource.metadata.applicantUid == request.auth.uid
+        && isValidDocument();
+      allow update, delete: if false;
+    }
+
+    // Default deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

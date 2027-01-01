@@ -2,19 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore, collection, query, where, getDocs, addDoc, doc, getDoc, onSnapshot } from "firebase/firestore";
-import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { collection, query, where, getDocs, addDoc, doc, getDoc, onSnapshot } from "firebase/firestore";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { db, auth } from "@/lib/firebase";
 import Image from "next/image";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBz0OIk4xmOZras83es5HmJc03Ae60sMg8",
-  authDomain: "sd-auth-center.firebaseapp.com",
-  projectId: "sd-auth-center",
-  storageBucket: "sd-auth-center.firebasestorage.app",
-  messagingSenderId: "393346058191",
-  appId: "1:393346058191:web:a5e96e1c481a72f86db4ba"
-};
+// Uses environment-aware Firebase instance from @/lib/firebase
 
 type FlowStep = "urgency" | "triage_tier" | "triage_dept" | "doctor_list" | "datetime_picker" | "payment_gate" | "auth_gate" | "connecting";
 
@@ -93,13 +86,9 @@ export default function GlobalTelemedicineFAB() {
       if (uid) {
         const fetchPatientData = async () => {
           try {
-            const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-            const db = getFirestore(app);
-            
-            const options: any[] = [];
-            
             // Fetch Primary Identity & Family Members from User Document
             const userDoc = await getDoc(doc(db, "users", uid));
+            const options: any[] = [];
             if (userDoc.exists()) {
               const userData = userDoc.data();
               const identity = userData.identity || {};
@@ -235,9 +224,6 @@ export default function GlobalTelemedicineFAB() {
     setStep("doctor_list");
     setIsLoadingDoctors(true);
     
-    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    const db = getFirestore(app, "default");
-    
     try {
       // Step 1: Find online doctors (for schedule we could skip this and just search directory, but let's assume we want active doctors)
       const statusQuery = query(collection(db, "doctor_status"), where("isOnline", "==", true));
@@ -359,8 +345,6 @@ export default function GlobalTelemedicineFAB() {
       return;
     }
 
-    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-    const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
     
     try {
@@ -459,7 +443,7 @@ export default function GlobalTelemedicineFAB() {
     }
   };
 
-  if (pathname?.startsWith('/consultation')) return null;
+  if (pathname?.startsWith('/consultation') || pathname?.startsWith('/v3/admin')) return null;
 
   return (
     <>

@@ -1,11 +1,13 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { AdminAuthError, verifySignedInUser } from '@/lib/v3AdminServer';
 
 // Initialize Gemini with the provided API key
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    await verifySignedInUser(request);
     const body = await request.json();
     const { patientDetails, chiefComplaints } = body;
 
@@ -69,6 +71,9 @@ Do NOT return anything other than the raw JSON string.
     return NextResponse.json(aiResponse);
 
   } catch (error: any) {
+    if (error instanceof AdminAuthError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error("CDSS API Error:", error);
     return NextResponse.json(
       { error: "Failed to generate AI suggestions.", details: error.message },

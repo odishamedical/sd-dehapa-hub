@@ -1,5 +1,9 @@
-const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "sd-auth-center";
-const REST_BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+const IS_STAGING =
+  (process.env.DEHAPA_RUNTIME_ENV || process.env.NEXT_PUBLIC_DEHAPA_ENV || "").trim().toLowerCase() === "staging";
+const PROJECT_ID = (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || (IS_STAGING ? "" : "sd-auth-center")).trim();
+const REST_BASE_URL = PROJECT_ID
+  ? `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`
+  : "";
 
 /**
  * Server-Side bypass of Firebase Client SDK to prevent Vercel Node freezing.
@@ -7,6 +11,11 @@ const REST_BASE_URL = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID
  */
 export async function getAllApprovedDirectoryItems(): Promise<any[]> {
   try {
+    if (IS_STAGING && (!PROJECT_ID || PROJECT_ID === "sd-auth-center")) {
+      console.error("[DEHAPA STAGING GUARD] server-db refused production projectId in staging.");
+      return [];
+    }
+    if (!REST_BASE_URL) return [];
     const res = await fetch(`${REST_BASE_URL}/directory?pageSize=1000`, { 
       cache: "no-store" 
     });

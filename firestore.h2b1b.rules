@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return isSignedIn() && request.auth.token.role != null
+        ? request.auth.token.role
+        : "none";
+    }
+
+    function isSuperAdmin() {
+      return role() == "super_admin";
+    }
+
+    function isPlatformAdmin() {
+      return role() in ["super_admin", "platform_admin"];
+    }
+
+    function isVerificationOfficer() {
+      return role() in ["super_admin", "platform_admin", "verification_officer"];
+    }
+
+    function isFinanceOfficer() {
+      return role() == "finance_officer"
+        || (isSignedIn() && request.auth.token.canAccessProviderPayouts == true);
+    }
+
+    function isSupportAgent() {
+      return role() in ["super_admin", "platform_admin", "support_agent"];
+    }
+
+    function isDistrictManager() {
+      return role() == "district_manager";
+    }
+
+    function canManageDistrict(district) {
+      return isDistrictManager()
+        && request.auth.token.assignedDistricts != null
+        && district is string
+        && district in request.auth.token.assignedDistricts;
+    }
+
+    function isOwnedProvider(docData) {
+      return isSignedIn()
+        && docData.ownerUid == request.auth.uid
+        && (role() == "provider_manager" || docData.ownerEmail == request.auth.token.email);
+    }
+
+    function hasNoSensitiveProviderFields(data) {
+      return !("accountNumber" in data)
+        && !("accountName" in data)
+        && !("bankName" in data)
+        && !("ifscCode" in data)
+        && !("bankAccountNumber" in data)
+        && !("bankAccountName" in data)
+        && !("bankIfscCode" in data)
+        && !("dob" in data)
+        && !("maritalStatus" in data);
+    }
+
+    // ── Cross-Domain Legacy Helpers ──────────────────────────────────────────
+    match /shyamdash_templates/{document=**} {
+      allow read: if true;
+      allow write: if isPlatformAdmin();
+    }
+
+    match /signout_broadcast/{docId} {
+      allow read: if true;
+      allow create, update: if isSignedIn();
+      allow delete: if isSuperAdmin();
+    }
+
+    match /shyamdash_jobs/{docId} {
+      allow read: if true;
+      allow write: if isPlatformAdmin();
+    }
+
+    // ── Public Provider Directory (Sensitive fields strictly prohibited) ─────
+    match /directory/{docId} {
+      allow read: if resource.data.publicationStatus == "published"
+        || resource.data.isPublished == true
+        || isPlatformAdmin()
+        || isVerificationOfficer()
+        || canManageDistrict(resource.data.district)
+        || isOwnedProvider(resource.data);
+
+      allow create: if (isPlatformAdmin() || canManageDistrict(request.resource.data.district))
+        && hasNoSensitiveProviderFields(request.resource.data);
+
+      allow update: if hasNoSensitiveProviderFields(request.resource.data)
+        && (
+          isPlatformAdmin()
+          || (canManageDistrict(resource.data.district)
+              && canManageDistrict(request.resource.data.district)
+              && request.resource.data.verifiedByDoctor == resource.data.verifiedByDoctor
+              && request.resource.data.ownerUid == resource.data.ownerUid)
+          || (isOwnedProvider(resource.data)
+              && request.resource.data.ownerUid == resource.data.ownerUid
+              && request.resource.data.verifiedByDoctor == resource.data.verifiedByDoctor
+              && request.resource.data.credentialStatus == resource.data.credentialStatus)
+        );
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // ── Private Provider Payout & Personal Info (Least-Privilege, No UID Spoof) ──
+    // Ownership is verified against server-managed directory/{providerId}.ownerUid
+    match /provider_private_profiles/{providerId} {
+      allow read: if (isSignedIn()
+          && resource != null
+          && resource.data.ownerUid == request.auth.uid
+          && get(/databases/$(database)/documents/directory/$(providerId)).data.ownerUid == request.auth.uid)
+        || isFinanceOfficer();
+      allow create, update, delete: if isFinanceOfficer();
+    }
+
+    // ── User Accounts ────────────────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isPlatformAdmin();
+      allow create, update: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if isSuperAdmin();
+    }
+
+    // ── Appointments & Bookings (Patient-Scoped) ─────────────────────────────
+    match /appointments/{apptId} {
+      allow create: if isSignedIn() && request.resource.data.patientUid == request.auth.uid;
+      allow read: if isSignedIn()
+        && (resource.data.patientUid == request.auth.uid
+            || resource.data.clinicianUid == request.auth.uid
+            || isPlatformAdmin());
+      allow update: if isSignedIn()
+        && (resource.data.patientUid == request.auth.uid
+            || resource.data.clinicianUid == request.auth.uid
+            || isPlatformAdmin());
+      allow delete: if isSuperAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow create: if isSignedIn() && request.resource.data.patientUid == request.auth.uid;
+      allow read, update: if isSignedIn()
+        && (resource.data.patientUid == request.auth.uid || isPlatformAdmin());
+      allow delete: if isSuperAdmin();
+    }
+
+    // ── Prescriptions (Clinician Write, Patient Read, No Super Admin Bypass) ─
+    match /prescriptions/{rxId} {
+      allow read: if isSignedIn()
+        && (resource.data.patientUid == request.auth.uid
+            || (role() == "clinician" && resource.data.clinicianUid == request.auth.uid));
+      allow create: if isSignedIn()
+        && role() == "clinician"
+        && request.resource.data.clinicianUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && role() == "clinician"
+        && resource.data.clinicianUid == request.auth.uid
+        && resource.data.status != "finalized";
+      allow delete: if false;
+    }
+
+    // ── Patient Health Records & Consents (Strict Patient Ownership) ─────────
+    match /patient_health_records/{recId} {
+      allow read, create, update: if isSignedIn()
+        && ((resource != null && resource.data.patientUid == request.auth.uid)
+            || (resource == null && request.resource.data.patientUid == request.auth.uid));
+      allow delete: if false;
+    }
+
+    match /patient_consents/{consentId} {
+      allow read, create, update: if isSignedIn()
+        && ((resource != null && resource.data.patientUid == request.auth.uid)
+            || (resource == null && request.resource.data.patientUid == request.auth.uid));
+      allow delete: if false;
+    }
+
+    // ── Provider Onboarding & Claims ─────────────────────────────────────────
+    match /profile_claims/{claimId} {
+      allow create: if isSignedIn() && request.resource.data.applicantUid == request.auth.uid;
+      allow read: if isVerificationOfficer() || (isSignedIn() && resource.data.applicantUid == request.auth.uid);
+      allow update: if isVerificationOfficer();
+      allow delete: if isSuperAdmin();
+    }
+
+    match /doctor_applications/{appId} {
+      allow create: if isSignedIn() && request.resource.data.applicantUid == request.auth.uid;
+      allow read: if isVerificationOfficer() || (isSignedIn() && resource.data.applicantUid == request.auth.uid);
+      allow update: if isVerificationOfficer();
+      allow delete: if isSuperAdmin();
+    }
+
+    // ── Inquiries ────────────────────────────────────────────────────────────
+    match /dehapa_inquiries/{inqId} {
+      allow create: if true;
+      allow read, update: if isSupportAgent();
+      allow delete: if isSuperAdmin();
+    }
+
+    // ── Admin Roles & Immutable Audit Trail ──────────────────────────────────
+    match /admin_users/{uid} {
+      allow read: if isPlatformAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow write: if isSuperAdmin();
+    }
+
+    match /auditEvents/{eventId} {
+      allow read: if isPlatformAdmin();
+      allow create: if isPlatformAdmin() || isVerificationOfficer() || isSupportAgent();
+      allow update, delete: if false;
+    }
+
+    // Default deny everything else (including sensitive backend-only collections)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

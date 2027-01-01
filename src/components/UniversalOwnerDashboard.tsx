@@ -108,7 +108,12 @@ function UniversalOwnerDashboardContent({ expectedRole, customTabs = [], renderC
         const driverEmails = (entityData.driverMapping || []).map((d: any) => d.driverEmail).filter(Boolean);
         const allStaffEmails = Array.from(new Set([...staffEmails, ...driverEmails]));
         const dataToSave = { ...entityData, staffEmails: allStaffEmails };
-        await updateDoc(docRef, dataToSave);
+        const { stripSensitiveDirectoryFields, savePrivateProfileFields } = await import('@/lib/sanitizeDirectoryPayload');
+        await updateDoc(docRef, stripSensitiveDirectoryFields(dataToSave));
+        if (auth.currentUser) {
+          const token = await auth.currentUser.getIdToken();
+          await savePrivateProfileFields(entityDocId, entityData, token);
+        }
         setSaveStatus("saved");
         setTimeout(() => setSaveStatus("idle"), 3000);
       } catch (err) {

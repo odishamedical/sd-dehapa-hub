@@ -101,7 +101,12 @@ export default function DoctorV2OwnerDashboard() {
     const timeout = setTimeout(async () => {
       try {
         const docRef = doc(db, 'directory', entityDocId);
-        await updateDoc(docRef, entityData);
+        const { stripSensitiveDirectoryFields, savePrivateProfileFields } = await import('@/lib/sanitizeDirectoryPayload');
+        await updateDoc(docRef, stripSensitiveDirectoryFields(entityData));
+        if (auth.currentUser) {
+          const token = await auth.currentUser.getIdToken();
+          await savePrivateProfileFields(entityDocId, entityData, token);
+        }
         setSaveStatus("saved");
         setTimeout(() => setSaveStatus("idle"), 3000);
       } catch (err) {
