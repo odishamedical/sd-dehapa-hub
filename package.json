@@ -21,7 +21,7 @@
     "crypto": "^1.0.1",
     "date-fns": "^4.4.0",
     "firebase": "^12.13.0",
-    "firebase-admin": "^14.0.0",
+    "firebase-admin": "^13.10.0",
     "html2canvas": "^1.4.1",
     "html5-qrcode": "^2.3.8",
     "jotai": "^2.20.1",
