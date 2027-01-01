@@ -1,7 +1,8 @@
 import { NextRequest } from "next/server";
-import { initializeApp, getApps, cert, App } from "firebase-admin/app";
+import { initializeApp, getApps, cert, App, Credential } from "firebase-admin/app";
 import { getAuth, Auth } from "firebase-admin/auth";
 import { getFirestore, Firestore, FieldValue } from "firebase-admin/firestore";
+import { IdentityPoolClient } from "google-auth-library";
 import { V3AdminRole, isDashboardRole } from "./v3AdminRoles";
 
 const ADMIN_APP_NAME = "dehapa-v3-admin";
@@ -48,6 +49,54 @@ function getValidatedAdminApp(): App {
     }
   }
 
+  const wifProvider = (process.env.GCP_WIF_PROVIDER || "").trim();
+  const runtimeSaEmail = (process.env.GCP_RUNTIME_SA_EMAIL || "").trim();
+  const wifAudience = (process.env.GCP_WIF_AUDIENCE || "https://vercel.com/odishamedical-8478s-projects").trim();
+
+  if (wifProvider && runtimeSaEmail) {
+    const identityPoolClient = new IdentityPoolClient({
+      type: "external_account",
+      audience: wifProvider.startsWith("//iam.googleapis.com/")
+        ? wifProvider
+        : `//iam.googleapis.com/${wifProvider.replace(/^\/+/, "")}`,
+      subject_token_type: "urn:ietf:params:oauth:token-type:jwt",
+      token_url: "https://sts.googleapis.com/v1/token",
+      service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${runtimeSaEmail}:generateAccessToken`,
+      scopes: [
+        "https://www.googleapis.com/auth/cloud-platform",
+        "https://www.googleapis.com/auth/datastore",
+      ],
+      subject_token_supplier: {
+        getSubjectToken: async () => {
+          const oidcToken = (process.env.VERCEL_OIDC_TOKEN || "").trim();
+          if (!oidcToken) {
+            throw new Error(
+              `[V3 WIF GUARD] Missing VERCEL_OIDC_TOKEN for keyless authentication on '${projectId}'.`
+            );
+          }
+          return oidcToken;
+        },
+      },
+    });
+
+    const wifCredential: Credential = {
+      getAccessToken: async () => {
+        const res = await identityPoolClient.getAccessToken();
+        if (!res.token) {
+          throw new Error(`[V3 WIF GUARD] Failed to exchange OIDC token for '${projectId}' access token.`);
+        }
+        return {
+          access_token: res.token,
+          expires_in: 3500,
+        };
+      },
+    };
+
+    // Keep reference to wifAudience for validation diagnostics (never logs tokens)
+    void wifAudience;
+    return initializeApp({ credential: wifCredential, projectId }, ADMIN_APP_NAME);
+  }
+
   const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
   const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
 
@@ -66,7 +115,7 @@ function getValidatedAdminApp(): App {
   }
 
   throw new Error(
-    `[V3 ENV GUARD] Missing FIREBASE_ADMIN_CLIENT_EMAIL or FIREBASE_ADMIN_PRIVATE_KEY for '${projectId}'.`
+    `[V3 ENV GUARD] Missing keyless WIF config (GCP_WIF_PROVIDER + GCP_RUNTIME_SA_EMAIL) or service credentials for '${projectId}'.`
   );
 }
 
