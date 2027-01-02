@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
       (p) => p.credentialStatus === "verified"
     ).length;
     const legacyVerifiedProviders = providers.filter(
-      (p) => p.credentialStatus !== "verified" && Boolean(p.verified)
+      (p) => p.credentialStatus !== "verified" && (Boolean(p.verified) || Boolean(p.verifiedByDoctor))
     ).length;
     const unclaimedProviders = providers.filter((p) => !p.isClaimed).length;
 
