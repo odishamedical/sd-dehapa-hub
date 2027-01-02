@@ -241,7 +241,7 @@ export default function V3RevenueModule({ role, authedFetch, onToast }: Props) {
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 flex items-center gap-2">
           <Lock className="w-4 h-4 text-amber-600 shrink-0" />
           <span>
-            <strong>Staging Synthetic Ledger:</strong> Live Razorpay / payment gateways are strictly disabled (`livePaymentGatewayEnabled: false`). All amounts are in Indian Rupees (₹).
+            <strong>Manual Ledger Mode:</strong> Live Razorpay / payment gateways remain strictly disabled (`livePaymentGatewayEnabled: false`). All amounts are in Indian Rupees (₹).
           </span>
         </div>
 

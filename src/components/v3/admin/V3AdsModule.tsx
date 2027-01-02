@@ -109,7 +109,7 @@ export default function V3AdsModule({ authedFetch, onToast }: Props) {
         <div className="bg-[#F3F8FC] border border-[#D6E7F3] rounded-xl px-3.5 py-2.5 text-[11px] text-[#092B4C] flex items-center gap-2">
           <Lock className="w-4 h-4 text-[#0878D1] shrink-0" />
           <span>
-            <strong>Staging Mode:</strong> Live payments are disabled. Campaign scheduling and reporting run on synthetic staging metrics only.
+            <strong>Campaign Management Mode:</strong> Live payments are disabled. Manage ad placements, schedules, and AdSense slots cleanly.
           </span>
         </div>
       </div>

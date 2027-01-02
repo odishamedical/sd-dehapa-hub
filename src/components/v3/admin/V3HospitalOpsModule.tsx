@@ -267,7 +267,7 @@ export default function V3HospitalOpsModule({
         ) : tab === "hospitals" ? (
           hospitals.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-500">
-              No hospitals found. Click &ldquo;Add Hospital&rdquo; to create a staging hospital.
+              No hospitals found. Click &ldquo;Add Hospital&rdquo; to create a hospital.
             </div>
           ) : (
             hospitals.map((h) => (

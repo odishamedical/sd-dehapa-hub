@@ -64,6 +64,7 @@ interface OverviewPayload {
   kpis: {
     totalProviders: number;
     verifiedProviders: number;
+    legacyVerifiedProviders?: number;
     unclaimedProviders: number;
     pendingClaims: number;
     pendingImports: number;
@@ -563,7 +564,7 @@ export default function V3AdminShell() {
                   {
                     label: "Directory Providers",
                     value: overview?.kpis.totalProviders ?? 0,
-                    sub: `${overview?.kpis.verifiedProviders ?? 0} Verified • ${overview?.kpis.unclaimedProviders ?? 0} Unclaimed`,
+                    sub: `Credential Verified: ${overview?.kpis.verifiedProviders ?? 0} • Legacy Verified: ${overview?.kpis.legacyVerifiedProviders ?? 0} (Requires Review) • ${overview?.kpis.unclaimedProviders ?? 0} Unclaimed`,
                     icon: Stethoscope,
                     accent: "text-[#0878D1] bg-[#E8F4FD]",
                   },
