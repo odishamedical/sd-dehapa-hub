@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { FieldValue } from "firebase-admin/firestore";
-import { AdminAuthError, getAdminDb, verifyAdminRequest, writeAuditEvent } from "@/lib/v3AdminServer";
-import stagingSeed from "@/data/v3_staging_seed.json";
+import { AdminAuthError, getAdminDb, verifyAdminRequest } from "@/lib/v3AdminServer";
 
 export async function GET(req: NextRequest) {
   try {
@@ -115,45 +113,18 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// Super Admin only: Seed synthetic staging records (no real patient/provider data)
+// Synthetic staging seeding is disabled in controlled production release builds
 export async function POST(req: NextRequest) {
   try {
-    const ctx = await verifyAdminRequest(req, ["super_admin"]);
-    const db = getAdminDb();
-
-    const batch = db.batch();
-    for (const item of stagingSeed.providers) {
-      const ref = db.collection("directory").doc(item.id);
-      batch.set(
-        ref,
-        {
-          ...item,
-          updatedAt: FieldValue.serverTimestamp(),
-        },
-        { merge: true }
-      );
-    }
-    await batch.commit();
-
-    await writeAuditEvent({
-      actorUid: ctx.uid,
-      actorEmail: ctx.email,
-      actorRole: ctx.role,
-      action: "SEED_SYNTHETIC_STAGING_DATA",
-      targetType: "directory",
-      targetId: `batch-${stagingSeed.providers.length}`,
-      reason: "Batch A synthetic staging verification",
-      metadata: { count: stagingSeed.providers.length, projectId: ctx.projectId },
-    });
-
-    return NextResponse.json({
-      ok: true,
-      seeded: stagingSeed.providers.length,
-    });
+    await verifyAdminRequest(req, ["super_admin"]);
+    return NextResponse.json(
+      { error: "Synthetic staging seeding is disabled in controlled release builds." },
+      { status: 403 }
+    );
   } catch (err: any) {
     if (err instanceof AdminAuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
-    return NextResponse.json({ error: "Failed to seed synthetic data." }, { status: 500 });
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   }
 }
