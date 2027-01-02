@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import {
   AdminAuthError,
   getAdminDb,
+  isSyntheticSeedingAllowed,
   verifyAdminRequest,
   writeAuditEvent,
 } from "@/lib/v3AdminServer";
@@ -245,14 +246,22 @@ export async function POST(req: NextRequest) {
       "district_manager",
     ]);
     const body = await req.json();
-    const db = getAdminDb();
-
     const useSyntheticSample = Boolean(body.seedSynthetic);
+    const requestedSourceType = String(body.sourceType || "").trim().toLowerCase();
+
+    if ((useSyntheticSample || requestedSourceType === "synthetic_staging") && !isSyntheticSeedingAllowed(ctx.projectId)) {
+      return NextResponse.json(
+        { error: "Synthetic import seeding is strictly disabled in production." },
+        { status: 403 }
+      );
+    }
+
+    const db = getAdminDb();
     const sourceName = String(
       body.sourceName ||
-        (useSyntheticSample ? "Synthetic Odisha Multi-District Batch" : "Custom Staging Upload")
+        (useSyntheticSample ? "Synthetic Odisha Multi-District Batch" : "Custom Provider Upload")
     ).trim();
-    const sourceType = String(body.sourceType || "synthetic_staging").trim();
+    const sourceType = String(body.sourceType || "manual_upload").trim();
 
     let rawRows: any[] = useSyntheticSample
       ? SYNTHETIC_IMPORT_SAMPLE

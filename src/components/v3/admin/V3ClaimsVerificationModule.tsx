@@ -238,13 +238,15 @@ export default function V3ClaimsVerificationModule({
           </div>
           <div className="flex flex-wrap gap-2">
             {tab === "claims" ? (
-              <button
-                type="button"
-                onClick={() => setNewClaimOpen(true)}
-                className="inline-flex items-center gap-1.5 bg-[#0878D1] hover:bg-[#092B4C] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer"
-              >
-                <Plus className="w-4 h-4" /> Stage Synthetic Claim
-              </button>
+              process.env.NEXT_PUBLIC_DEHAPA_ENV === "staging" ? (
+                <button
+                  type="button"
+                  onClick={() => setNewClaimOpen(true)}
+                  className="inline-flex items-center gap-1.5 bg-[#0878D1] hover:bg-[#092B4C] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Stage Synthetic Claim
+                </button>
+              ) : null
             ) : (
               <button
                 type="button"

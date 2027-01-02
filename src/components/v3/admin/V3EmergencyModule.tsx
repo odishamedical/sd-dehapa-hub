@@ -159,7 +159,7 @@ export default function V3EmergencyModule({
           </div>
         ) : listings.length === 0 ? (
           <div className="p-8 text-center text-xs text-slate-500">
-            No emergency listings found. Click &ldquo;Add Emergency Listing&rdquo; to create a staging entry.
+            No emergency listings found. Click &ldquo;Add Emergency Listing&rdquo; to create an emergency entry.
           </div>
         ) : (
           listings.map((item) => (

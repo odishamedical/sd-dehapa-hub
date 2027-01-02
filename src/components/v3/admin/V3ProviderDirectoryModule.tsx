@@ -304,7 +304,7 @@ export default function V3ProviderDirectoryModule({
       <section className="bg-white border border-[#D6E7F3] rounded-2xl shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-8 text-center text-xs font-bold text-slate-500">
-            Loading staging providers...
+            Loading providers...
           </div>
         ) : providers.length === 0 ? (
           <div className="p-8 text-center text-xs sm:text-sm text-slate-600">

@@ -312,3 +312,19 @@ export async function writeAuditEvent(params: {
     createdAt: FieldValue.serverTimestamp(),
   });
 }
+
+/**
+ * Fail-closed server-side guard: synthetic data seeding is ONLY permitted
+ * when all runtime & project checks explicitly confirm the isolated staging project.
+ */
+export function isSyntheticSeedingAllowed(projectId: string): boolean {
+  const runtimeEnv = (process.env.DEHAPA_RUNTIME_ENV || "").trim().toLowerCase();
+  const publicEnv = (process.env.NEXT_PUBLIC_DEHAPA_ENV || "").trim().toLowerCase();
+  const vercelEnv = (process.env.VERCEL_ENV || "").trim().toLowerCase();
+  return (
+    projectId === "sd-dehapa-v3-staging" &&
+    runtimeEnv === "staging" &&
+    publicEnv === "staging" &&
+    vercelEnv !== "production"
+  );
+}
