@@ -228,14 +228,16 @@ export default function V3ImportsModule({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={handleSeedSyntheticBatch}
-              className="inline-flex items-center justify-center gap-1.5 bg-[#0878D1] hover:bg-[#092B4C] disabled:opacity-60 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" /> Stage Synthetic Batch
-            </button>
+            {process.env.NEXT_PUBLIC_DEHAPA_ENV === "staging" && (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleSeedSyntheticBatch}
+                className="inline-flex items-center justify-center gap-1.5 bg-[#0878D1] hover:bg-[#092B4C] disabled:opacity-60 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer"
+              >
+                <Plus className="w-4 h-4" /> Stage Synthetic Batch
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setStageOpen(true)}

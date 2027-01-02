@@ -217,7 +217,7 @@ export default function V3WebsiteContentModule({ authedFetch, onToast }: Props) 
               Website Control &amp; Health Library
             </h2>
             <p className="text-xs text-slate-500">
-              Admin control &amp; staging preview implemented. Live production public site (www.dehapa.com) remains untouched.
+              Manage homepage sections, layout configuration, and Health Library entries.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -267,7 +267,7 @@ export default function V3WebsiteContentModule({ authedFetch, onToast }: Props) 
               <span className="font-bold text-[#092B4C]">Draft v{config.version}</span>
               {publishedConfig && (
                 <span className="ml-2 px-2 py-0.5 rounded-full bg-teal-50 text-[#00A99D] font-bold text-[10px]">
-                  Staging Published v{publishedConfig.version}
+                  Published v{publishedConfig.version}
                 </span>
               )}
             </div>
@@ -293,7 +293,7 @@ export default function V3WebsiteContentModule({ authedFetch, onToast }: Props) 
                 onClick={handlePublishStaging}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00A99D] text-white text-xs font-bold cursor-pointer"
               >
-                <Send className="w-3.5 h-3.5" /> Publish to Staging
+                <Send className="w-3.5 h-3.5" /> Publish
               </button>
             </div>
           </div>
@@ -448,14 +448,16 @@ export default function V3WebsiteContentModule({ authedFetch, onToast }: Props) 
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={handleSeedLibrary}
-                className="px-3 py-2 rounded-xl bg-[#E8F4FD] text-[#0878D1] text-xs font-bold cursor-pointer"
-              >
-                Seed Synthetic Books/Conditions
-              </button>
+              {process.env.NEXT_PUBLIC_DEHAPA_ENV === "staging" && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={handleSeedLibrary}
+                  className="px-3 py-2 rounded-xl bg-[#E8F4FD] text-[#0878D1] text-xs font-bold cursor-pointer"
+                >
+                  Seed Synthetic Books/Conditions
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setNewLibOpen(true)}

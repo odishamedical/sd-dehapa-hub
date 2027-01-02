@@ -446,7 +446,7 @@ export default function V3HospitalOpsModule({
         <div className="fixed inset-0 z-[10000] bg-slate-900/50 flex items-center justify-center p-4">
           <form onSubmit={handleCreateHospital} className="bg-white rounded-2xl border border-[#D6E7F3] shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-[#092B4C] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="text-sm font-black">Add Staging Hospital</h3>
+              <h3 className="text-sm font-black">Add Hospital</h3>
               <button type="button" onClick={() => setHospOpen(false)}><X className="w-5 h-5" /></button>
             </div>
             <div className="p-5 space-y-3 text-xs">

@@ -486,7 +486,7 @@ export default function V3AdminShell() {
                   {activeNavItem?.number} {activeNavItem?.label}
                 </h1>
                 <span className="px-2 py-0.5 rounded-full bg-teal-50 border border-[#00A99D]/30 text-[#00A99D] text-[10px] font-extrabold uppercase">
-                  Staging: {adminMe.projectId}
+                  {process.env.NEXT_PUBLIC_DEHAPA_ENV === "staging" ? "Staging" : "Production"}: {adminMe.projectId}
                 </span>
               </div>
             </div>
@@ -524,7 +524,7 @@ export default function V3AdminShell() {
               </button>
               {showNotifs && (
                 <div className="absolute right-0 mt-2 w-72 bg-white border border-[#D6E7F3] rounded-2xl shadow-xl p-4 z-40 space-y-2 text-xs">
-                  <div className="font-black text-[#092B4C]">Staging System Status</div>
+                  <div className="font-black text-[#092B4C]">System Status</div>
                   <p className="text-slate-600">
                     Connected strictly to <strong>{adminMe.projectId}</strong> with server-verified RBAC.
                   </p>
@@ -561,7 +561,7 @@ export default function V3AdminShell() {
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {[
                   {
-                    label: "Staging Providers",
+                    label: "Directory Providers",
                     value: overview?.kpis.totalProviders ?? 0,
                     sub: `${overview?.kpis.verifiedProviders ?? 0} Verified • ${overview?.kpis.unclaimedProviders ?? 0} Unclaimed`,
                     icon: Stethoscope,
@@ -584,7 +584,7 @@ export default function V3AdminShell() {
                   {
                     label: "Emergency Listings",
                     value: overview?.kpis.emergencyCount ?? 0,
-                    sub: "Staging emergency records",
+                    sub: "Active emergency records",
                     icon: AlertTriangle,
                     accent: "text-rose-600 bg-rose-50",
                   },
@@ -615,7 +615,7 @@ export default function V3AdminShell() {
                     <h2 className="text-base font-black text-[#092B4C] flex items-center gap-2">
                       <ClipboardList className="w-4 h-4 text-[#0878D1]" /> Priority Action Queue
                     </h2>
-                    {adminMe.role === "super_admin" && (
+                    {adminMe.role === "super_admin" && process.env.NEXT_PUBLIC_DEHAPA_ENV === "staging" && (
                       <button
                         type="button"
                         onClick={handleSeedSynthetic}
@@ -653,11 +653,11 @@ export default function V3AdminShell() {
                 {/* Geographic Coverage */}
                 <section className="lg:col-span-5 bg-white border border-[#D6E7F3] rounded-2xl p-5 shadow-xs space-y-4">
                   <h2 className="text-base font-black text-[#092B4C] flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-[#00A99D]" /> Geographic Coverage (Staging)
+                    <Building2 className="w-4 h-4 text-[#00A99D]" /> Geographic Coverage
                   </h2>
                   {(overview?.districtCoverage || []).length === 0 ? (
                     <p className="text-xs text-slate-600 bg-[#F3F8FC] rounded-xl p-4">
-                      No staging providers yet. Click &ldquo;Seed Synthetic Data&rdquo; to populate sample Odisha districts.
+                      No directory providers found across districts yet.
                     </p>
                   ) : (
                     <div className="space-y-2.5">
@@ -736,7 +736,7 @@ export default function V3AdminShell() {
                   <form onSubmit={handleAssignRole} className="space-y-3">
                     <div>
                       <label className="block text-xs font-bold text-[#092B4C] mb-1">
-                        Staging User Email (must exist in Firebase Auth)
+                        User Email (must exist in Firebase Auth)
                       </label>
                       <input
                         type="email"
@@ -806,7 +806,7 @@ export default function V3AdminShell() {
 
               {/* Admin Users Table */}
               <section className="lg:col-span-7 bg-white border border-[#D6E7F3] rounded-2xl p-5 shadow-xs space-y-4">
-                <h2 className="text-base font-black text-[#092B4C]">Authorized Staging Admins</h2>
+                <h2 className="text-base font-black text-[#092B4C]">Authorized Admins</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
@@ -835,7 +835,7 @@ export default function V3AdminShell() {
                       {adminUsers.length === 0 && (
                         <tr>
                           <td colSpan={4} className="py-6 text-center text-slate-500">
-                            No records in staging `admin_users` yet.
+                            No records in `admin_users` yet.
                           </td>
                         </tr>
                       )}

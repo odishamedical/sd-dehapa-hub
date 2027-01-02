@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import {
   AdminAuthError,
   getAdminDb,
+  isSyntheticSeedingAllowed,
   verifyAdminRequest,
   writeAuditEvent,
 } from "@/lib/v3AdminServer";
@@ -114,6 +115,14 @@ export async function POST(req: NextRequest) {
       "content_editor",
     ]);
     const body = await req.json();
+
+    if (body.seedSynthetic && !isSyntheticSeedingAllowed(ctx.projectId)) {
+      return NextResponse.json(
+        { error: "Synthetic Health Library seeding is strictly disabled in production." },
+        { status: 403 }
+      );
+    }
+
     const db = getAdminDb();
 
     if (body.seedSynthetic) {
