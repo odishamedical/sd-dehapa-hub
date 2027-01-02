@@ -31,6 +31,22 @@ export function PluginEngineProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (!isTenantLoaded) return;
 
+    const skipRemotePlugins =
+      typeof window !== "undefined" &&
+      (window.location.pathname.startsWith("/v3/admin") ||
+        process.env.NEXT_PUBLIC_DEHAPA_ENV === "staging");
+
+    if (skipRemotePlugins) {
+      const allPlugins = PluginRegistry.getAllPlugins();
+      const defaults: Record<string, boolean> = {};
+      allPlugins.forEach((p) => {
+        defaults[p.id] = p.enabled;
+      });
+      setActivePlugins(defaults);
+      setLoading(false);
+      return;
+    }
+
     // Use tenant specific config, fallback to global_config if tenant has no specific overrides yet
     const docId = activeTenant.slug === 'general' ? 'global_config' : activeTenant.slug;
     const docRef = doc(db, 'plugin_settings', docId);

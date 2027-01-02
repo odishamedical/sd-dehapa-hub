@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, Suspense } from "react";
+import React, { useEffect, useMemo, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -176,6 +176,18 @@ function GuidesLibraryInner() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [onlyFreeOnline, setOnlyFreeOnline] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [hiddenSlugs, setHiddenSlugs] = useState<string[]>([]);
+
+  useEffect(() => {
+    fetch("/api/v3/public/config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cfg) => {
+        if (cfg && Array.isArray(cfg.hiddenBookSlugs)) {
+          setHiddenSlugs(cfg.hiddenBookSlugs);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const toggleTag = (val: string) => {
     setSelectedTags((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
@@ -191,6 +203,7 @@ function GuidesLibraryInner() {
   const filteredBooks = useMemo(() => {
     const q = query.trim().toLowerCase();
     return ALL_V3_BOOKS.filter((b) => {
+      if (hiddenSlugs.includes(b.slug)) return false;
       const aud = b.audience || "patient";
       if (audienceTab !== "all" && aud !== audienceTab) return false;
       if (q) {
@@ -201,7 +214,7 @@ function GuidesLibraryInner() {
       if (onlyFreeOnline && !b.hasOnlineReader) return false;
       return true;
     });
-  }, [query, audienceTab, selectedTags, onlyFreeOnline]);
+  }, [query, audienceTab, selectedTags, onlyFreeOnline, hiddenSlugs]);
 
   const featuredChapters = [
     {

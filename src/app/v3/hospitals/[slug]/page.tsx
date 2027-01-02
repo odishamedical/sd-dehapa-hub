@@ -21,6 +21,11 @@ import {
 } from "lucide-react";
 import { V3_DEPARTMENTS, V3Hospital, getHospitalBySlug, getDoctorsForHospital } from "@/data/v3Catalog";
 import { fetchLiveHospitalAndDoctors, mergeHospitalDoctors } from "@/lib/v3FirestoreHospital";
+import {
+  PublicBatchEHospital,
+  fetchPublishedBatchEHospitals,
+  mapBatchEHospitalToV3,
+} from "@/lib/v3PublicHospitalClient";
 import { PHASE1_BANNER_TEXT } from "@/lib/phaseFlags";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { V3DoctorCard } from "@/components/v3/V3DoctorCard";
@@ -38,13 +43,19 @@ function HospitalProfileInner({ slug }: { slug: string }) {
 
   const staticHospital = getHospitalBySlug(slug);
   const [liveHospital, setLiveHospital] = useState<V3Hospital | null>(null);
+  const [batchEHospital, setBatchEHospital] = useState<PublicBatchEHospital | null>(null);
   const [liveDoctors, setLiveDoctors] = useState<any[]>([]);
   const [loadingLive, setLoadingLive] = useState(!staticHospital);
 
   useEffect(() => {
     let active = true;
-    fetchLiveHospitalAndDoctors(slug, staticHospital?.name).then(({ liveHospital: lh, liveDoctors: ld }) => {
+    Promise.all([
+      fetchLiveHospitalAndDoctors(slug, staticHospital?.name),
+      fetchPublishedBatchEHospitals(),
+    ]).then(([{ liveHospital: lh, liveDoctors: ld }, batchList]) => {
       if (!active) return;
+      const matchedBatch = batchList.find((h) => h.slug === slug || h.id === slug) || null;
+      if (matchedBatch) setBatchEHospital(matchedBatch);
       if (lh) setLiveHospital(lh);
       if (ld.length > 0) setLiveDoctors(ld);
       setLoadingLive(false);
@@ -54,13 +65,46 @@ function HospitalProfileInner({ slug }: { slug: string }) {
     };
   }, [slug, staticHospital?.name]);
 
-  const hospital = staticHospital || liveHospital;
+  const hospital = staticHospital || (batchEHospital ? mapBatchEHospitalToV3(batchEHospital) : null) || liveHospital;
+  const batchEDoctors = useMemo(() => {
+    if (!batchEHospital) return [];
+    const list: any[] = [];
+    for (const dept of batchEHospital.departments) {
+      for (const docAff of dept.doctors) {
+        const schedText = docAff.schedules
+          .map((s) => `${s.days.join("/")} ${s.startTime}-${s.endTime} (${s.roomNo})`)
+          .join(" • ");
+        list.push({
+          id: docAff.doctorProviderId,
+          name: docAff.doctorName,
+          designation: docAff.roleTitle,
+          department: dept.name,
+          subCategory: dept.name,
+          opdTimings: schedText || "By Appointment",
+          verified: true,
+        });
+      }
+    }
+    return list;
+  }, [batchEHospital]);
+
   const doctors = useMemo(
-    () => mergeHospitalDoctors(getDoctorsForHospital(slug), liveDoctors),
-    [slug, liveDoctors]
+    () => mergeHospitalDoctors(getDoctorsForHospital(slug), [...batchEDoctors, ...liveDoctors]),
+    [slug, batchEDoctors, liveDoctors]
   );
 
   const deptListWithCounts = useMemo(() => {
+    if (batchEHospital && !staticHospital) {
+      return batchEHospital.departments.map((d) => ({
+        slug: d.slug,
+        name: d.name,
+        shortDesc: d.services.join(", ") || `Approved ${d.name} department`,
+        image: "/vimsar/depts/dept_general_medicine.jpg",
+        match: [d.name.toLowerCase()],
+        count: d.doctors.length,
+        isSelectedByHospital: true,
+      }));
+    }
     const listedDepts = (hospital?.departments || []).map((x) => x.toLowerCase());
     return V3_DEPARTMENTS.map((dept) => {
       const count = doctors.filter((d) => {
@@ -72,7 +116,7 @@ function HospitalProfileInner({ slug }: { slug: string }) {
       );
       return { ...dept, count, isSelectedByHospital };
     }).filter((d) => d.count > 0 || d.isSelectedByHospital || slug === "vimsar");
-  }, [doctors, hospital?.departments, slug]);
+  }, [batchEHospital, staticHospital, doctors, hospital?.departments, slug]);
 
   const filteredDepts = useMemo(() => {
     const q = deptQuery.trim().toLowerCase();

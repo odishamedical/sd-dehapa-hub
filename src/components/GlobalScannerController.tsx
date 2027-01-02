@@ -42,7 +42,7 @@ export default function GlobalScannerController() {
   };
 
   const pathname = usePathname();
-  if (pathname?.startsWith('/consultation')) return null;
+  if (pathname?.startsWith('/consultation') || pathname?.startsWith('/v3/admin')) return null;
 
   return (
     <>

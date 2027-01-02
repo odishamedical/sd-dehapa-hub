@@ -163,6 +163,7 @@ export default function V3HomepagePreview() {
   const [city, setCity] = useState("");
   const [featuredDoctors, setFeaturedDoctors] = useState<any[]>(DEFAULT_FEATURED_DOCTORS);
   const [books, setBooks] = useState(ISBN_BOOKS);
+  const [publicCfg, setPublicCfg] = useState<any>(null);
   const [doctorsPaused, setDoctorsPaused] = useState(false);
   const [booksPaused, setBooksPaused] = useState(false);
   const [doctorsTick, setDoctorsTick] = useState(0);
@@ -193,8 +194,21 @@ export default function V3HomepagePreview() {
   };
 
   useEffect(() => {
-    // Randomize books order on client mount (hydration-safe)
-    setBooks(shuffleArray(ISBN_BOOKS));
+    // Load published V3 public configuration from staging (sections, nav, ads, emergency, hidden books)
+    fetch("/api/v3/public/config", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cfg) => {
+        if (!cfg) return;
+        setPublicCfg(cfg);
+        if (cfg.website?.seo?.title) {
+          document.title = cfg.website.seo.title;
+        }
+        const hidden: string[] = Array.isArray(cfg.hiddenBookSlugs) ? cfg.hiddenBookSlugs : [];
+        setBooks(shuffleArray(ISBN_BOOKS.filter((b) => !hidden.includes(b.slug))));
+      })
+      .catch(() => {
+        setBooks(shuffleArray(ISBN_BOOKS));
+      });
 
     const loadFeatured = async () => {
       try {
@@ -274,12 +288,36 @@ export default function V3HomepagePreview() {
 
   const activePlaceholder = SEARCH_TABS.find((t) => t.key === searchTab)?.placeholder || "";
 
+  const effectiveNav = publicCfg?.website?.navMenus
+    ? [
+        { label: "Home", href: "/" },
+        ...publicCfg.website.navMenus.map((m: any) => ({
+          label: m.label,
+          href: m.href,
+          isEmergency: m.href === "/v3/emergency",
+        })),
+      ]
+    : QUICK_NAV;
+
+  const visibleSectionKeys = new Set<string>(
+    (publicCfg?.website?.sections || []).map((s: any) => s.key)
+  );
+  const hasPublishedSections = Boolean(publicCfg?.website?.sections);
+  const isSectionVisible = (key: string) =>
+    !hasPublishedSections || visibleSectionKeys.has(key);
+  const homeEmergencies = (publicCfg?.activeEmergencies || []).filter(
+    (e: any) => e.showOnHomepage
+  );
+  const homeAds = (publicCfg?.activeAds || []).filter(
+    (a: any) => a.placementSlot === "home_top" || a.placementSlot === "home_mid"
+  );
+
   return (
     <div className="min-h-screen bg-[#f5fafd] text-slate-900 font-sans pb-16 md:pb-0">
       {/* 1. Section Navigation Strip */}
       <nav className="bg-white border-b border-slate-200 shadow-xs mt-20 md:mt-24">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {QUICK_NAV.map((item) => (
+          {effectiveNav.map((item: any) => (
             <Link
               key={item.label}
               href={item.href}
@@ -418,6 +456,66 @@ export default function V3HomepagePreview() {
           </div>
         </div>
       </section>
+
+      {/* 3. Dynamic Published Staging Blocks (Emergency Strip & Ad/Sponsor Slots) */}
+      {(isSectionVisible("emergency_strip") && homeEmergencies.length > 0) ||
+      (isSectionVisible("ad_slot_top") && homeAds.length > 0) ? (
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 space-y-3">
+          {isSectionVisible("emergency_strip") && homeEmergencies.length > 0 && (
+            <div
+              data-testid="homepage-emergency-strip"
+              className="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[11px] font-black uppercase">
+                  24x7 Emergency Network
+                </span>
+                {homeEmergencies.map((em: any) => (
+                  <a
+                    key={em.id}
+                    href={`tel:${em.phone}`}
+                    className="text-xs font-bold text-[#092B4C] bg-white border border-rose-200 px-3 py-1.5 rounded-xl hover:border-rose-400"
+                  >
+                    {em.name} ({em.district}): <span className="text-rose-600">{em.phone}</span>{" "}
+                    {em.contactVerifiedDate && (
+                      <span className="text-[10px] text-[#00A99D] ml-1">
+                        • Verified {em.contactVerifiedDate}
+                      </span>
+                    )}
+                  </a>
+                ))}
+              </div>
+              <Link href="/v3/emergency" className="text-xs font-extrabold text-rose-700 hover:underline">
+                All Emergency Contacts &rarr;
+              </Link>
+            </div>
+          )}
+
+          {isSectionVisible("ad_slot_top") && homeAds.length > 0 && (
+            <div
+              data-testid="homepage-ad-slots"
+              className="grid grid-cols-1 md:grid-cols-2 gap-3"
+            >
+              {homeAds.map((ad: any) => (
+                <div
+                  key={ad.id}
+                  className="bg-white border border-[#D6E7F3] rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-xs"
+                >
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                      Sponsored • {ad.sponsorName}
+                    </span>
+                    <div className="text-sm font-black text-[#092B4C] mt-1">{ad.title}</div>
+                  </div>
+                  <span className="text-[11px] font-bold text-[#0878D1]">
+                    {ad.campaignType === "adsense_slot" ? "AdSense Slot" : "Featured"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
 
       {/* 3. Crisp 6-Pill Floating Icon Trust & Emergency Bar */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 pb-2">
@@ -889,6 +987,7 @@ export default function V3HomepagePreview() {
       </section>
 
       {/* 9. Official ISBN Medical & Wisdom Books Carousel (Below Healthcare Journey) */}
+      {isSectionVisible("health_library") && (
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
           <div>
@@ -1003,6 +1102,7 @@ export default function V3HomepagePreview() {
           </button>
         </div>
       </section>
+      )}
 
       {/* Sticky Mobile App Bottom Navigation */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200 shadow-lg grid grid-cols-5 py-2 px-1 text-center">

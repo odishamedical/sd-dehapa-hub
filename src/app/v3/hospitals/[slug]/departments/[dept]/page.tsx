@@ -22,6 +22,11 @@ import {
   getDoctorsForHospital,
 } from "@/data/v3Catalog";
 import { fetchLiveHospitalAndDoctors, mergeHospitalDoctors } from "@/lib/v3FirestoreHospital";
+import {
+  PublicBatchEHospital,
+  fetchPublishedBatchEHospitals,
+  mapBatchEHospitalToV3,
+} from "@/lib/v3PublicHospitalClient";
 import { PHASE1_BANNER_TEXT } from "@/lib/phaseFlags";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 import { V3DoctorCard } from "@/components/v3/V3DoctorCard";
@@ -36,13 +41,19 @@ export default function V3HospitalDepartmentDetailPage({
 
   const staticHospital = getHospitalBySlug(slug);
   const [liveHospital, setLiveHospital] = useState<V3Hospital | null>(null);
+  const [batchEHospital, setBatchEHospital] = useState<PublicBatchEHospital | null>(null);
   const [liveDoctors, setLiveDoctors] = useState<any[]>([]);
   const [loadingLive, setLoadingLive] = useState(!staticHospital);
 
   useEffect(() => {
     let active = true;
-    fetchLiveHospitalAndDoctors(slug, staticHospital?.name).then(({ liveHospital: lh, liveDoctors: ld }) => {
+    Promise.all([
+      fetchLiveHospitalAndDoctors(slug, staticHospital?.name),
+      fetchPublishedBatchEHospitals(),
+    ]).then(([{ liveHospital: lh, liveDoctors: ld }, batchList]) => {
       if (!active) return;
+      const matchedBatch = batchList.find((h) => h.slug === slug || h.id === slug) || null;
+      if (matchedBatch) setBatchEHospital(matchedBatch);
       if (lh) setLiveHospital(lh);
       if (ld.length > 0) setLiveDoctors(ld);
       setLoadingLive(false);
@@ -52,17 +63,43 @@ export default function V3HospitalDepartmentDetailPage({
     };
   }, [slug, staticHospital?.name]);
 
-  const hospital = staticHospital || liveHospital;
-  const department = getDepartmentBySlug(dept);
+  const hospital = staticHospital || (batchEHospital ? mapBatchEHospitalToV3(batchEHospital) : null) || liveHospital;
+  const matchedBatchDept = batchEHospital?.departments.find((d) => d.slug === dept || d.id === dept) || null;
+  const department =
+    getDepartmentBySlug(dept) ||
+    (matchedBatchDept
+      ? {
+          slug: matchedBatchDept.slug,
+          name: matchedBatchDept.name,
+          shortDesc: matchedBatchDept.services.join(", ") || `Approved ${matchedBatchDept.name} department`,
+          about: `${matchedBatchDept.name} at ${batchEHospital?.name}${matchedBatchDept.headDoctorName ? ` — Headed by ${matchedBatchDept.headDoctorName}` : ""}.`,
+          services: matchedBatchDept.services.length ? matchedBatchDept.services : ["Specialist OPD", "Diagnostics & Consultation"],
+          image: "/vimsar/depts/dept_general_medicine.jpg",
+          match: [matchedBatchDept.name.toLowerCase()],
+        }
+      : null);
 
   const deptDoctors = useMemo(() => {
     if (!hospital || !department) return [];
+    if (matchedBatchDept) {
+      return matchedBatchDept.doctors.map((d) => ({
+        id: d.doctorProviderId,
+        name: d.doctorName,
+        designation: d.roleTitle,
+        department: matchedBatchDept.name,
+        subCategory: matchedBatchDept.name,
+        opdTimings:
+          d.schedules.map((s) => `${s.days.join("/")} ${s.startTime}-${s.endTime} (${s.roomNo})`).join(" • ") ||
+          "OPD Schedule Approved",
+        verified: true,
+      }));
+    }
     const allDocs = mergeHospitalDoctors(getDoctorsForHospital(slug), liveDoctors);
     return allDocs.filter((d) => {
       const sub = `${d.subCategory || ""} ${d.department || ""}`.toLowerCase();
       return department.match.some((m) => sub.includes(m));
     });
-  }, [hospital, department, slug, liveDoctors]);
+  }, [hospital, department, matchedBatchDept, slug, liveDoctors]);
 
   if (loadingLive && !hospital) {
     return (
