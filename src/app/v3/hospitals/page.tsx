@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { V3_HOSPITALS, getDoctorsForHospital, V3Hospital } from "@/data/v3Catalog";
+import { fetchPublishedBatchEHospitals, mapBatchEHospitalToV3 } from "@/lib/v3PublicHospitalClient";
 import { V3SubNav, V3MobileBottomNav } from "@/components/v3/V3SubNav";
 
 function HospitalsDirectoryInner() {
@@ -27,10 +28,17 @@ function HospitalsDirectoryInner() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedDistricts, setSelectedDistricts] = useState<string[]>([]);
   const [firestoreHospitals, setFirestoreHospitals] = useState<V3Hospital[]>([]);
+  const [batchEHospitals, setBatchEHospitals] = useState<V3Hospital[]>([]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState({ type: true, district: true });
 
   useEffect(() => {
+    fetchPublishedBatchEHospitals().then((list) => {
+      if (list.length > 0) {
+        setBatchEHospitals(list.map(mapBatchEHospitalToV3));
+      }
+    });
+
     const fetchLive = async () => {
       try {
         const { collection, getDocs, query: fsQuery } = await import("firebase/firestore");
@@ -72,7 +80,23 @@ function HospitalsDirectoryInner() {
     fetchLive();
   }, []);
 
-  const allHospitals = useMemo(() => [...V3_HOSPITALS, ...firestoreHospitals], [firestoreHospitals]);
+  const allHospitals = useMemo(() => {
+    const seen = new Set(V3_HOSPITALS.map((h) => h.slug));
+    const combined = [...V3_HOSPITALS];
+    for (const bh of batchEHospitals) {
+      if (!seen.has(bh.slug)) {
+        seen.add(bh.slug);
+        combined.push(bh);
+      }
+    }
+    for (const fh of firestoreHospitals) {
+      if (!seen.has(fh.slug)) {
+        seen.add(fh.slug);
+        combined.push(fh);
+      }
+    }
+    return combined;
+  }, [batchEHospitals, firestoreHospitals]);
 
   const typeOptions = useMemo(() => {
     return Array.from(new Set(allHospitals.map((h) => h.type)));

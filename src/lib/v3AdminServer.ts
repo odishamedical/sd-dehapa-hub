@@ -10,6 +10,42 @@ import { V3AdminRole, isDashboardRole } from "./v3AdminRoles";
 
 const ADMIN_APP_NAME = "dehapa-v3-admin";
 
+let wifTempDir: string | null = null;
+let wifCleanupRegistered = false;
+
+function cleanupWifCredentialsDir(): void {
+  if (!wifTempDir) return;
+  const dirToClean = wifTempDir;
+  wifTempDir = null;
+  try {
+    const tokenFile = path.join(dirToClean, "oidc.txt");
+    if (fs.existsSync(tokenFile)) {
+      fs.writeFileSync(tokenFile, "", { encoding: "utf8", mode: 0o600 });
+    }
+    fs.rmSync(dirToClean, { recursive: true, force: true });
+  } catch {
+    // Best-effort ephemeral cleanup on container shutdown
+  }
+}
+
+function getWifTempDir(): string {
+  if (!wifTempDir || !fs.existsSync(wifTempDir)) {
+    wifTempDir = fs.mkdtempSync(path.join(os.tmpdir(), "dehapa-wif-"));
+    try {
+      fs.chmodSync(wifTempDir, 0o700);
+    } catch {
+      // Windows does not enforce POSIX chmod bits; harmless
+    }
+  }
+  if (!wifCleanupRegistered) {
+    wifCleanupRegistered = true;
+    process.once("exit", cleanupWifCredentialsDir);
+    process.once("SIGTERM", cleanupWifCredentialsDir);
+    process.once("SIGINT", cleanupWifCredentialsDir);
+  }
+  return wifTempDir;
+}
+
 function syncWifCredentialsFile(wifProvider: string, runtimeSaEmail: string, projectId: string): string {
   let oidcToken = "";
   try {
@@ -22,9 +58,9 @@ function syncWifCredentialsFile(wifProvider: string, runtimeSaEmail: string, pro
       `[V3 WIF GUARD] Missing VERCEL_OIDC_TOKEN for keyless authentication on '${projectId}'.`
     );
   }
-  const tmpDir = os.tmpdir();
-  const tokenFilePath = path.join(tmpDir, "dehapa-vercel-oidc-token.txt");
-  const credFilePath = path.join(tmpDir, "dehapa-gcp-wif-cred.json");
+  const tmpDir = getWifTempDir();
+  const tokenFilePath = path.join(tmpDir, "oidc.txt");
+  const credFilePath = path.join(tmpDir, "wif.json");
 
   fs.writeFileSync(tokenFilePath, oidcToken, { encoding: "utf8", mode: 0o600 });
 

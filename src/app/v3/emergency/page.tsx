@@ -19,8 +19,13 @@ interface LiveAmbulance {
   id: string;
   name: string;
   city: string;
+  district?: string;
+  serviceType?: string;
+  serviceAreas?: string;
   phone?: string;
   vehicleType?: string;
+  contactVerifiedDate?: string;
+  availabilityNote?: string;
 }
 
 const EMERGENCY_HELPLINES = [
@@ -69,25 +74,25 @@ export default function V3EmergencyPage() {
   useEffect(() => {
     const fetchAmbulances = async () => {
       try {
-        const { collection, getDocs, query: fsQuery } = await import("firebase/firestore");
-        const { db } = await import("@/lib/firebase");
-        const snap = await getDocs(fsQuery(collection(db, "directory")));
+        const res = await fetch("/api/v3/public/config", { cache: "no-store" });
         const list: LiveAmbulance[] = [];
-        snap.docs.forEach((d) => {
-          const data: any = d.data();
-          const cat = (data.category || "").toLowerCase();
-          const role = (data.role || "").toLowerCase();
-          const isLive = data.isPublic !== false && data.isPublished !== false && data.adminLocked !== true;
-          if ((cat === "ambulance" || role === "ambulance") && isLive) {
+        if (res.ok) {
+          const cfg = await res.json();
+          for (const item of cfg.activeEmergencies || []) {
             list.push({
-              id: d.id,
-              name: data.name || "Ambulance Service",
-              city: data.city || "Odisha",
-              phone: data.phone || data.whatsapp,
-              vehicleType: data.subCategory || "ALS / BLS Ambulance",
+              id: item.id,
+              name: item.name,
+              city: item.city || item.district || "Odisha",
+              district: item.district,
+              serviceType: item.serviceType,
+              serviceAreas: item.serviceAreas,
+              phone: item.phone,
+              vehicleType: (item.serviceType || "ambulance").replace(/_/g, " ").toUpperCase(),
+              contactVerifiedDate: item.contactVerifiedDate,
+              availabilityNote: item.availabilityNote,
             });
           }
-        });
+        }
         setAmbulances(list);
       } catch {
         // fallback cleanly
@@ -253,9 +258,17 @@ export default function V3EmergencyPage() {
                 <div key={a.id} className="bg-[#F8FBFE] border border-[#D6E7F3] rounded-xl p-4 flex items-center justify-between gap-3">
                   <div>
                     <div className="font-black text-[#092B4C] text-sm">{a.name}</div>
-                    <div className="text-xs text-[#52677D] mt-0.5 flex items-center gap-2">
-                      <span>{a.vehicleType}</span> &bull; <span>{a.city}</span>
+                    <div className="text-xs text-[#52677D] mt-0.5 flex flex-wrap items-center gap-2">
+                      <span>{a.vehicleType}</span> &bull; <span>{a.serviceAreas || a.city}</span>
+                      {a.contactVerifiedDate && (
+                        <span className="text-[#00A99D] font-bold">
+                          &bull; Contact Verified: {a.contactVerifiedDate}
+                        </span>
+                      )}
                     </div>
+                    {a.availabilityNote && (
+                      <div className="text-[11px] text-amber-800 mt-1">{a.availabilityNote}</div>
+                    )}
                   </div>
                   {a.phone && (
                     <a href={`tel:${a.phone}`} className="inline-flex items-center gap-1.5 bg-rose-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg shrink-0">

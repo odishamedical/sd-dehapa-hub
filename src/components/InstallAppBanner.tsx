@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, Share, X } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -12,6 +13,7 @@ const DISMISS_KEY = "dehapa_pwa_dismissed_until";
 const DISMISS_DAYS = 14;
 
 export default function InstallAppBanner() {
+  const pathname = usePathname();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [iosMode, setIosMode] = useState<"safari" | "chrome" | null>(null);
   const [visible, setVisible] = useState(false);
@@ -81,6 +83,7 @@ export default function InstallAppBanner() {
     setDeferredPrompt(null);
   };
 
+  if (pathname?.startsWith("/v3/admin")) return null;
   if (!visible || (!deferredPrompt && !iosMode)) return null;
 
   return (

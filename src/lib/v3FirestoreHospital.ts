@@ -58,9 +58,11 @@ export async function fetchLiveHospitalAndDoctors(
       const cat = (data.category || "").toLowerCase();
       const role = (data.role || "").toLowerCase();
       const isLive =
+        (data.publicationStatus === "published" ||
+          (data.publicationStatus === undefined && data.isPublished === true)) &&
         data.isPublic !== false &&
-        data.isPublished !== false &&
-        data.adminLocked !== true;
+        data.adminLocked !== true &&
+        data.isDeleted !== true;
       if (!isLive) return;
 
       const isHosp =
@@ -136,9 +138,11 @@ export async function fetchAllLiveDoctors(): Promise<any[]> {
       const cat = (data.category || "").toLowerCase();
       const role = (data.role || "").toLowerCase();
       const isLive =
+        (data.publicationStatus === "published" ||
+          (data.publicationStatus === undefined && data.isPublished === true)) &&
         data.isPublic !== false &&
-        data.isPublished !== false &&
-        data.adminLocked !== true;
+        data.adminLocked !== true &&
+        data.isDeleted !== true;
       if (!isLive) return;
 
       const isDoc =

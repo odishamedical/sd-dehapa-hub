@@ -89,7 +89,7 @@ export default function DoctorCommandDock() {
   };
 
   if (userRole !== "doctor" && userRole !== "super_admin") return null;
-  if (pathname?.startsWith('/consultation')) return null;
+  if (pathname?.startsWith('/consultation') || pathname?.startsWith('/v3/admin')) return null;
 
   return (
     <div className="fixed bottom-24 left-4 z-[100] md:bottom-10 md:left-6 md:right-auto animate-in slide-in-from-bottom-10 fade-in duration-500">

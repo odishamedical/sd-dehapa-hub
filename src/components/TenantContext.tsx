@@ -33,17 +33,24 @@ export default function TenantProvider({ children }: { children: React.ReactNode
         // Try to resolve from hardcoded lib first (for fast loading of defaults)
         let config = resolveTenantConfig(hostname, queryTenant);
         
-        // Search Firestore for a dynamic tenant matching the hostname (or query for testing)
-        try {
-          const searchDomain = queryTenant || hostname.split('.')[0];
-          const q = query(collection(db, "tenants"), where("slug", "==", searchDomain));
-          const snapshot = await getDocs(q);
-          
-          if (!snapshot.empty) {
-            config = snapshot.docs[0].data() as TenantConfig;
+        // Skip Firestore tenant lookup on /v3/admin or in isolated staging mode
+        const skipRemoteTenant =
+          window.location.pathname.startsWith("/v3/admin") ||
+          process.env.NEXT_PUBLIC_DEHAPA_ENV === "staging";
+
+        if (!skipRemoteTenant) {
+          // Search Firestore for a dynamic tenant matching the hostname (or query for testing)
+          try {
+            const searchDomain = queryTenant || hostname.split('.')[0];
+            const q = query(collection(db, "tenants"), where("slug", "==", searchDomain));
+            const snapshot = await getDocs(q);
+            
+            if (!snapshot.empty) {
+              config = snapshot.docs[0].data() as TenantConfig;
+            }
+          } catch (e) {
+            console.error("Failed to fetch dynamic tenant, falling back to local.", e);
           }
-        } catch (e) {
-          console.error("Failed to fetch dynamic tenant, falling back to local.", e);
         }
 
         if (isMounted) {

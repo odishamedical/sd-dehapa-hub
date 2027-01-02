@@ -2,10 +2,14 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ShieldCheck, ArrowRight, HeartPulse, PhoneCall, Youtube, Instagram, Facebook, Twitter, Linkedin, Users, Stethoscope, HelpCircle, Mail, MessageCircle, ArrowUp } from 'lucide-react';
 import Image from 'next/image';
 
 export default function GlobalFooter() {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/v3/admin')) return null;
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
