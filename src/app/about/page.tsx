@@ -153,7 +153,7 @@ export default function AboutPage() {
                    <div className="flex flex-col gap-1">
                      <strong className="block text-white font-bold">Contact Numbers</strong>
                      <span className="text-sm text-slate-400">+91 78479 04847</span>
-                     <span className="text-sm text-slate-400">+91 76848 11120</span>
+                     <span className="text-sm text-slate-400">+91 76838 11120</span>
                      <span className="text-sm text-slate-400">+91 63713 90831</span>
                    </div>
                  </div>

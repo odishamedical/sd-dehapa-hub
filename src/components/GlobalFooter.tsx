@@ -228,7 +228,7 @@ export default function GlobalFooter() {
                 <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center lg:justify-start gap-1 lg:gap-3 text-[10px] sm:text-[11px] text-slate-600 font-bold">
                   <span className="truncate">R7/A2, Jagannath Mandir Colony, Budharaja, Sambalpur, Odisha, India 768004</span>
                   <span className="hidden lg:block text-slate-400 shrink-0">•</span>
-                  <span className="flex items-center gap-1 text-cyan-700 font-black shrink-0"><PhoneCall className="w-3 h-3"/> +91 78479 04847, +91 76848 11120, +91 63713 90831</span>
+                  <span className="flex items-center gap-1 text-cyan-700 font-black shrink-0"><PhoneCall className="w-3 h-3"/> +91 78479 04847, +91 76838 11120, +91 63713 90831</span>
                 </div>
               </div>
             </div>

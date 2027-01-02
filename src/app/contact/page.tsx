@@ -72,7 +72,7 @@ export default function ContactPage() {
                    <div className="flex flex-col gap-1">
                      <strong className="block text-white font-bold text-lg mb-1">Direct Lines</strong>
                      <a href="tel:+917847904847" className="text-slate-300 hover:text-white transition-colors">+91 78479 04847</a>
-                     <a href="tel:+917684811120" className="text-slate-300 hover:text-white transition-colors">+91 76848 11120</a>
+                     <a href="tel:+917683811120" className="text-slate-300 hover:text-white transition-colors">+91 76838 11120</a>
                      <a href="tel:+916371390831" className="text-slate-300 hover:text-white transition-colors">+91 63713 90831</a>
                    </div>
                  </div>
