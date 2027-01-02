@@ -198,7 +198,7 @@ export default function V3InquiriesModule({ authedFetch, onToast }: Props) {
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 flex items-center gap-2">
           <Lock className="w-4 h-4 text-amber-600 shrink-0" />
           <span>
-            <strong>Staging Simulation:</strong> Live WhatsApp dispatch is disabled (`whatsappLiveDispatchEnabled: false`). Outreach requires explicit opt-in consent and logs simulated entries only.
+            <strong>Manual Outreach Mode:</strong> Live WhatsApp dispatch is disabled (`whatsappLiveDispatchEnabled: false`). Outreach requires explicit opt-in consent and logs simulated/manual entries only.
           </span>
         </div>
 

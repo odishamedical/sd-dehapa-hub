@@ -119,7 +119,7 @@ export default function V3CareOpsModule({ role, authedFetch, onToast }: Props) {
               Healthcare Services &amp; Patient Operations
             </h2>
             <p className="text-xs text-slate-500">
-              Staging-only appointments, consultations, referrals, clinician prescriptions &amp; consent-gated health records.
+              Manual &amp; consent-gated appointments, consultations, referrals, clinician prescriptions &amp; health records.
             </p>
           </div>
           {role !== "clinician" && (
@@ -136,7 +136,7 @@ export default function V3CareOpsModule({ role, authedFetch, onToast }: Props) {
         <div className="bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 text-[11px] text-amber-900 flex items-center gap-2">
           <Lock className="w-4 h-4 text-amber-600 shrink-0" />
           <span>
-            <strong>Privacy &amp; Staging Guardrail:</strong> Synthetic data only. Live video consultations are disabled (`liveConsultationsEnabled: false`), and Super Admin has NO unrestricted access to private patient medical records without active patient consent.
+            <strong>Privacy &amp; Service Guardrail:</strong> Live video consultations are disabled (`liveConsultationsEnabled: false`), and Super Admin has NO unrestricted access to private patient medical records without active patient consent.
           </span>
         </div>
 

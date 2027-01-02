@@ -341,7 +341,9 @@ export default function V3ImportsModule({
           <div className="p-8 text-center text-xs text-slate-500 space-y-2">
             <p>No staged import records match your filters.</p>
             <p className="text-[11px] text-slate-400">
-              Click &ldquo;Stage Synthetic Batch&rdquo; above to load a test batch with deduplication checks.
+              {process.env.NEXT_PUBLIC_DEHAPA_ENV === "staging"
+                ? 'Click "Stage Synthetic Batch" above to load a test batch with deduplication checks.'
+                : 'Use "Custom Stage" above to upload or stage provider records for deduplication review.'}
             </p>
           </div>
         ) : (

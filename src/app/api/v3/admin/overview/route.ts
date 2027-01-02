@@ -29,7 +29,10 @@ export async function GET(req: NextRequest) {
 
     const totalProviders = providers.length;
     const verifiedProviders = providers.filter(
-      (p) => Boolean(p.verifiedByDoctor) || Boolean(p.verified)
+      (p) => p.credentialStatus === "verified"
+    ).length;
+    const legacyVerifiedProviders = providers.filter(
+      (p) => p.credentialStatus !== "verified" && Boolean(p.verified)
     ).length;
     const unclaimedProviders = providers.filter((p) => !p.isClaimed).length;
 
@@ -47,7 +50,7 @@ export async function GET(req: NextRequest) {
       const dist = p.district || "Unspecified";
       const cur = districtMap.get(dist) || { district: dist, total: 0, verified: 0 };
       cur.total += 1;
-      if (p.verifiedByDoctor || p.verified) cur.verified += 1;
+      if (p.credentialStatus === "verified") cur.verified += 1;
       districtMap.set(dist, cur);
     }
 
@@ -71,6 +74,7 @@ export async function GET(req: NextRequest) {
       kpis: {
         totalProviders,
         verifiedProviders,
+        legacyVerifiedProviders,
         unclaimedProviders,
         pendingClaims,
         pendingImports,
